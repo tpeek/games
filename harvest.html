@@ -4,6 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pixel Garden</title>
+<script>
+(() => {
+  const key = 'games-theme', system = matchMedia('(prefers-color-scheme: dark)')
+  let mode = 'system'
+  function render() {
+    const dark = mode === 'system' ? system.matches : mode === 'dark'
+    document.documentElement.toggleAttribute('data-dark', dark)
+    const button = document.getElementById('theme')
+    if (!button) return
+    const next = mode === 'system' ? (dark ? 'light' : 'dark') : 'system'
+    button.textContent = mode === 'system' ? '◐' : dark ? '☾' : '☀'
+    button.title = 'Theme: ' + mode + '. Switch to ' + next + ' theme'
+    button.setAttribute('aria-label', button.title)
+    button.onclick = () => {
+      mode = next
+      try { localStorage.setItem(key, mode) } catch {}
+      render()
+    }
+  }
+  function sync() {
+    try {
+      const saved = localStorage.getItem(key)
+      mode = ['light','dark'].includes(saved) ? saved : 'system'
+    } catch {}
+    render()
+  }
+  sync()
+  system.addEventListener('change', render)
+  document.addEventListener('DOMContentLoaded', render)
+  window.addEventListener('pageshow', sync)
+  window.addEventListener('storage', event => { if (!event.key || event.key === key) sync() })
+})()
+</script>
 <style>
   :root { --bg: #e4e7ea; --ink: #16181b; --muted: #5f6670; --line: #c3c9cf; --accent: #2f4bff; }
   * { box-sizing: border-box; }
@@ -58,6 +91,23 @@
   .back:hover { background:var(--ink); color:var(--bg); border-color:var(--ink); }
   .back:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
   h1 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; margin:0; }
+  :root { color-scheme: light dark; }
+  #theme { background:transparent; color:inherit; border:2px solid; padding:0; width:36px; height:36px; font:20px/1 system-ui; cursor:pointer; }
+  #theme:focus-visible { outline:3px solid currentColor; outline-offset:2px; }
+  #theme:hover { background:color-mix(in srgb,currentColor 12%,transparent); }
+  .tools { display:flex; gap:8px; align-items:center; justify-self:end; }
+  :root { color-scheme:light; }
+  :root[data-dark] { color-scheme:dark; }
+  :root[data-dark] { --bg:#15181e; --ink:#eef1f6; --muted:#bdc5d2; --line:#596373; --accent:#9eb3ff; }
+  :root[data-dark] .plot { background:#282f39; }
+  :root[data-dark] .plot:active { background:#394251; }
+  :root[data-dark] .plot.ready .t, :root[data-dark] .b.sel { color:var(--bg); }
+  @media (max-width:480px) {
+    .tools { gap:4px; }
+    #reset, .back { padding:5px; }
+    .score span { font-size:11px; margin-left:3px; }
+    .score output { max-width:calc(100vw - 280px); }
+  }
 </style>
 </head>
 <body>
@@ -66,7 +116,7 @@
   <header>
     <a class="back" href="index.html" aria-label="Back to games">← Games</a>
     <div class="score"><output id="coins">0</output><span>coins</span></div>
-    <button class="small" id="reset">Reset</button>
+    <div class="tools"><button type="button" id="theme" aria-label="Change theme">◐</button><button class="small" id="reset">Reset</button></div>
   </header>
   <div class="game">
     <section class="garden">
