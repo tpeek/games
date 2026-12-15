@@ -19,6 +19,8 @@ Keep each game small enough to understand on the first screen. Give players a re
 
 ## Automated checks in place
 
+- [x] **Coverage.** Enforce 95% per page for lines, statements, functions and branches. Publish HTML and JSON reports on every unit test run in CI.
+
 - [x] **Unit tests.** Exercise the game rules, timers, purchases and save recovery with [Node tests](README.md#unit-tests).
 
 - [x] **Keyboard and reflow.** Enter each game from the homepage, play with Tab, Enter and Space, then return. Check focus after purchases, respawning and bulk garden actions in Chromium at 1280 × 720 and 320 × 256.

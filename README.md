@@ -40,7 +40,9 @@ Run `npm test` with Node 22. No browser, package installation or server is neede
 
 The [test harness](tests/game.mjs) loads each game's inline JavaScript into a fresh Node VM context. It controls time, random rolls and storage so tests can simulate an offline crop or a paused tab instantly. The browser suite covers the real DOM, focus and layout.
 
-[Game rules](.github/workflows/unit-tests.yml) runs separately from the browser and security checks.
+[Game rules and coverage](.github/workflows/unit-tests.yml) runs separately from the browser and security checks. Run `npm ci --ignore-scripts` and `npm run coverage` to reproduce the CI check. Open `reports/coverage/index.html` for line-by-line results or download the unit-coverage artifact within 30 days.
+
+Each HTML page must reach at least **95%** independently for statements, branches, functions and lines. Istanbul instruments all inline JavaScript in root HTML pages, including the theme script and homepage previews. Unvisited pages count as uncovered. Test helpers, build scripts, markup and CSS are outside this metric. High coverage measures execution, not visual correctness or screen-reader behavior.
 
 ## Automated checks
 
