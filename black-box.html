@@ -435,25 +435,23 @@ function startOver() {
 }
 // In-page confirmation (browser confirm() dialogs are blocked in some embedded previews):
 // first click arms the button, a second click within 3 seconds runs the action.
-function armedClick(btn, action) {
+function armedClick(btn, confirmation, action) {
+  const original = btn.innerHTML;
+  let timer;
   const disarm = () => {
-    if (!btn.dataset.armed) return;
     delete btn.dataset.armed;
-    btn.innerHTML = btn._html;
+    btn.innerHTML = original;
   };
   btn.addEventListener("click", () => {
-    if (btn.dataset.armed) { clearTimeout(btn._t); disarm(); action(); return; }
+    if (btn.dataset.armed) { clearTimeout(timer); disarm(); action(); return; }
     btn.dataset.armed = "1";
-    btn._html = btn.innerHTML;
-    btn.innerHTML = btn.querySelector("small")
-      ? "Click again to confirm<small>This wipes all progress</small>"
-      : btn.id === "reset" ? "Reset?" : "Click again to confirm";
-    btn._t = setTimeout(disarm, 3000);
+    btn.innerHTML = confirmation;
+    timer = setTimeout(disarm, 3000);
   });
 }
 $("respawn").onclick = respawn;
-armedClick($("restart"), startOver);
-armedClick($("reset"), startOver);
+armedClick($("restart"), "Click again to confirm<small>This wipes all progress</small>", startOver);
+armedClick($("reset"), "Reset?", startOver);
 window.addEventListener("beforeunload", save);
 
 load();

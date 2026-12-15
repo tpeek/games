@@ -1,9 +1,18 @@
 {
   "name": "games",
   "private": true,
-  "scripts": { "a11y": "node scripts/keyboard.mjs && node scripts/accessibility.mjs" },
+  "scripts": {
+    "test": "node --test",
+    "a11y": "node scripts/keyboard.mjs && node scripts/accessibility.mjs",
+    "coverage": "node scripts/coverage.mjs"
+  },
   "devDependencies": {
     "axe-core": "4.14.1",
+    "istanbul-lib-coverage": "3.2.2",
+    "istanbul-lib-instrument": "6.0.3",
+    "istanbul-lib-report": "3.0.1",
+    "istanbul-reports": "3.2.0",
+    "parse5": "8.1.1",
     "playwright": "1.66.0"
   }
 }
