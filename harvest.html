@@ -148,7 +148,7 @@
   <header>
     <a class="back" href="index.html" aria-label="Back to games">← Games</a>
     <div class="score"><output id="coins" aria-label="Coins">0</output><span>coins</span></div>
-    <div class="tools"><button type="button" id="theme" aria-label="Change theme">◐</button><button class="small" id="reset">Reset</button></div>
+    <div class="tools"><button type="button" id="theme" aria-label="Change theme">◐</button><button type="button" class="small" id="reset">Reset</button></div>
     <div class="intro"><h1>Pixel Garden</h1> <p>Choose a seed, plant an empty plot and harvest crops for coins.</p></div>
   </header>
   <div class="sr-only" id="feedback" role="status" aria-atomic="true"></div>
@@ -157,8 +157,8 @@
       <div class="stack">
         <div class="grid" id="grid"></div>
         <div class="actions">
-          <button class="small" id="harvestAll">Harvest all</button>
-          <button class="small" id="plantAll">Plant all</button>
+          <button type="button" class="small" id="harvestAll">Harvest all</button>
+          <button type="button" class="small" id="plantAll">Plant all</button>
         </div>
       </div>
     </section>

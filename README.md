@@ -93,3 +93,13 @@ Use a fresh browser profile to keep test progress separate from saved games. Rec
 3. In Pixel Garden, confirm the selected crop is announced. Activate Plant all. Leave focus on the growing plot and listen for readiness without a stream of countdown announcements. Plant again and activate the growing plot to request its remaining time. Harvest all and check that focus moves to Plant all.
 4. Use Shift+Tab to reach Games and return home. Check that every focused control has a visible outline in both themes. Arm Reset once and let it expire without losing progress.
 5. In a desktop browser at 200% and 400% zoom, reach every control by scrolling vertically. Check long scores, the full garden and the cleared box for overlapping text or clipped controls.
+
+## Maintenance checks
+
+Use the Node version in `.nvmrc`, run `npm ci --ignore-scripts`, then
+`npx playwright install --only-shell chromium` and `npm run check`.
+This runs linting, coverage, dependency audit, page budgets, keyboard tests,
+axe in both themes at 320 and 1280 pixels, and Chromium gameplay.
+Each page must load in one request within 32 KiB including inline scripts and CSS.
+CI also exercises Firefox, WebKit, Chrome and Edge. Pages publishes the root
+of main. Keep the existing game URLs stable for bookmarks and saved progress.

@@ -224,7 +224,7 @@
   <header>
     <a class="back" href="index.html" aria-label="Back to games">← Games</a>
     <div class="score"><output id="points" aria-label="Points" aria-live="off">0</output><span>points</span></div>
-    <div class="tools"><button type="button" id="theme" aria-label="Change theme">◐</button><button id="reset" title="Reset progress">Reset</button></div>
+    <div class="tools"><button type="button" id="theme" aria-label="Change theme">◐</button><button type="button" id="reset" title="Reset progress">Reset</button></div>
     <div class="intro"><h1>Black Box</h1> <p>Click the square to erase pixels. Spend points on upgrades to clear all 10,000.</p></div>
   </header>
   <span hidden id="receipt"></span>
@@ -232,12 +232,12 @@
   <div class="game">
     <section class="box-area">
       <div class="stack">
-        <button id="box" aria-label="Remove pixels" aria-describedby="left"><canvas id="cv" width="100" height="100"></canvas></button>
+        <button type="button" id="box" aria-label="Remove pixels" aria-describedby="left"><canvas id="cv" width="100" height="100"></canvas></button>
         <div class="end" id="end" hidden>
           <h2>Box cleared</h2>
           <p id="endmsg"></p>
-          <button class="primary" id="respawn">Respawn the box<small>Keep your points and upgrades</small></button>
-          <button id="restart">Start over<small>Wipe all progress</small></button>
+          <button type="button" class="primary" id="respawn">Respawn the box<small>Keep your points and upgrades</small></button>
+          <button type="button" id="restart">Start over<small>Wipe all progress</small></button>
         </div>
         <div class="cool"><i id="cool"></i></div>
         <div class="meta">

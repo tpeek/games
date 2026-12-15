@@ -30,6 +30,7 @@ jobs:
           node-version: 22
           package-manager-cache: false
       - run: npm ci --ignore-scripts
+      - run: npm run lint
       - run: npm run coverage
       - name: Save coverage reports
         if: always()

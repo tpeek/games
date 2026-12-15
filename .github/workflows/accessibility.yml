@@ -31,6 +31,7 @@ jobs:
           package-manager-cache: false
       - run: npm ci --ignore-scripts
       - run: npx playwright install --with-deps --only-shell chromium
+      - run: node scripts/site.mjs
       - run: npm run a11y
       - name: Publish scan summary
         if: always()
