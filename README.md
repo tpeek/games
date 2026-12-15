@@ -36,7 +36,7 @@ Each game saves progress separately in browser local storage. Use the same brows
 
 ## Unit tests
 
-Run `npm test` with Node 22. No browser, package installation or server is needed. To run one game, use `node --test tests/black-box.test.mjs` or `node --test tests/harvest.test.mjs`.
+With Node 22, run `npm ci --ignore-scripts` once, then `npm test`. No browser or server is needed. To run one game, use `node --test tests/black-box.test.mjs` or `node --test tests/harvest.test.mjs`.
 
 The [test harness](tests/game.mjs) loads each game's inline JavaScript into a fresh Node VM context. It controls time, random rolls and storage so tests can simulate an offline crop or a paused tab instantly. The browser suite covers the real DOM, focus and layout.
 
