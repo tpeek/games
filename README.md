@@ -55,6 +55,6 @@ Use a fresh browser profile to keep test progress separate from saved games. Rec
 
 1. In Safari, enable keyboard navigation and VoiceOver. Start on the homepage. Check that the theme button describes the current setting and the action, then follow each game link.
 2. In Black Box, locate the remaining pixel count and point total. Earn 10 points, buy the first upgrade and check that focus returns to the box. On completion, verify that the clear message is spoken, then respawn and press Space to play again.
-3. In Pixel Garden, confirm the selected crop is announced. Activate Plant all. Listen for readiness without a stream of countdown announcements. Harvest all and check that focus moves to Plant all.
+3. In Pixel Garden, confirm the selected crop is announced. Activate Plant all. Leave focus on the growing plot and listen for readiness without a stream of countdown announcements. Plant again and activate the growing plot to request its remaining time. Harvest all and check that focus moves to Plant all.
 4. Use Shift+Tab to reach Games and return home. Check that every focused control has a visible outline in both themes. Arm Reset once and let it expire without losing progress.
 5. In a desktop browser at 200% and 400% zoom, reach every control by scrolling vertically. Check long scores, the full garden and the cleared box for overlapping text or clipped controls.

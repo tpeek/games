@@ -39,6 +39,18 @@ try {
       await press('Enter')
       await page.waitForURL('**/' + file)
       await layout()
+      for (const value of ['0', '123', '1,234,567']) {
+        const [offset, gap] = await page.evaluate(value => {
+          const score = document.querySelector('.score output')
+          const original = score.textContent
+          score.textContent = value
+          const number = score.getBoundingClientRect()
+          const unit = score.nextElementSibling.getBoundingClientRect()
+          score.textContent = original
+          return [Math.abs((number.left + number.right - document.documentElement.clientWidth) / 2), unit.left - number.right]
+        }, value)
+        assert.ok(offset < 1 && gap >= 6, file + ' score offset ' + offset + ', gap ' + gap)
+      }
       if (file === 'black-box.html') {
         await tabTo('#box')
         // Seed a nearly completed box and enough points for the first upgrade.
@@ -46,7 +58,10 @@ try {
         await press('Tab')
         await focusIs('.up')
         await press('Enter')
+        assert.match(await page.locator('#box').ariaSnapshot(), /Remove pixels/)
         await focusIs('#box')
+        assert.equal(await page.locator('#box').getAttribute('aria-describedby'), 'receipt left')
+        assert.match(await page.locator('#receipt').textContent(), /level 1. 0 points remaining/)
         await press('Space')
         await focusIs('#respawn')
         await layout()
@@ -57,6 +72,14 @@ try {
         await tabTo('#plantAll')
         await press('Enter')
         await focusIs('.plot')
+        const plot = page.locator('.plot').first()
+        const growing = await plot.getAttribute('aria-label')
+        assert.match(growing, /Carrot, growing/)
+        await press('Space')
+        assert.match(await page.locator('#feedback').textContent(), /seconds? remaining/)
+        const timer = await plot.locator('.t').textContent()
+        await page.waitForFunction(value => document.querySelector('.plot .t').textContent !== value, timer)
+        assert.equal(await plot.getAttribute('aria-label'), growing)
         await page.waitForSelector('.plot.ready')
         assert.match(await page.locator('#feedback').textContent(), /ready to harvest/)
         assert.equal(await page.getByRole('button', { name: /Plot 1, Carrot, ready to harvest/ }).count(), 1)
