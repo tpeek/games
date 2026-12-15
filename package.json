@@ -4,15 +4,23 @@
   "scripts": {
     "test": "node --test",
     "a11y": "node scripts/keyboard.mjs && node scripts/accessibility.mjs",
-    "coverage": "node scripts/coverage.mjs"
+    "coverage": "node scripts/coverage.mjs",
+    "lint": "eslint scripts tests eslint.config.mjs && html-validate \"*.html\" && prettier --check scripts/site.mjs eslint.config.mjs",
+    "check": "npm run lint && npm run coverage && npm audit --audit-level=high && node scripts/site.mjs && npm run a11y && node scripts/gameplay.mjs"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "axe-core": "4.14.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "html-validate": "11.28.0",
     "istanbul-lib-coverage": "3.2.2",
     "istanbul-lib-instrument": "6.0.3",
     "istanbul-lib-report": "3.0.1",
     "istanbul-reports": "3.2.0",
     "parse5": "8.1.1",
-    "playwright": "1.66.0"
+    "playwright": "1.66.0",
+    "prettier": "3.10.3",
+    "stylelint": "18.2.0"
   }
 }

@@ -8,8 +8,8 @@ const results = []
 await mkdir('reports/failures/accessibility', { recursive: true })
 const browser = await chromium.launch()
 try {
-  for (const theme of ['light', 'dark']) {
-    const page = await browser.newPage({ colorScheme: theme })
+  for (const width of [320,1280]) for (const theme of ['light', 'dark']) {
+    const page = await browser.newPage({ viewport:{width,height:800}, colorScheme: theme })
     page.on('pageerror', error => { console.error(error); process.exitCode = 1 })
 
     async function open(file) {
@@ -20,11 +20,11 @@ try {
 
     async function scan(state) {
       const violations = await page.evaluate(async () => (await axe.run()).violations)
-      results.push({ theme, state, violations })
+      results.push({ width, theme, state, violations })
       console.log(theme, state, violations.map(v => v.id))
       if (violations.length) {
         process.exitCode = 1
-        await page.screenshot({ path: 'reports/failures/accessibility/' + theme + '-' + state + '.png' })
+        await page.screenshot({ path: 'reports/failures/accessibility/' + width + '-' + theme + '-' + state + '.png' })
       }
     }
 
@@ -53,7 +53,7 @@ try {
   }
 } finally {
   await browser.close()
-  const rows = results.map(r => [r.theme, r.state, r.violations.length].join(' | '))
-  await writeFile('reports/accessibility.md', ['Theme | State | Violations', '---|---|---', ...rows, ''].join('\n'))
+  const rows = results.map(r => [r.width,r.theme, r.state, r.violations.length].join(' | '))
+  await writeFile('reports/accessibility.md', ['Width | Theme | State | Violations', '---|---|---|---', ...rows, ''].join('\n'))
   await writeFile('reports/accessibility.json', JSON.stringify(results, null, 2))
 }
