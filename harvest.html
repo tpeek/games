@@ -262,13 +262,17 @@ function info(key) {
   return { name: "Better harvests", desc: `Pay ${100 + 20 * L.value}% → ${100 + 20 * (L.value + 1)}%`, cost: fmt(cost), disabled: state.coins < cost };
 }
 const KEYS = [...CROPS.map(c => "crop:" + c.id), "plot", "speed", "value", "lucky"];
+function setIcon(icon, art) {
+  icon.hidden = !art;
+  if (art) icon.src = art.toDataURL();
+}
 const btns = {};
 for (const k of KEYS) {
   const b = document.createElement("button");
   b.className = "b";
   b.innerHTML = '<span class="n"><img class="ic" alt="" hidden><span class="nm"></span></span><span class="d"></span><span class="c"></span>';
   const art = k.startsWith("crop:") ? SPRITES[k.slice(5)][3] : ICONS[k];
-  if (art) { const ic = b.querySelector(".ic"); ic.src = art.toDataURL(); ic.hidden = false; }
+  setIcon(b.querySelector(".ic"), art);
   b.onclick = () => act(k);
   $("panel").appendChild(b);
   btns[k] = b;

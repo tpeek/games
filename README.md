@@ -1,6 +1,11 @@
 # Games
 
+[![Accessibility](https://github.com/tpeek/games/actions/workflows/accessibility.yml/badge.svg)](https://github.com/tpeek/games/actions/workflows/accessibility.yml)
+[![Security](https://github.com/tpeek/games/actions/workflows/security.yml/badge.svg)](https://github.com/tpeek/games/actions/workflows/security.yml)
+[![Unit tests](https://github.com/tpeek/games/actions/workflows/unit-tests.yml/badge.svg)](https://github.com/tpeek/games/actions/workflows/unit-tests.yml)
+
 [Roadmap and game ideas](ROADMAP.md)
+
 Two small browser games built with HTML, CSS, and vanilla JavaScript. Each game lives in a single file and runs without downloads, dependencies, or a build step.
 
 | Game | How to play |
@@ -33,6 +38,16 @@ Each game saves progress separately in browser local storage. Use the same brows
 - Earn points or coins and reload to confirm progress persists.
 - Switch tabs with the auto-remover running, then return and check that it skipped the time away.
 - Leave a carrot growing for five seconds in a fresh garden. Return and check that it can be harvested.
+
+## Unit tests
+
+With Node 22, run `npm ci --ignore-scripts` once, then `npm test`. No browser or server is needed. To run one game, use `node --test tests/black-box.test.mjs` or `node --test tests/harvest.test.mjs`.
+
+The [test harness](tests/game.mjs) loads each game's inline JavaScript into a fresh Node VM context. It controls time, random rolls and storage so tests can simulate an offline crop or a paused tab instantly. The browser suite covers the real DOM, focus and layout.
+
+[Game rules and coverage](.github/workflows/unit-tests.yml) runs separately from the browser and security checks. Run `npm ci --ignore-scripts` and `npm run coverage` to reproduce the CI check. Open `reports/coverage/index.html` for line-by-line results or download the unit-coverage artifact within 30 days.
+
+Each HTML page must reach at least **95%** independently for statements, branches, functions and lines. Istanbul instruments all inline JavaScript in root HTML pages, including the theme script and homepage previews. Unvisited pages count as uncovered. Test helpers, build scripts, markup and CSS are outside this metric. High coverage measures execution, not visual correctness or screen-reader behavior.
 
 ## Automated checks
 
