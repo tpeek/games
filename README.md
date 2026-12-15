@@ -1,6 +1,11 @@
 # Games
 
+[![Accessibility](https://github.com/tpeek/games/actions/workflows/accessibility.yml/badge.svg)](https://github.com/tpeek/games/actions/workflows/accessibility.yml)
+[![Security](https://github.com/tpeek/games/actions/workflows/security.yml/badge.svg)](https://github.com/tpeek/games/actions/workflows/security.yml)
+[![Unit tests](https://github.com/tpeek/games/actions/workflows/unit-tests.yml/badge.svg)](https://github.com/tpeek/games/actions/workflows/unit-tests.yml)
+
 [Roadmap and game ideas](ROADMAP.md)
+
 Two small browser games built with HTML, CSS, and vanilla JavaScript. Each game lives in a single file and runs without downloads, dependencies, or a build step.
 
 | Game | How to play |
