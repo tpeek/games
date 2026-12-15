@@ -64,6 +64,20 @@ npm audit --audit-level=high --include=dev
 
 [Security](.github/workflows/security.yml) runs CodeQL on JavaScript and Actions workflows. Review findings in GitHub's Security tab. The separate npm audit job fails on high or critical advisories, including development dependencies.
 
+## Browser compatibility
+
+After `npm ci --ignore-scripts`, run these checks from the repository root. Replace `webkit` with `chromium` or `firefox` for the other bundled engines.
+
+```sh
+npx playwright install webkit
+node scripts/keyboard.mjs webkit
+node scripts/gameplay.mjs webkit
+```
+
+For installed Google Chrome, Microsoft Edge or Brave on macOS, pass `chrome`, `msedge` or `brave` to the two scripts. [Browser compatibility](.github/workflows/browser.yml) covers Chromium, Firefox, WebKit, Chrome and Edge on Linux. Brave uses the standard macOS install path locally.
+
+The keyboard tests run the local files at desktop and narrow sizes. Gameplay tests serve the checkout on an intercepted HTTPS origin in disposable browser contexts. They exercise both themes, previews, scoring, purchases, resets, persistence, completion, respawn, all crops and upgrades, the full garden and blocked storage. They seed funds and near-completion states, advance the browser clock, and simulate page hide/show, touch and rotation. WebKit is an engine-level check. Keep testing Safari, real tab switching and physical mobile devices separately.
+
 ## Manual accessibility checks
 
 Use a fresh browser profile to keep test progress separate from saved games. Record the browser, operating system, zoom level, expected result and actual behavior for any failure.
