@@ -1,7 +1,9 @@
-import { chromium } from 'playwright'
+import { engine, launch } from './browser.mjs'
 import assert from 'node:assert/strict'
 
-const browser = await chromium.launch()
+const browser = await launch()
+// macOS WebKit uses Option+Tab to include links and buttons.
+const tab = engine === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
 try {
   for (const [width, height] of [[1280, 720], [320, 256]]) {
     const page = await browser.newPage({ viewport: { width, height } })
@@ -11,7 +13,7 @@ try {
     }
     async function tabTo(selector) {
       for (let i = 0; i < 20; i++) {
-        await press('Tab')
+        await press(tab)
         if (await page.locator(selector + ':focus').count()) return
       }
       assert.fail('Cannot tab to ' + selector)
@@ -55,7 +57,7 @@ try {
         await tabTo('#box')
         // Seed a nearly completed box and enough points for the first upgrade.
         await page.evaluate(() => { removePixels(9998); gain(10); render() })
-        await press('Tab')
+        await press(tab)
         await focusIs('.up')
         await press('Enter')
         assert.match(await page.locator('#box').ariaSnapshot(), /Remove pixels/)
