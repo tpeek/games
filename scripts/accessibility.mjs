@@ -1,0 +1,59 @@
+import { chromium } from 'playwright'
+import { createRequire } from 'node:module'
+import { mkdir, writeFile } from 'node:fs/promises'
+import assert from 'node:assert/strict'
+
+const axe = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
+const results = []
+await mkdir('reports/failures/accessibility', { recursive: true })
+const browser = await chromium.launch()
+try {
+  for (const theme of ['light', 'dark']) {
+    const page = await browser.newPage({ colorScheme: theme })
+    page.on('pageerror', error => { console.error(error); process.exitCode = 1 })
+
+    async function open(file) {
+      await page.goto(new URL('../' + file, import.meta.url).href)
+      await page.addScriptTag({ path: axe })
+      assert.equal(await page.locator('html[data-dark]').count(), Number(theme === 'dark'))
+    }
+
+    async function scan(state) {
+      const violations = await page.evaluate(async () => (await axe.run()).violations)
+      results.push({ theme, state, violations })
+      console.log(theme, state, violations.map(v => v.id))
+      if (violations.length) {
+        process.exitCode = 1
+        await page.screenshot({ path: 'reports/failures/accessibility/' + theme + '-' + state + '.png' })
+      }
+    }
+
+    await open('index.html')
+    await scan('home')
+    for (const [game, file] of [['box', 'black-box.html'], ['garden', 'harvest.html']]) {
+      await open(file)
+      await scan(game)
+      await page.click('#reset')
+      await page.waitForSelector('#reset[data-armed]')
+      await scan(game + '-reset')
+      await open(file)
+      if (game === 'box') {
+        // Leave one pixel and complete the box through the normal button.
+        await page.evaluate(() => removePixels(9999))
+        await page.click('#box')
+        await page.waitForSelector('#end')
+        await scan('box-cleared')
+      } else {
+        await page.click('#plantAll')
+        await page.waitForSelector('.plot.ready')
+        await scan('garden-ready')
+      }
+    }
+    await page.close()
+  }
+} finally {
+  await browser.close()
+  const rows = results.map(r => [r.theme, r.state, r.violations.length].join(' | '))
+  await writeFile('reports/accessibility.md', ['Theme | State | Violations', '---|---|---', ...rows, ''].join('\n'))
+  await writeFile('reports/accessibility.json', JSON.stringify(results, null, 2))
+}
