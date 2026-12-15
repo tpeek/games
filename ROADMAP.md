@@ -19,6 +19,8 @@ Keep each game small enough to understand on the first screen. Give players a re
 
 ## Automated checks in place
 
+- [x] **Unit tests.** Exercise the game rules, timers, purchases and save recovery with [Node tests](README.md#unit-tests).
+
 - [x] **Keyboard and reflow.** Enter each game from the homepage, play with Tab, Enter and Space, then return. Check focus after purchases, respawning and bulk garden actions in Chromium at 1280 × 720 and 320 × 256.
 
 - [x] **Accessibility scans.** Check both themes on the homepage, in both games, during reset confirmation, after clearing the box and when crops are ready.

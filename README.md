@@ -34,6 +34,14 @@ Each game saves progress separately in browser local storage. Use the same brows
 - Switch tabs with the auto-remover running, then return and check that it skipped the time away.
 - Leave a carrot growing for five seconds in a fresh garden. Return and check that it can be harvested.
 
+## Unit tests
+
+Run `npm test` with Node 22. No browser, package installation or server is needed. To run one game, use `node --test tests/black-box.test.mjs` or `node --test tests/harvest.test.mjs`.
+
+The [test harness](tests/game.mjs) loads each game's inline JavaScript into a fresh Node VM context. It controls time, random rolls and storage so tests can simulate an offline crop or a paused tab instantly. The browser suite covers the real DOM, focus and layout.
+
+[Game rules](.github/workflows/unit-tests.yml) runs separately from the browser and security checks.
+
 ## Automated checks
 
 GitHub Actions runs on pull requests to main, pushes to main, Monday mornings (UTC), and manual dispatch. The games still run without installing packages. To run the checks locally with Node 22 from the repository root, use the following commands.
