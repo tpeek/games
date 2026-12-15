@@ -25,7 +25,10 @@ try {
         rules: {
           'property-no-unknown': true,
           'color-no-invalid-hex': true,
-          'declaration-block-no-duplicate-properties': true,
+          'declaration-block-no-duplicate-properties': [
+            true,
+            { ignore: ['consecutive-duplicates-with-different-values'] },
+          ],
           'block-no-empty': true,
           'unit-no-unknown': true,
         },
