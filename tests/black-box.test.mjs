@@ -104,3 +104,39 @@ test('invalid JSON starts a playable box', () => {
   assert.equal(g.state.points, 1)
   assert.equal(g.run('count'), 9999)
 })
+
+for (const ended of [true, false]) {
+  test('purchase directs focus to ' + (ended ? 'respawn' : 'the box') + ' with a temporary description', () => {
+    const g = box()
+    if (ended) g.run('removePixels(9990); gain(removePixels(10))')
+    else g.run('gain(10); render()')
+    const upgrade = g.node('ups').children[0]
+    upgrade.focus()
+    upgrade.onclick()
+    const target = g.node(ended ? 'respawn' : 'box')
+    assert.equal(g.document.activeElement, target)
+    assert.equal(target.getAttribute('aria-describedby'), ended ? 'receipt' : 'receipt left')
+    assert.match(g.node('receipt').textContent, /level 1. 0 points remaining/)
+    g.node('reset').focus()
+    assert.equal(target.getAttribute('aria-describedby'), ended ? undefined : 'left')
+  })
+}
+
+test('restart on a cleared box requires explicit confirmation', () => {
+  const g = box()
+  g.run('gain(removePixels(10000))')
+  const restart = g.node('restart')
+  restart.click()
+  assert.match(restart.innerHTML, /wipes all progress/)
+  assert.equal(g.state.boxes, 1)
+  restart.click()
+  assert.equal(g.state.boxes, 0)
+})
+
+test('maximum speed renders as capped and a legacy save can omit the mask', () => {
+  const storage = new Map([['blackbox-save-v1', JSON.stringify({ state: { points: 42, levels: { speed: 20 } } })]])
+  const g = box({ storage })
+  assert.equal(g.node('ups').children[1].disabled, true)
+  assert.equal(g.run('count'), 10000)
+  assert.equal(g.state.points, 42)
+})

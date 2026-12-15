@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   unit-tests:
-    name: Game rules
+    name: Game rules and coverage (95% per page)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -29,4 +29,13 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
-      - run: npm test
+      - run: npm ci --ignore-scripts
+      - run: npm run coverage
+      - name: Save coverage reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unit-coverage
+          path: reports/coverage/
+          retention-days: 30
+          if-no-files-found: error

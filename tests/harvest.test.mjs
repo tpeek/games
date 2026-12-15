@@ -115,3 +115,88 @@ test('invalid JSON starts a playable garden', () => {
   assert.equal(g.state.coins, 3)
   assert.equal(g.run('plant(0)'), true)
 })
+
+test('a plot reports time on demand and announces maturity only at the boundary', () => {
+  const g = garden()
+  const grid = g.node('grid')
+  const plot = grid.children[0]
+  const activate = () => grid.click({ target: { closest: () => plot } })
+  grid.click({ target: { closest: () => null } })
+  assert.equal(g.state.coins, 3)
+  activate()
+  const growing = plot.getAttribute('aria-label')
+  activate()
+  assert.match(g.node('feedback').textContent, /5 seconds remaining/)
+  g.advance(4000)
+  g.run('updatePlots(); updatePlots()')
+  assert.equal(plot.getAttribute('aria-label'), growing)
+  activate()
+  assert.match(g.node('feedback').textContent, /1 second remaining/)
+  g.advance(1000)
+  g.run('updatePlots()')
+  assert.equal(g.node('feedback').textContent, '1 plot ready to harvest.')
+  activate()
+  assert.equal(g.state.coins, 5)
+  assert.equal(g.node('feedback').textContent, 'Harvest complete.')
+})
+
+test('bulk actions move focus and announce a group harvest', () => {
+  const g = garden()
+  const grid = g.node('grid')
+  g.node('plantAll').focus()
+  g.node('plantAll').onclick()
+  assert.equal(g.document.activeElement, grid.firstElementChild)
+  grid.click({ target: { closest: () => grid.children[3] } })
+  assert.match(g.node('feedback').textContent, /Not enough coins/)
+  g.advance(5000)
+  g.run('updatePlots()')
+  assert.equal(g.node('feedback').textContent, '3 plots ready to harvest.')
+  g.node('harvestAll').focus()
+  g.node('harvestAll').onclick()
+  assert.equal(g.document.activeElement, g.node('plantAll'))
+  assert.equal(g.state.coins, 9)
+})
+
+for (const [key, cost] of [['speed', 30], ['value', 40], ['lucky', 60]]) {
+  test(key + ' purchase charges its listed price and returns focus to the grid', () => {
+    const g = garden()
+    g.state.coins = cost
+    g.run('plant(0); renderPanel()')
+    const button = g.run('btns["' + key + '"]')
+    assert.equal(button.disabled, true)
+    g.state.coins++
+    g.run('renderPanel()')
+    assert.equal(button.disabled, false)
+    button.focus()
+    button.onclick()
+    assert.equal(g.state.coins, 0)
+    assert.equal(g.state.levels[key], 1)
+    assert.equal(g.document.activeElement, g.node('grid').firstElementChild)
+  })
+}
+
+test('maxed upgrades and minute timers are described in the panel', () => {
+  const g = garden()
+  Object.assign(g.state.levels, { speed: 15, lucky: 10 })
+  assert.equal(g.run('info("lucky").desc'), 'Every harvest pays double')
+  assert.equal(g.run('info("speed").cost'), 'Maxed')
+  assert.equal(g.run('fmtT(60001)'), '1m 1s')
+})
+
+test('a legacy save without a plots array restores four empty plots', () => {
+  const storage = new Map([['dotgarden-save-v1', '{"coins":17}']])
+  const g = garden({ storage })
+  assert.equal(g.state.coins, 17)
+  assert.equal(g.state.plots.length, 4)
+  assert.ok(g.state.plots.every(plot => plot === null))
+})
+
+test('the panel hides an unavailable icon and shows it once art is provided', () => {
+  const g = garden()
+  const icon = {}
+  g.run('setIcon')(icon, undefined)
+  assert.equal(icon.hidden, true)
+  g.run('setIcon')(icon, { toDataURL: () => 'data:image/png;base64,AA==' })
+  assert.equal(icon.hidden, false)
+  assert.equal(icon.src, 'data:image/png;base64,AA==')
+})
