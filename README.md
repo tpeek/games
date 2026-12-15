@@ -64,6 +64,12 @@ npm audit --audit-level=high --include=dev
 
 [Security](.github/workflows/security.yml) runs CodeQL on JavaScript and Actions workflows. Review findings in GitHub's Security tab. The separate npm audit job fails on high or critical advisories, including development dependencies.
 
+## Search and sharing
+
+The public homepage is [Games](https://tpeek.github.io/games/). Keep the local `index.html` links for offline use. The canonical URL and [sitemap](sitemap.xml) use the directory URL.
+
+For each new game, add a unique title, description, visible heading, short instructions and canonical URL. Include it in the sitemap and add a 1200 × 630 PNG in `previews/` for Open Graph and social cards. Run `npm test` to check the metadata and image dimensions.
+
 ## Browser compatibility
 
 After `npm ci --ignore-scripts`, run these checks from the repository root. Replace `webkit` with `chromium` or `firefox` for the other bundled engines.
