@@ -119,9 +119,9 @@
   .right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
   #boxes { text-align: right; }
   header { display:grid; grid-template-columns:1fr minmax(0,auto) 1fr; align-items:center; gap:6px; }
-  .score { grid-column:2; display:grid; grid-template-columns:1fr auto 1fr; align-items:baseline; text-align:center; }
-  .score output { grid-column:2; max-width:max(8ch,calc(100vw - 300px)); overflow-wrap:anywhere; font-size:clamp(20px,min(6vw,5vh),36px); line-height:1; font-weight:700; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
-  .score span { grid-column:3; margin-left:6px; font-size:13px; color:var(--muted); }
+  .score { grid-column:2; display:grid; grid-template-columns:50px max-content 50px; align-items:baseline; justify-self:center; text-align:center; }
+  .score output { grid-column:2; max-width:calc(100vw - 344px); overflow-wrap:anywhere; font-size:clamp(20px,min(6vw,5vh),36px); line-height:1; font-weight:700; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+  .score span { grid-column:3; justify-self:start; margin-left:8px; font-size:13px; color:var(--muted); }
   #reset {
     justify-self: end; padding: 4px 10px; font: inherit; font-size: 0.8rem; font-weight: 600;
     color: inherit; background: transparent; border: 2px solid var(--ink); border-radius: 0; cursor: pointer;
@@ -182,8 +182,12 @@
   @media (max-width:480px) {
     .tools { gap:4px; }
     #reset, .back { padding:5px; }
-    .score span { font-size:11px; margin-left:3px; }
-    .score output { max-width:calc(100vw - 280px); }
+    .score span { font-size:12px; }
+  }
+  @media (max-width:420px) {
+    .score { grid-row:2; grid-column:1 / -1; }
+    .score output { max-width:calc(100vw - 128px); }
+    .tools { grid-column:3; }
   }
   @media (max-height:560px), (max-width:480px) and (max-height:700px) {
     body { overflow:auto; }
@@ -204,6 +208,7 @@
     <div class="score"><output id="points" aria-label="Points" aria-live="off">0</output><span>points</span></div>
     <div class="tools"><button type="button" id="theme" aria-label="Change theme">◐</button><button id="reset" title="Reset progress">Reset</button></div>
   </header>
+  <span hidden id="receipt"></span>
   <div class="sr-only" id="feedback" role="status" aria-atomic="true"></div>
   <div class="game">
     <section class="box-area">
@@ -339,6 +344,9 @@ function render() {
   }
 }
 
+$("box").addEventListener("blur", () => $("box").setAttribute("aria-describedby", "left"));
+$("respawn").addEventListener("blur", () => $("respawn").removeAttribute("aria-describedby"));
+
 function buy(k) {
   const l = state.levels[k], cost = costOf(k, l);
   if (Math.floor(state.points) < cost || (UPGRADES[k].max && l >= UPGRADES[k].max)) return;
@@ -346,8 +354,16 @@ function buy(k) {
   state.points -= cost;
   state.levels[k]++;
   render(); save();
-  if (focused && upEls[k].disabled) $(state.ended ? "respawn" : "box").focus();
-  $("feedback").textContent = UPGRADES[k].name + " level " + state.levels[k] + ". " + fmt(state.points) + " points remaining.";
+  const receipt = UPGRADES[k].name + " level " + state.levels[k] + ". " + fmt(state.points) + " points remaining.";
+  if (focused && upEls[k].disabled) {
+    // Associate the receipt with the new focus instead of competing with focus speech.
+    const target = $(state.ended ? "respawn" : "box");
+    $("receipt").textContent = receipt;
+    target.setAttribute("aria-describedby", state.ended ? "receipt" : "receipt left");
+    target.focus();
+  } else {
+    $("feedback").textContent = receipt;
+  }
 }
 
 function gain(removed) {
