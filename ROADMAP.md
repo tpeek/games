@@ -6,7 +6,7 @@ Keep each game small enough to understand on the first screen. Give players a re
 
 ## Up next
 
-- [ ] **Play both games without a mouse.** Start at the homepage, earn an upgrade, leave and return. Repeat with VoiceOver in Safari. Record where focus gets lost or feedback is missing.
+- [ ] **Test with VoiceOver in Safari.** Follow the [manual accessibility checks](README.md#manual-accessibility-checks). Record the Safari and macOS versions and any lost focus or confusing announcements.
 - [ ] **Protect existing saves.** Turn the [quick checks](README.md#quick-checks) into browser tests. Include a final pixel removed automatically and a crop that ripens while the page is closed.
 - [ ] **Try one personal best.** Start with Black Box. Show the result on the existing completion screen and see whether it makes a second run more appealing.
 
@@ -18,6 +18,8 @@ Keep each game small enough to understand on the first screen. Give players a re
 - [ ] **Celebrate quietly.** Show a new best once, announce it to screen readers and avoid interrupting play. Keep the live score centered.
 
 ## Automated checks in place
+
+- [x] **Keyboard and reflow.** Enter each game from the homepage, play with Tab, Enter and Space, then return. Check focus after purchases, respawning and bulk garden actions in Chromium at 1280 × 720 and 320 × 256.
 
 - [x] **Accessibility scans.** Check both themes on the homepage, in both games, during reset confirmation, after clearing the box and when crops are ready.
 - [x] **Security scans.** Run CodeQL and npm audit on pull requests, main and a weekly schedule. See [automated checks](README.md#automated-checks).
