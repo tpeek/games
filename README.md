@@ -1,5 +1,6 @@
 # Games
 
+[Roadmap and game ideas](ROADMAP.md)
 Two small browser games built with HTML, CSS, and vanilla JavaScript. Each game lives in a single file and runs without downloads, dependencies, or a build step.
 
 | Game | How to play |
