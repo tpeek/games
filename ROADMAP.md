@@ -19,6 +19,8 @@ Keep each game small enough to understand on the first screen. Give players a re
 
 ## Automated checks in place
 
+- [x] **Browser gameplay.** Run [keyboard and feature tests](README.md#browser-compatibility) across browser engines, including save restoration and simulated touch.
+
 - [x] **Coverage.** Enforce 95% per page for lines, statements, functions and branches. Publish HTML and JSON reports on every unit test run in CI.
 
 - [x] **Unit tests.** Exercise the game rules, timers, purchases and save recovery with [Node tests](README.md#unit-tests).
@@ -31,11 +33,11 @@ Keep each game small enough to understand on the first screen. Give players a re
 ## Quality and reliability
 
 - [ ] **Accessibility.** Manually check applicable WCAG 2.2 A and AA criteria, including keyboard operation, visible focus, contrast, zoom and touch targets. Check that crop readiness is clear without announcing every timer tick.
-- [ ] **Browser and device testing.** Exercise navigation, save restoration and tab switching in Chromium, Firefox and WebKit. Check portrait and landscape on a phone. Capture screenshots and console errors for failures.
+- [ ] **Browser and device testing.** Check real tab switching and portrait and landscape play on physical iOS and Android devices. Capture screenshots and console errors for failures.
 - [ ] **Security and privacy.** Test malformed saves, unexpected crop IDs and out-of-range upgrades. Validate stored values before rendering. Keep player data on the device. Before hosting, verify HTTPS and test a content security policy that supports the inline scripts and generated sprite images.
 - [ ] **SEO and sharing.** Give each page a distinct title, description and visible game instructions. Once a public URL exists, add canonical URLs, sharing previews and a sitemap. Check crawler access and open each shared link directly.
 - [ ] **Performance.** Measure initial load and input response with a full garden and maximum click speed. Check that background tabs avoid unnecessary rendering and storage writes.
-- [ ] **Release checks.** Add link checks and cross-browser tests alongside the accessibility scans. Keep screenshots for review and document any manual checks still needed.
+- [ ] **Release checks.** Add link checks alongside the accessibility and browser scans. Keep screenshots for review and document any manual checks still needed.
 
 ## Growing the collection
 

@@ -1,0 +1,173 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { engine, launch } from './browser.mjs'
+
+const browser = await launch()
+const origin = 'https://games.test/'
+const errors = []
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, colorScheme: 'light' })
+  page.setDefaultTimeout(7000)
+  page.on('pageerror', error => errors.push(error.message))
+  // Use the real files on one secure origin without accessing anyone's live saves.
+  const serve = route => {
+    const file = new URL(route.request().url()).pathname.slice(1)
+    return ['index.html', 'black-box.html', 'harvest.html'].includes(file)
+      ? route.fulfill({ path: file, contentType: 'text/html; charset=utf-8' })
+      : route.abort()
+  }
+  await page.context().route('**/*', serve)
+  let activePage = page
+  const click = selector => page.locator(selector).click()
+  const score = () => page.locator('output').evaluate(el => Number(el.textContent.replace(/\D/g, '')))
+  const dark = () => page.locator('html[data-dark]').count()
+  const navigate = async (selector, file) => {
+    await click(selector)
+    await page.waitForURL(origin + file)
+  }
+  const reset = async () => {
+    await click('#reset')
+    assert.equal(await page.locator('#reset').textContent(), 'Reset?')
+    await click('#reset')
+  }
+  const saved = key => page.evaluate(k => JSON.parse(localStorage.getItem(k)), key)
+  const boxKey = 'blackbox-save-v1'
+  const gardenKey = 'dotgarden-save-v1'
+  try {
+    await page.clock.install()
+    await page.goto(origin + 'index.html')
+    const previews = await page.locator('canvas').evaluateAll(items => items.map(c =>
+      c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(v => v !== 0)))
+    assert.deepEqual(previews, [true, true])
+    assert.equal(await dark(), 0)
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await page.waitForSelector('html[data-dark]')
+    await click('#theme')
+    assert.equal(await dark(), 0)
+    await navigate('[href="black-box.html"]', 'black-box.html')
+    assert.equal(await dark(), 0)
+    await click('#theme')
+    assert.equal(await dark(), 1)
+    await page.locator('#box').dblclick()
+    assert.equal(await score(), 1, 'cooldown')
+    await page.clock.fastForward(1100)
+    await click('#box')
+    assert.equal(await score(), 2)
+    await navigate('.back', 'index.html')
+    await navigate('[href="black-box.html"]', 'black-box.html')
+    assert.equal(await score(), 2, 'save on navigation')
+    const pixels = () => page.locator('#cv').evaluate(c => c.getContext('2d')
+      .getImageData(0, 0, 100, 100).data.filter((v, i) => i % 4 === 3 && v === 255).length)
+    assert.equal(await pixels(), 9998)
+    // Seed only the funding and near-completion states. Buy through the UI.
+    await page.evaluate(() => { state.points = 100; render() })
+    for (const button of await page.locator('.up').all()) await button.click()
+    assert.deepEqual((await saved(boxKey)).state.levels, { amount: 1, speed: 1, value: 1, auto: 1 })
+    await page.waitForFunction(() => state.points >= 2)
+    await page.evaluate(() => window.dispatchEvent(new Event('pagehide')))
+    const paused = await score()
+    await page.clock.fastForward(15000)
+    assert.equal(await score(), paused)
+    await page.evaluate(() => window.dispatchEvent(new Event('pageshow')))
+    await page.waitForFunction(previous => state.points > previous, paused)
+    await page.evaluate(() => { removePixels(count - 1); state.points = 20 })
+    await page.waitForSelector('#end')
+    assert.equal((await saved(boxKey)).state.points, 22)
+    await page.reload()
+    assert.equal(await pixels(), 0)
+    await click('#respawn')
+    assert.equal(await page.locator('.up .lv').first().textContent(), 'level 1')
+    await page.evaluate(() => gain(removePixels(count)))
+    await click('#restart')
+    await click('#restart')
+    assert.equal(await score(), 0)
+    assert.equal(await pixels(), 10000)
+    await click('#box')
+    await click('#reset')
+    await page.clock.fastForward(3100)
+    assert.equal(await score(), 1)
+    await reset()
+    assert.equal(await score(), 0)
+    console.log('Black Box, themes and navigation passed')
+
+    await navigate('.back', 'index.html')
+    await navigate('[href="harvest.html"]', 'harvest.html')
+    await click('#plantAll')
+    assert.equal(await score(), 0)
+    await click('.plot:first-child')
+    assert.match(await page.locator('#feedback').textContent(), /remaining/)
+    await navigate('.back', 'index.html')
+    await page.clock.fastForward(6000)
+    await navigate('[href="harvest.html"]', 'harvest.html')
+    assert.equal(await page.locator('.ready').count(), 3)
+    await click('#harvestAll')
+    assert.equal(await score(), 9)
+    await page.evaluate(() => { state.coins = 200000; renderPanel() })
+    const panel = page.locator('#panel button')
+    for (let i = 0; i < 4; i++) {
+      await panel.nth(i).click()
+      await page.locator('.plot').nth(i).click()
+    }
+    assert.deepEqual((await saved(gardenKey)).plots.map(p => p.crop), ['sprout', 'bud', 'bloom', 'giant'])
+    await page.clock.fastForward(181000)
+    await page.waitForFunction(() => document.querySelectorAll('.ready').length === 4)
+    const before = await score()
+    await click('.plot:first-child')
+    await click('#harvestAll')
+    assert.equal(await score(), before + 843)
+    for (let i = 4; i < 8; i++) await panel.nth(i).click()
+    assert.deepEqual((await saved(gardenKey)).levels, { speed: 1, value: 1, lucky: 1 })
+    for (let i = 5; i < 16; i++) await panel.nth(4).click()
+    assert.ok(await panel.nth(4).isDisabled())
+    // At the lucky cap every payout must double, independent of randomness.
+    for (let i = 1; i < 10; i++) await panel.nth(7).click()
+    assert.ok(await panel.nth(7).isDisabled())
+    await click('#plantAll')
+    const pumpkin = (await saved(gardenKey)).plots[0]
+    assert.equal(pumpkin.readyAt - pumpkin.start, 162000)
+    await page.reload()
+    assert.equal(await page.locator('.plot').count(), 16)
+    assert.equal(await page.locator('.plot canvas:visible').count(), 16)
+    const planted = await score()
+    await page.clock.fastForward(163000)
+    await page.waitForFunction(() => document.querySelectorAll('.ready').length === 16)
+    await click('#harvestAll')
+    assert.equal(await score(), planted + 16 * 840 * 2)
+    await reset()
+    assert.equal(await score(), 3)
+    assert.equal(await page.locator('.plot').count(), 4)
+    console.log('Pixel Garden crops, offline growth, plots and upgrades passed')
+
+    const touch = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } })
+    activePage = touch
+    await touch.context().route('**/*', serve)
+    touch.on('pageerror', error => errors.push(error.message))
+    const cases = [['black-box.html', '#box', '1'], ['harvest.html', '.plot:first-child', '2']]
+    await touch.goto(origin + 'index.html')
+    for (const [file, target, value] of cases) {
+      await touch.locator('[href="' + file + '"]').tap()
+      await touch.locator(target).tap()
+      assert.equal(await touch.locator('output').textContent(), value)
+      await touch.setViewportSize({ width: 844, height: 390 })
+      await touch.locator('.back').tap()
+      await touch.setViewportSize({ width: 390, height: 844 })
+    }
+    // Storage can be disabled by privacy settings. Both games must remain playable.
+    await touch.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', { get() { throw new Error('Storage disabled') } })
+    })
+    for (const [file, target, value] of cases) {
+      await touch.goto(origin + file)
+      await touch.locator(target).tap()
+      assert.equal(await touch.locator('output').textContent(), value)
+    }
+    assert.deepEqual(errors, [])
+    console.log('Touch, rotation and blocked storage passed')
+  } catch (error) {
+    await mkdir('reports/browser', { recursive: true })
+    await activePage.screenshot({ path: 'reports/browser/' + engine + '.png', fullPage: true }).catch(() => {})
+    throw error
+  }
+} finally {
+  await browser.close()
+}
