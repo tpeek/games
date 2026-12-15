@@ -3,7 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pixel Garden</title>
+<title>Pixel Garden – Farming Game by Tyler Peek</title>
+<meta name="description" content="Plant carrots, tomatoes, sunflowers and pumpkins in this free browser farming game. Harvest crops to unlock up to 16 plots. Crops grow while you’re away.">
+<link rel="canonical" href="https://tpeek.github.io/games/harvest.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Games by Tyler Peek">
+<meta property="og:title" content="Pixel Garden – Farming Game by Tyler Peek">
+<meta property="og:description" content="Plant carrots, tomatoes, sunflowers and pumpkins in this free browser farming game. Harvest crops to unlock up to 16 plots. Crops grow while you’re away.">
+<meta property="og:url" content="https://tpeek.github.io/games/harvest.html">
+<meta property="og:image" content="https://tpeek.github.io/games/previews/harvest.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pixel Garden with a pixel-art sunflower">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pixel Garden – Farming Game by Tyler Peek">
+<meta name="twitter:description" content="Plant carrots, tomatoes, sunflowers and pumpkins in this free browser farming game. Harvest crops to unlock up to 16 plots. Crops grow while you’re away.">
+<meta name="twitter:image" content="https://tpeek.github.io/games/previews/harvest.png">
+<meta name="twitter:image:alt" content="Pixel Garden with a pixel-art sunflower">
 <script>
 (() => {
   const key = 'games-theme', system = matchMedia('(prefers-color-scheme: dark)')
@@ -90,7 +106,7 @@
   .back { justify-self:start; color:inherit; text-decoration:none; border:2px solid; padding:6px 10px; font-size:.85rem; font-weight:600; }
   .back:hover { background:var(--ink); color:var(--bg); border-color:var(--ink); }
   .back:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
-  h1, .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; margin:0; }
+  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; margin:0; }
   :root { color-scheme: light dark; }
   #theme { background:transparent; color:inherit; border:2px solid; padding:0; width:36px; height:36px; font:20px/1 system-ui; cursor:pointer; }
   #theme:focus-visible { outline:3px solid currentColor; outline-offset:2px; }
@@ -122,15 +138,18 @@
     .b .d { display:block; }
     .b { overflow-wrap:anywhere; }
   }
+  .intro { grid-column:1 / -1; text-align:center; font-size:0.875rem; color:var(--muted); }
+  .intro h1, .intro p { display:inline; margin:0; font-size:inherit; }
+  .intro h1 { color:var(--ink); margin-right:0.4em; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Pixel Garden</h1>
   <header>
     <a class="back" href="index.html" aria-label="Back to games">← Games</a>
     <div class="score"><output id="coins" aria-label="Coins">0</output><span>coins</span></div>
     <div class="tools"><button type="button" id="theme" aria-label="Change theme">◐</button><button class="small" id="reset">Reset</button></div>
+    <div class="intro"><h1>Pixel Garden</h1> <p>Choose a seed, plant an empty plot and harvest crops for coins.</p></div>
   </header>
   <div class="sr-only" id="feedback" role="status" aria-atomic="true"></div>
   <div class="game">
