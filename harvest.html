@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel Garden</title>
+<style>
+  :root { --bg: #e4e7ea; --ink: #16181b; --muted: #5f6670; --line: #c3c9cf; --accent: #2f4bff; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; overflow: hidden; background: var(--bg); color: var(--ink); font: 16px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main {
+    height: 100vh; height: 100dvh; max-width: 1400px; margin: 0 auto;
+    display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px;
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+  header { display:grid; grid-template-columns:1fr minmax(0,auto) 1fr; align-items:center; gap:6px; }
+  .score { grid-column:2; display:grid; grid-template-columns:1fr auto 1fr; align-items:baseline; text-align:center; }
+  .score output { grid-column:2; max-width:max(8ch,calc(100vw - 300px)); overflow-wrap:anywhere; font-size:clamp(20px,min(6vw,5vh),36px); line-height:1; font-weight:700; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+  .score span { grid-column:3; margin-left:6px; font-size:13px; color:var(--muted); }
+  #reset { margin-left: auto; }
+  button { font: inherit; color: inherit; border-radius: 0; cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .small { padding: 4px 10px; font-size: 0.8rem; font-weight: 600; background: transparent; border: 2px solid var(--ink); }
+  .small:hover:not(:disabled) { background: var(--ink); color: var(--bg); }
+  .small:disabled, .b:disabled { border-color: var(--line); color: var(--muted); cursor: not-allowed; }
+  .small[data-armed] { border-color: var(--accent); color: var(--accent); background: transparent; }
+
+  .game { min-height: 0; display: grid; gap: clamp(10px, 2vh, 20px); grid-template-rows: minmax(0, 1fr) auto; }
+  @media (orientation: landscape) { .game { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) clamp(240px, 30vw, 340px); } }
+
+  .garden { min-height: 0; min-width: 0; container-type: size; display: grid; place-items: center; }
+  .stack { width: min(100cqw, calc(100cqh - 52px)); }
+  .grid { display: grid; gap: 6px; aspect-ratio: 1; grid-template-columns: repeat(var(--cols, 2), 1fr); grid-template-rows: repeat(var(--cols, 2), 1fr); }
+  .plot { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; padding: 0; background: rgba(0,0,0,0.07); border: 2px solid var(--ink); overflow: hidden; touch-action: manipulation; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .plot:active { background: rgba(0,0,0,0.14); }
+  .spr { display: none; width: 100%; height: 100%; min-height: 0; padding: 4px 4px 2px; object-fit: contain; image-rendering: pixelated; }
+  .plot.ready { border-color: var(--accent); }
+  .plot.ready .t { background: var(--accent); color: #fff; }
+  .t { padding: 3px 2px; font-size: clamp(0.7rem, 2.6vmin, 0.9rem); font-weight: 600; line-height: 1.2; text-align: center; color: var(--bg); background: var(--ink); font-variant-numeric: tabular-nums; }
+  .t.plus { position: absolute; inset: 0; display: grid; place-items: center; padding: 0; background: none; font-size: 1.75rem; font-weight: 300; color: var(--muted); }
+  .plot.poor .t.plus { opacity: 0.35; }
+  .actions { display: flex; gap: 8px; margin-top: 8px; height: 44px; }
+  .actions button { flex: 1; font-size: 0.9rem; }
+
+  .panel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; min-height: 0; }
+  @media (orientation: landscape) { .panel { align-content: center; } }
+  .b { display: grid; gap: 2px; min-width: 0; padding: clamp(6px, 1.2vh, 12px) clamp(8px, 2vw, 12px); text-align: left; background: transparent; border: 2px solid var(--ink); font-size: clamp(0.8rem, 2vh, 0.95rem); }
+  .b:hover:not(:disabled):not(.sel) { background: var(--ink); color: var(--bg); }
+  .b.sel { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .b .n { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .ic { width: 22px; height: 22px; image-rendering: pixelated; flex: none; }
+  .b .d { font-size: 0.8em; opacity: 0.75; }
+  .b .c { font-weight: 700; font-variant-numeric: tabular-nums; }
+  @media (max-height: 700px) { .b .d { display: none; } }
+  .back { justify-self:start; color:inherit; text-decoration:none; border:2px solid; padding:6px 10px; font-size:.85rem; font-weight:600; }
+  .back:hover { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  .back:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="back" href="index.html" aria-label="Back to games">← Games</a>
+    <div class="score"><output id="coins">0</output><span>coins</span></div>
+    <button class="small" id="reset">Reset</button>
+  </header>
+  <div class="game">
+    <section class="garden">
+      <div class="stack">
+        <div class="grid" id="grid"></div>
+        <div class="actions">
+          <button class="small" id="harvestAll">Harvest all</button>
+          <button class="small" id="plantAll">Plant all</button>
+        </div>
+      </div>
+    </section>
+    <section class="panel" id="panel" aria-label="Seeds and upgrades"></section>
+  </div>
+</main>
+
+<script>
+const SAVE_KEY = "dotgarden-save-v1", MAX_PLOTS = 16;
+const CROPS = [
+  { id: "sprout", name: "Carrot",    plant: 1,   time: 5,   pay: 3,   unlock: 0 },
+  { id: "bud",    name: "Tomato",    plant: 6,   time: 20,  pay: 20,  unlock: 40 },
+  { id: "bloom",  name: "Sunflower", plant: 30,  time: 60,  pay: 120, unlock: 250 },
+  { id: "giant",  name: "Pumpkin",   plant: 150, time: 180, pay: 700, unlock: 1500 },
+];
+
+// SPRITES START
+// Pixel art: 12x12 grid, 10 rows of plant + 2 rows of soil. Stages: 0 seedling, 1 sprout, 2 growing, 3 ready.
+const E = "............";
+const PAL = { g: "#2e7d32", G: "#66bb6a", k: "#3e6b2a", s: "#6d4c41", S: "#8d6e63",
+  o: "#ef7d22", O: "#c2571a", r: "#e53935", R: "#9e2a2b", y: "#fdd835", Y: "#f9a825",
+  b: "#5d4037", p: "#f28c28", P: "#c96a12", t: "#d9b27c", T: "#a47b45", w: "#ffffff" };
+const SOIL = [".SssSssSssS.", "ssSssSssSssS"];
+const SHARED = [
+  [E, E, E, E, E, E, E, E, E, ".....GgG...."],
+  [E, E, E, E, E, E, "..GG....GG..", "..GGG..GGG..", "...gGGGGg...", ".....gg....."],
+];
+const ART = {
+  sprout: [ // carrot
+    [E, E, E, E, "..G...G...G.", "..GG.GGG.GG.", "...GGgGgGG..", "....GgggG...", ".....gg.....", "....oOOo...."],
+    ["..G..G...G..", "..GG.GG.GG..", "...GGgGgGG..", "....GgGgG...", ".....GgG....", ".....ggg....", "....OoooO...", "....ooooo...", "....oOoOo...", ".....oOo...."],
+  ],
+  bud: [ // tomato
+    [E, E, E, "....GGGG....", "...GGgGGG...", "..GGGgGgGG..", "..GkGGGGkG..", "...gGgGgg...", "....gGGg....", ".....gg....."],
+    [E, E, "....GGGG....", "...GGgGGG...", "..GGrGGGrG..", "..GrRGGrRG..", "..gGrrGrrG..", "..GgRRgRRg..", "...gGgGgg...", ".....gg....."],
+  ],
+  bloom: [ // sunflower
+    [E, E, "....gGGg....", "....GGGG....", "....gGGg....", ".....gg.....", "..GG.gg.GG..", "..GGGggGGG..", ".....gg.....", ".....gg....."],
+    ["...YyYYyY...", "..YYyyyyYY..", ".YyybbbbyyY.", ".yybbbbbbyy.", ".YybbbbbbyY.", "..YyybbyyY..", "...YyYYyY...", ".G...gg...G.", ".GG..gg..GG.", ".....gg....."],
+  ],
+  giant: [ // pumpkin
+    [E, E, E, E, ".....kk.....", "..GG.kk.GG..", ".GGGGkkGGGG.", "...GkkkkG...", "....kkkk....", "....kGGk...."],
+    [".....kk.....", "....GkkG....", "...pppppp...", "..ppPppPpp..", ".ppPpppPppp.", ".ppPpppPppp.", ".ppPpppPppp.", ".pPPpppPPpp.", "..pPpppPpp..", "...PPPPPP..."],
+  ],
+};
+// Upgrade icons: 12x12, no soil
+const ICON_ART = {
+  plot: [ // tilled soil with a green plus
+    E, ".ssssssssss.", ".sSSSSSSSSs.", ".sSSSGGSSSs.", ".sSSSGGSSSs.", ".sSGGGGGGSs.",
+    ".sSGGGGGGSs.", ".sSSSGGSSSs.", ".sSSSGGSSSs.", ".sSSSSSSSSs.", ".ssssssssss.", E],
+  speed: [ // fertilizer sack
+    "....TTTT....", ".....TT.....", "...tttttt...", "..tttttttt..", ".ttttGGtttt.", ".tttGGGGttt.",
+    ".ttttGGtttt.", ".tttttttttt.", ".tttttttttT.", ".tttttttttT.", "..TTTTTTTT..", E],
+  value: [ // gold coin
+    E, "...YYYYYY...", "..YyyyyyyY..", ".YwyyYYyyyY.", ".YyyyYYyyyY.", ".YyyyYYyyyY.",
+    ".YyyyYYyyyY.", ".YyyyYYyyyY.", ".YyyyYYyyyY.", "..YyyyyyyY..", "...YYYYYY...", E],
+  lucky: [ // four-leaf clover
+    "..GG....GG..", ".GGGG..GGGG.", ".GGGGGGGGGG.", "..GGGggGGG..", "..GGGggGGG..", ".GGGGGGGGGG.",
+    ".GGGG..GGGG.", "..GG.gg.GG..", ".....gg.....", "......g.....", ".....g......", E],
+};
+// SPRITES END
+
+function makeSprite(rows, noSoil) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 12;
+  const x = c.getContext("2d");
+  (noSoil ? rows : rows.concat(SOIL)).forEach((row, y) => [...row].forEach((ch, xx) => {
+    if (PAL[ch]) { x.fillStyle = PAL[ch]; x.fillRect(xx, y, 1, 1); }
+  }));
+  return c;
+}
+const SPRITES = {};
+for (const id in ART) SPRITES[id] = [...SHARED, ...ART[id]].map(r => makeSprite(r));
+const ICONS = {};
+for (const k in ICON_ART) ICONS[k] = makeSprite(ICON_ART[k], true);
+function drawSprite(canvas, id, stage) {
+  const key = id + stage;
+  if (canvas.dataset.k === key) return;
+  canvas.dataset.k = key;
+  canvas.style.display = "block";
+  const x = canvas.getContext("2d");
+  x.clearRect(0, 0, 12, 12);
+  x.drawImage(SPRITES[id][stage], 0, 0);
+}
+const crop = id => CROPS.find(c => c.id === id);
+const newState = () => ({ coins: 3, plots: [null, null, null, null], unlocked: { sprout: true }, selected: "sprout", levels: { speed: 0, value: 0, lucky: 0 } });
+let state = newState();
+
+const pct = l => Math.round(100 * Math.pow(0.9, l));            // grow time %
+const duration = c => Math.max(1000, Math.round(c.time * 1000 * Math.pow(0.9, state.levels.speed)));
+const payout = c => Math.round(c.pay * (100 + 20 * state.levels.value) / 100);
+const plotCost = n => Math.ceil(15 * Math.pow(1.8, n - 4));
+const upCost = (base, growth, l) => Math.ceil(base * Math.pow(growth, l));
+const fmt = n => Math.floor(n).toLocaleString();
+const fmtT = ms => { const s = Math.max(1, Math.ceil(ms / 1000)); return s < 60 ? s + "s" : Math.floor(s / 60) + "m" + (s % 60 ? " " + (s % 60) + "s" : ""); };
+const $ = id => document.getElementById(id);
+
+// Panel buttons: description of each one, computed from the current state
+function info(key) {
+  const L = state.levels;
+  if (key.startsWith("crop:")) {
+    const c = crop(key.slice(5)), open = state.unlocked[c.id];
+    return { name: c.name, desc: `Costs ${c.plant} · ${fmtT(duration(c))} · pays ${payout(c)}`,
+      cost: open ? (state.selected === c.id ? "Selected" : "Select") : `Unlock ${fmt(c.unlock)}`,
+      sel: open && state.selected === c.id, disabled: !open && state.coins < c.unlock };
+  }
+  if (key === "plot") {
+    const n = state.plots.length, cost = plotCost(n), maxed = n >= MAX_PLOTS;
+    return { name: "New plot", desc: maxed ? `${n} plots` : `${n} → ${n + 1} plots`, cost: maxed ? "Maxed" : fmt(cost), disabled: maxed || state.coins < cost };
+  }
+  if (key === "speed") {
+    const cost = upCost(30, 2, L.speed), maxed = L.speed >= 15;
+    return { name: "Fertilizer", desc: maxed ? `Grow time ${pct(L.speed)}%` : `Grow time ${pct(L.speed)}% → ${pct(L.speed + 1)}%`, cost: maxed ? "Maxed" : fmt(cost), disabled: maxed || state.coins < cost };
+  }
+  if (key === "lucky") {
+    const cost = upCost(60, 2, L.lucky), maxed = L.lucky >= 10;
+    return { name: "Lucky harvests", desc: maxed ? "Every harvest pays double" : `Double pay chance ${L.lucky * 10}% → ${(L.lucky + 1) * 10}%`, cost: maxed ? "Maxed" : fmt(cost), disabled: maxed || state.coins < cost };
+  }
+  const cost = upCost(40, 2.2, L.value);
+  return { name: "Better harvests", desc: `Pay ${100 + 20 * L.value}% → ${100 + 20 * (L.value + 1)}%`, cost: fmt(cost), disabled: state.coins < cost };
+}
+const KEYS = [...CROPS.map(c => "crop:" + c.id), "plot", "speed", "value", "lucky"];
+const btns = {};
+for (const k of KEYS) {
+  const b = document.createElement("button");
+  b.className = "b";
+  b.innerHTML = '<span class="n"><img class="ic" alt="" hidden><span class="nm"></span></span><span class="d"></span><span class="c"></span>';
+  const art = k.startsWith("crop:") ? SPRITES[k.slice(5)][3] : ICONS[k];
+  if (art) { const ic = b.querySelector(".ic"); ic.src = art.toDataURL(); ic.hidden = false; }
+  b.onclick = () => act(k);
+  $("panel").appendChild(b);
+  btns[k] = b;
+}
+function renderPanel() {
+  $("coins").textContent = fmt(state.coins);
+  for (const k of KEYS) {
+    const i = info(k), b = btns[k];
+    b.querySelector(".nm").textContent = i.name;
+    b.querySelector(".d").textContent = i.desc;
+    b.querySelector(".c").textContent = i.cost;
+    b.disabled = !!i.disabled;
+    b.classList.toggle("sel", !!i.sel);
+  }
+}
+
+function act(key) {
+  const i = info(key);
+  if (i.disabled) return;
+  if (key.startsWith("crop:")) {
+    const c = crop(key.slice(5));
+    if (!state.unlocked[c.id]) { state.coins -= c.unlock; state.unlocked[c.id] = true; }
+    state.selected = c.id;
+  } else if (key === "plot") {
+    state.coins -= plotCost(state.plots.length);
+    state.plots.push(null); buildGrid();
+  } else if (key === "speed") {
+    state.coins -= upCost(30, 2, state.levels.speed); state.levels.speed++;
+  } else if (key === "lucky") {
+    state.coins -= upCost(60, 2, state.levels.lucky); state.levels.lucky++;
+  } else {
+    state.coins -= upCost(40, 2.2, state.levels.value); state.levels.value++;
+  }
+  refresh(); save();
+}
+
+// Garden
+function buildGrid() {
+  const g = $("grid"), n = state.plots.length;
+  g.style.setProperty("--cols", Math.ceil(Math.sqrt(n)));
+  g.innerHTML = "";
+  for (let i = 0; i < n; i++) {
+    const b = document.createElement("button");
+    b.className = "plot"; b.dataset.i = i;
+    b.innerHTML = '<canvas class="spr" width="12" height="12"></canvas><span class="t"></span>';
+    g.appendChild(b);
+  }
+}
+$("grid").addEventListener("click", e => {
+  const el = e.target.closest(".plot"); if (!el) return;
+  const i = +el.dataset.i, p = state.plots[i];
+  if (!p) plant(i); else if (Date.now() >= p.readyAt) harvest(i);
+  refresh(); save();
+});
+function plant(i) {
+  const c = crop(state.selected);
+  if (state.plots[i] || state.coins < c.plant) return false;
+  const now = Date.now();
+  state.coins -= c.plant;
+  state.plots[i] = { crop: c.id, start: now, readyAt: now + duration(c) };
+  return true;
+}
+function harvest(i) {
+  const p = state.plots[i];
+  if (!p || Date.now() < p.readyAt) return;
+  const lucky = Math.random() * 100 < state.levels.lucky * 10;
+  state.coins += payout(crop(p.crop)) * (lucky ? 2 : 1);
+  state.plots[i] = null;
+}
+$("harvestAll").onclick = () => { state.plots.forEach((_, i) => harvest(i)); refresh(); save(); };
+$("plantAll").onclick = () => { state.plots.forEach((_, i) => plant(i)); refresh(); save(); };
+
+function updatePlots() {
+  const now = Date.now(), sel = crop(state.selected);
+  let ready = 0, empty = 0;
+  [...$("grid").children].forEach((el, i) => {
+    const p = state.plots[i], spr = el.firstChild, t = el.lastChild;
+    const plot = "Plot " + (i + 1);
+    if (!p) {
+      if (el.getAttribute("aria-label") !== plot + ", empty") el.setAttribute("aria-label", plot + ", empty");
+      empty++;
+      spr.style.display = "none"; spr.dataset.k = "";
+      t.className = "t plus"; t.textContent = "+";
+      el.className = "plot" + (state.coins < sel.plant ? " poor" : "");
+      return;
+    }
+    const left = p.readyAt - now;
+    const pr = left <= 0 ? 1 : (now - p.start) / (p.readyAt - p.start);
+    drawSprite(spr, p.crop, left <= 0 ? 3 : Math.min(2, Math.floor(pr * 3)));
+    t.className = "t";
+    if (left <= 0) { ready++; t.textContent = "Harvest"; el.className = "plot ready"; }
+    else { t.textContent = fmtT(left); el.className = "plot"; }
+    const status = left <= 0 ? "ready to harvest" : Math.ceil(left / 1000) + (left <= 1000 ? " second remaining" : " seconds remaining");
+    const label = plot + ", " + crop(p.crop).name + ", " + status;
+    if (el.getAttribute("aria-label") !== label) el.setAttribute("aria-label", label);
+  });
+  // Never get stuck with no coins and nothing growing
+  if (state.coins < 1 && ready === 0 && empty === state.plots.length) { state.coins = 1; renderPanel(); }
+  $("harvestAll").disabled = !ready;
+  $("plantAll").disabled = !empty || state.coins < sel.plant;
+}
+function refresh() { renderPanel(); updatePlots(); }
+
+// Save / load: plots store real timestamps, so dots keep growing while the page is closed
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (!s) return;
+    state = Object.assign(newState(), s);
+    state.levels = Object.assign({ speed: 0, value: 0, lucky: 0 }, s.levels);
+    state.plots = (s.plots || []).slice(0, MAX_PLOTS).map(p => p && crop(p.crop) ? p : null);
+    while (state.plots.length < 4) state.plots.push(null);
+    if (!crop(state.selected) || !state.unlocked[state.selected]) state.selected = "sprout";
+  } catch (e) {}
+}
+
+// Two-click confirm (browser confirm() is blocked in some previews)
+const reset = $("reset");
+reset.addEventListener("click", () => {
+  if (reset.dataset.armed) {
+    clearTimeout(reset._t); delete reset.dataset.armed; reset.textContent = "Reset";
+    state = newState(); buildGrid(); refresh(); save(); return;
+  }
+  reset.dataset.armed = "1"; reset.textContent = "Reset?";
+  reset._t = setTimeout(() => { delete reset.dataset.armed; reset.textContent = "Reset"; }, 3000);
+});
+
+load();
+buildGrid();
+refresh();
+setInterval(updatePlots, 200);
+setInterval(save, 5000);
+window.addEventListener("beforeunload", save);
+</script>
+</body>
+</html>
