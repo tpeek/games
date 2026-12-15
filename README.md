@@ -45,6 +45,16 @@ npm run a11y
 npm audit --audit-level=high --include=dev
 ```
 
-[Accessibility](.github/workflows/accessibility.yml) runs axe in Chromium across seven states in each theme. Any detected violation fails the job. Find the summary in the workflow run and download the accessibility artifact for JSON results and screenshots of violations. Reports expire after 30 days. Keyboard, screen reader and zoom testing still need manual review.
+[Accessibility](.github/workflows/accessibility.yml) runs keyboard and layout checks at desktop and narrow viewport sizes, then runs axe in Chromium across seven states in each theme. Any detected violation fails the job. Find the summary in the workflow run and download the accessibility artifact for JSON results and screenshots of violations. Reports expire after 30 days. The viewport checks approximate zoom. They do not test speech output or browser zoom controls.
 
 [Security](.github/workflows/security.yml) runs CodeQL on JavaScript and Actions workflows. Review findings in GitHub's Security tab. The separate npm audit job fails on high or critical advisories, including development dependencies.
+
+## Manual accessibility checks
+
+Use a fresh browser profile to keep test progress separate from saved games. Record the browser, operating system, zoom level, expected result and actual behavior for any failure.
+
+1. In Safari, enable keyboard navigation and VoiceOver. Start on the homepage. Check that the theme button describes the current setting and the action, then follow each game link.
+2. In Black Box, locate the remaining pixel count and point total. Earn 10 points, buy the first upgrade and check that focus returns to the box. On completion, verify that the clear message is spoken, then respawn and press Space to play again.
+3. In Pixel Garden, confirm the selected crop is announced. Activate Plant all. Listen for readiness without a stream of countdown announcements. Harvest all and check that focus moves to Plant all.
+4. Use Shift+Tab to reach Games and return home. Check that every focused control has a visible outline in both themes. Arm Reset once and let it expire without losing progress.
+5. In a desktop browser at 200% and 400% zoom, reach every control by scrolling vertically. Check long scores, the full garden and the cleared box for overlapping text or clipped controls.
