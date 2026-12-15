@@ -90,7 +90,7 @@
   .back { justify-self:start; color:inherit; text-decoration:none; border:2px solid; padding:6px 10px; font-size:.85rem; font-weight:600; }
   .back:hover { background:var(--ink); color:var(--bg); border-color:var(--ink); }
   .back:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
-  h1 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; margin:0; }
+  h1, .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; margin:0; }
   :root { color-scheme: light dark; }
   #theme { background:transparent; color:inherit; border:2px solid; padding:0; width:36px; height:36px; font:20px/1 system-ui; cursor:pointer; }
   #theme:focus-visible { outline:3px solid currentColor; outline-offset:2px; }
@@ -108,6 +108,16 @@
     .score span { font-size:11px; margin-left:3px; }
     .score output { max-width:calc(100vw - 280px); }
   }
+  @media (max-height:560px), (max-width:480px) and (max-height:700px) {
+    body { overflow:auto; }
+    main { height:auto; min-height:100dvh; grid-template-rows:auto auto; align-content:start; }
+    .game { grid-template-columns:1fr; grid-template-rows:auto auto; }
+    .garden { container-type:normal; }
+    .stack { width:min(100%, 420px); }
+    .panel { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:auto; align-content:start; }
+    .b .d { display:block; }
+    .b { overflow-wrap:anywhere; }
+  }
 </style>
 </head>
 <body>
@@ -115,9 +125,10 @@
   <h1>Pixel Garden</h1>
   <header>
     <a class="back" href="index.html" aria-label="Back to games">← Games</a>
-    <div class="score"><output id="coins">0</output><span>coins</span></div>
+    <div class="score"><output id="coins" aria-label="Coins">0</output><span>coins</span></div>
     <div class="tools"><button type="button" id="theme" aria-label="Change theme">◐</button><button class="small" id="reset">Reset</button></div>
   </header>
+  <div class="sr-only" id="feedback" role="status" aria-atomic="true"></div>
   <div class="game">
     <section class="garden">
       <div class="stack">
@@ -265,6 +276,7 @@ function renderPanel() {
     b.querySelector(".nm").textContent = i.name;
     b.querySelector(".d").textContent = i.desc;
     b.querySelector(".c").textContent = i.cost;
+    if (k.startsWith("crop:")) b.setAttribute("aria-pressed", String(!!i.sel));
     b.disabled = !!i.disabled;
     b.classList.toggle("sel", !!i.sel);
   }
@@ -273,6 +285,7 @@ function renderPanel() {
 function act(key) {
   const i = info(key);
   if (i.disabled) return;
+  const focused = document.activeElement === btns[key];
   if (key.startsWith("crop:")) {
     const c = crop(key.slice(5));
     if (!state.unlocked[c.id]) { state.coins -= c.unlock; state.unlocked[c.id] = true; }
@@ -288,6 +301,8 @@ function act(key) {
     state.coins -= upCost(40, 2.2, state.levels.value); state.levels.value++;
   }
   refresh(); save();
+  if (focused && btns[key].disabled) $("grid").firstElementChild.focus();
+  $("feedback").textContent = i.name + (key.startsWith("crop:") ? " selected." : " purchased.");
 }
 
 // Garden
@@ -305,6 +320,10 @@ function buildGrid() {
 $("grid").addEventListener("click", e => {
   const el = e.target.closest(".plot"); if (!el) return;
   const i = +el.dataset.i, p = state.plots[i];
+  if (!p && state.coins < crop(state.selected).plant) {
+    $("feedback").textContent = "Not enough coins. Choose a cheaper seed.";
+    return;
+  }
   if (!p) plant(i); else if (Date.now() >= p.readyAt) harvest(i);
   refresh(); save();
 });
@@ -323,9 +342,19 @@ function harvest(i) {
   state.coins += payout(crop(p.crop)) * (lucky ? 2 : 1);
   state.plots[i] = null;
 }
-$("harvestAll").onclick = () => { state.plots.forEach((_, i) => harvest(i)); refresh(); save(); };
-$("plantAll").onclick = () => { state.plots.forEach((_, i) => plant(i)); refresh(); save(); };
+function applyAll(button, action) {
+  const focused = document.activeElement === button;
+  state.plots.forEach((_, i) => action(i));
+  refresh(); save();
+  if (focused && button.disabled) {
+    const target = action === harvest && !$("plantAll").disabled ? $("plantAll") : $("grid").firstElementChild;
+    target.focus();
+  }
+}
+$("harvestAll").onclick = () => applyAll($("harvestAll"), harvest);
+$("plantAll").onclick = () => applyAll($("plantAll"), plant);
 
+let previousReady = 0;
 function updatePlots() {
   const now = Date.now(), sel = crop(state.selected);
   let ready = 0, empty = 0;
@@ -352,6 +381,12 @@ function updatePlots() {
   });
   // Never get stuck with no coins and nothing growing
   if (state.coins < 1 && ready === 0 && empty === state.plots.length) { state.coins = 1; renderPanel(); }
+  if (ready > previousReady) {
+    $("feedback").textContent = ready + (ready === 1 ? " plot ready to harvest." : " plots ready to harvest.");
+  } else if (!ready && previousReady) {
+    $("feedback").textContent = "Harvest complete.";
+  }
+  previousReady = ready;
   $("harvestAll").disabled = !ready;
   $("plantAll").disabled = !empty || state.coins < sel.plant;
 }
@@ -376,6 +411,7 @@ const reset = $("reset");
 reset.addEventListener("click", () => {
   if (reset.dataset.armed) {
     clearTimeout(reset._t); delete reset.dataset.armed; reset.textContent = "Reset";
+    previousReady = 0; $("feedback").textContent = "Garden reset.";
     state = newState(); buildGrid(); refresh(); save(); return;
   }
   reset.dataset.armed = "1"; reset.textContent = "Reset?";
