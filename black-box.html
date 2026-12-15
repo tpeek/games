@@ -138,6 +138,12 @@
   .back:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
   main { grid-template-rows:auto minmax(0,1fr); gap:8px; }
   h1 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; margin:0; }
+  :root { color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#15181e; --ink:#eef1f6; --muted:#bdc5d2; --line:#596373; --accent:#9eb3ff; }
+    #cv { background:#919db2; outline:1px solid var(--line); }
+    #box:disabled #cv { visibility:hidden; }
+  }
 </style>
 </head>
 <body>
