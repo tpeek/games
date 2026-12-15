@@ -12,7 +12,7 @@ try {
   // Use the real files on one secure origin without accessing anyone's live saves.
   const serve = route => {
     const file = new URL(route.request().url()).pathname.slice(1)
-    return ['index.html', 'black-box.html', 'harvest.html'].includes(file)
+    return ['index.html', 'black-box.html', 'harvest.html', 'blinkthrough.html'].includes(file)
       ? route.fulfill({ path: file, contentType: 'text/html; charset=utf-8' })
       : route.abort()
   }
@@ -36,6 +36,19 @@ try {
   try {
     await page.clock.install()
     await page.goto(origin + 'index.html')
+    await navigate('[href="blinkthrough.html"]', 'blinkthrough.html')
+    await click('#action')
+    await page.keyboard.down('Space')
+    assert.equal(await page.getAttribute('#hold', 'aria-pressed'), 'true')
+    await page.keyboard.up('Space')
+    await page.keyboard.press('p')
+    assert.equal(await page.textContent('#heading'), 'Paused')
+    await click('#action')
+    await page.waitForSelector('#action:enabled:visible')
+    assert.ok(Number(await page.textContent('#best')) > 0)
+    await page.keyboard.press('r')
+    assert.equal(await page.isHidden('#overlay'), true)
+    await navigate('[href="index.html"]', 'index.html')
     const previews = await page.locator('canvas').evaluateAll(items => items.map(c =>
       c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(v => v !== 0)))
     assert.deepEqual(previews, [true, true])

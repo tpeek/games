@@ -10,6 +10,7 @@ Two small browser games built with HTML, CSS, and vanilla JavaScript. Each game 
 
 | Game | How to play |
 | --- | --- |
+| [Blinkthrough](blinkthrough.html) | Hold Space or touch the field to phase through walls. Release to recharge. Press P to pause and R to retry after a crash. |
 | [Black Box](black-box.html) | Click to erase 10,000 pixels. Spend points on upgrades, then respawn the box to keep your upgrades. The auto-remover pauses when you leave the page. |
 | [Pixel Garden](harvest.html) | Plant seeds, harvest mature crops, and spend coins on plots and upgrades. Crops keep growing while the page is closed. |
 
