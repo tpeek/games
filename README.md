@@ -33,3 +33,18 @@ Each game saves progress separately in browser local storage. Use the same brows
 - Earn points or coins and reload to confirm progress persists.
 - Switch tabs with the auto-remover running, then return and check that it skipped the time away.
 - Leave a carrot growing for five seconds in a fresh garden. Return and check that it can be harvested.
+
+## Automated checks
+
+GitHub Actions runs on pull requests to main, pushes to main, Monday mornings (UTC), and manual dispatch. The games still run without installing packages. To run the checks locally with Node 22 from the repository root, use the following commands.
+
+```sh
+npm ci --ignore-scripts
+npx playwright install --only-shell chromium
+npm run a11y
+npm audit --audit-level=high --include=dev
+```
+
+[Accessibility](.github/workflows/accessibility.yml) runs axe in Chromium across seven states in each theme. Any detected violation fails the job. Find the summary in the workflow run and download the accessibility artifact for JSON results and screenshots of violations. Reports expire after 30 days. Keyboard, screen reader and zoom testing still need manual review.
+
+[Security](.github/workflows/security.yml) runs CodeQL on JavaScript and Actions workflows. Review findings in GitHub's Security tab. The separate npm audit job fails on high or critical advisories, including development dependencies.
