@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Black Box</title>
+<style>
+  :root {
+    --bg: #e4e7ea;
+    --ink: #16181b;
+    --muted: #5f6670;
+    --line: #c3c9cf;
+    --accent: #2f4bff;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main {
+    height: 100vh;
+    height: 100dvh;
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+             max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+
+  .game {
+    min-height: 0;
+    display: grid;
+    gap: clamp(10px, 2vh, 24px);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  @media (orientation: landscape) {
+    .game { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) clamp(200px, 22vw, 280px); }
+  }
+
+  /* The box area fills the free space; the square inside fits whichever dimension is smaller. */
+  .box-area { min-height: 0; min-width: 0; container-type: size; display: grid; place-items: center; }
+  .stack { position: relative; width: min(100cqw, calc(100cqh - 60px)); }
+  .end {
+    position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 1;
+    display: flex; flex-direction: column; justify-content: center; gap: 8px;
+    padding: clamp(10px, 4cqw, 28px);
+    border: 2px dashed var(--ink);
+  }
+  .end[hidden] { display: none; }
+  .end h2 { margin: 0; font-size: clamp(1.2rem, 6cqw, 2rem); letter-spacing: -0.02em; }
+  .end p { margin: 0 0 4px; color: var(--muted); font-size: 0.9rem; }
+  .end button {
+    display: grid; gap: 2px; padding: 10px 14px; text-align: left; font: inherit; font-weight: 600;
+    color: var(--ink); background: transparent; border: 2px solid var(--ink); border-radius: 0; cursor: pointer;
+  }
+  .end button small { font-weight: 400; opacity: 0.75; font-size: 0.8rem; }
+  .end button.primary { background: var(--ink); color: var(--bg); }
+  .end button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  @media (max-height: 560px) { .end p, .end button small { display: none; } }
+  #box {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #box:active { transform: scale(0.992); }
+  #box:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+  canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  .cool { height: 4px; margin-top: 10px; background: var(--line); }
+  .cool i { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+  .meta {
+    display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 8px;
+    margin-top: 8px; min-height: 32px;
+    color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums;
+  }
+  .right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+  #boxes { text-align: right; }
+  header { display:grid; grid-template-columns:1fr minmax(0,auto) 1fr; align-items:center; gap:6px; }
+  .score { grid-column:2; display:grid; grid-template-columns:1fr auto 1fr; align-items:baseline; text-align:center; }
+  .score output { grid-column:2; max-width:max(8ch,calc(100vw - 300px)); overflow-wrap:anywhere; font-size:clamp(20px,min(6vw,5vh),36px); line-height:1; font-weight:700; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+  .score span { grid-column:3; margin-left:6px; font-size:13px; color:var(--muted); }
+  #reset {
+    justify-self: end; padding: 4px 10px; font: inherit; font-size: 0.8rem; font-weight: 600;
+    color: inherit; background: transparent; border: 2px solid var(--ink); border-radius: 0; cursor: pointer;
+  }
+  #reset:hover { background: var(--ink); color: var(--bg); }
+  #reset:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  #reset[data-armed] { border-color: var(--accent); color: var(--accent); background: transparent; }
+
+  .ups { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; align-content: start; min-height: 0; }
+  @media (orientation: landscape) {
+    .ups { grid-template-columns: 1fr; grid-template-rows: repeat(4, minmax(0, 1fr)); align-content: stretch; }
+  }
+  .up {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-content: center;
+    gap: 2px 8px;
+    min-width: 0;
+    padding: clamp(6px, 1.4vh, 14px) clamp(8px, 2vw, 16px);
+    text-align: left;
+    font: inherit;
+    font-size: clamp(0.8rem, 2.2vh, 1rem);
+    color: inherit;
+    background: transparent;
+    border: 2px solid var(--ink);
+    border-radius: 0;
+    cursor: pointer;
+  }
+  .up:hover:not(:disabled) { background: var(--ink); color: var(--bg); }
+  .up:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .up:disabled { border-color: var(--line); color: var(--muted); cursor: not-allowed; }
+  .up b { font-weight: 600; }
+  .up .cost { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .up .lv::before { content: "("; }
+  .up .lv::after { content: ")"; }
+  @media (orientation: landscape) {
+    /* Side-by-side layout: level gets its own line under the name */
+    .up .lv { display: block; font-weight: 400; font-size: 0.8em; opacity: 0.75; text-transform: capitalize; }
+    .up .lv::before, .up .lv::after { content: none; }
+  }
+  .up .desc { grid-column: 1 / -1; font-size: 0.8em; opacity: 0.75; }
+  @media (max-height: 560px) { .up .desc { display: none; } }
+  @media (prefers-reduced-motion: reduce) { #box:active { transform: none; } }
+  .back { justify-self:start; color:inherit; text-decoration:none; border:2px solid; padding:6px 10px; font-size:.85rem; font-weight:600; }
+  .back:hover { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  .back:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  main { grid-template-rows:auto minmax(0,1fr); gap:8px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="back" href="index.html" aria-label="Back to games">← Games</a>
+    <div class="score"><output id="points" aria-live="off">0</output><span>points</span></div>
+    <button id="reset" title="Reset progress">Reset</button>
+  </header>
+  <div class="game">
+    <section class="box-area">
+      <div class="stack">
+        <button id="box" aria-label="Remove pixels"><canvas id="cv" width="100" height="100"></canvas></button>
+        <div class="end" id="end" hidden>
+          <h2>Box cleared</h2>
+          <p id="endmsg"></p>
+          <button class="primary" id="respawn">Respawn the box<small>Keep your points and upgrades</small></button>
+          <button id="restart">Start over<small>Wipe all progress</small></button>
+        </div>
+        <div class="cool"><i id="cool"></i></div>
+        <div class="meta">
+          <span id="left"></span>
+          <div class="right">
+            <span id="boxes"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="ups" id="ups" aria-label="Upgrades"></section>
+  </div>
+</main>
+
+<script>
+const N = 100, TOTAL = N * N, MIN_COOLDOWN = 80, SAVE_KEY = "blackbox-save-v1";
+
+// Upgrade definitions: cost = ceil(base * growth^level)
+const UPGRADES = {
+  amount: { name: "Pixels per click", base: 10, growth: 1.35,
+    desc: l => `${1 + l} → ${2 + l} pixels each click` },
+  speed:  { name: "Click speed", base: 15, growth: 1.45, max: 20,
+    desc: l => `${cooldownAt(l)} ms → ${cooldownAt(l + 1)} ms between clicks` },
+  value:  { name: "Pixel value", base: 25, growth: 1.7,
+    desc: l => `${1 + l} → ${2 + l} points per pixel` },
+  auto:   { name: "Auto-remover", base: 50, growth: 1.8,
+    desc: l => `${l} → ${l + 1} pixels removed per second` },
+};
+const cooldownAt = l => Math.max(MIN_COOLDOWN, Math.round(1000 * Math.pow(0.88, l)));
+const costOf = (k, l) => Math.ceil(UPGRADES[k].base * Math.pow(UPGRADES[k].growth, l));
+
+const newState = () => ({ points: 0, boxes: 0, ended: false, levels: { amount: 0, speed: 0, value: 0, auto: 0 } });
+let state = newState();
+
+// Canvas / pixel grid
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+const img = ctx.createImageData(N, N);
+const rem = new Uint16Array(TOTAL); // indices of pixels still present
+let count = 0;
+
+function fillBox() {
+  for (let i = 0; i < TOTAL; i++) {
+    rem[i] = i;
+    const o = i * 4;
+    img.data[o] = img.data[o + 1] = img.data[o + 2] = 0x11;
+    img.data[o + 3] = 255;
+  }
+  count = TOTAL;
+}
+
+function removePixels(n) {
+  let removed = 0;
+  while (removed < n && count > 0) {
+    const j = Math.floor(Math.random() * count);
+    const idx = rem[j];
+    rem[j] = rem[--count];
+    img.data[idx * 4 + 3] = 0;
+    removed++;
+  }
+  ctx.putImageData(img, 0, 0);
+  return removed;
+}
+
+// Save / load
+function save() {
+  try {
+    let mask = "";
+    for (let i = 0; i < TOTAL; i++) mask += img.data[i * 4 + 3] ? "1" : "0";
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ state, mask }));
+  } catch (e) {}
+}
+function load() {
+  fillBox();
+  try {
+    const s = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (!s) return;
+    Object.assign(state, s.state);
+    state.points = Math.floor(state.points) || 0;
+    state.levels = Object.assign({ amount: 0, speed: 0, value: 0, auto: 0 }, s.state.levels);
+    if (s.mask && s.mask.length === TOTAL) {
+      count = 0;
+      for (let i = 0; i < TOTAL; i++) {
+        if (s.mask[i] === "1") rem[count++] = i;
+        else img.data[i * 4 + 3] = 0;
+      }
+      if (count === 0) state.ended = true;
+    }
+  } catch (e) {}
+}
+
+// Derived stats
+const perClick = () => 1 + state.levels.amount;
+const cooldown = () => cooldownAt(state.levels.speed);
+const pixelValue = () => 1 + state.levels.value;
+
+// UI
+const $ = id => document.getElementById(id);
+const fmt = n => Math.floor(n).toLocaleString();
+const upEls = {};
+for (const k in UPGRADES) {
+  const b = document.createElement("button");
+  b.className = "up";
+  b.innerHTML = '<b class="n"><span class="nm"></span> <span class="lv"></span></b><span class="cost"></span><span class="desc"></span>';
+  b.onclick = () => buy(k);
+  $("ups").appendChild(b);
+  upEls[k] = b;
+}
+
+function render() {
+  $("points").textContent = fmt(state.points);
+  $("left").textContent = `${fmt(count)} pixels left`;
+  $("boxes").textContent = `boxes cleared: ${state.boxes}`;
+  for (const k in UPGRADES) {
+    const u = UPGRADES[k], l = state.levels[k], el = upEls[k];
+    const maxed = u.max && l >= u.max;
+    const cost = costOf(k, l);
+    el.querySelector(".nm").textContent = u.name;
+    el.querySelector(".lv").textContent = `level ${l}`;
+    el.querySelector(".cost").textContent = maxed ? "Maxed" : fmt(cost);
+    el.querySelector(".desc").textContent = maxed ? "Fastest possible" : u.desc(l);
+    el.disabled = maxed || Math.floor(state.points) < cost;
+  }
+}
+
+function buy(k) {
+  const l = state.levels[k], cost = costOf(k, l);
+  if (Math.floor(state.points) < cost || (UPGRADES[k].max && l >= UPGRADES[k].max)) return;
+  state.points -= cost;
+  state.levels[k]++;
+  render(); save();
+}
+
+function gain(removed) {
+  state.points += removed * pixelValue();
+  if (count === 0) endGame();
+}
+
+// Clicking (rate limited)
+let readyAt = 0;
+$("box").addEventListener("click", () => {
+  const now = performance.now();
+  if (state.ended || now < readyAt) return;
+  readyAt = now + cooldown();
+  gain(removePixels(perClick()));
+  render();
+});
+
+// Game loop: cooldown bar + auto-remover
+let last = performance.now(), autoAcc = 0, lastSave = last;
+let pageAway = false;
+function resetAutoClock() {
+  last = performance.now();
+  if (pageAway || document.hidden) save();
+}
+document.addEventListener("visibilitychange", resetAutoClock);
+window.addEventListener("pagehide", () => { pageAway = true; resetAutoClock(); });
+window.addEventListener("pageshow", () => { pageAway = false; resetAutoClock(); });
+
+function loop(now) {
+  const dt = Math.max(0, Math.min(now - last, 1000)); last = now;
+  const left = Math.max(0, readyAt - now) / cooldown();
+  $("cool").style.transform = `scaleX(${left})`;
+  if (!pageAway && !document.hidden && state.levels.auto > 0 && !state.ended) {
+    autoAcc += state.levels.auto * dt / 1000;
+    if (autoAcc >= 1) {
+      const n = Math.floor(autoAcc); autoAcc -= n;
+      gain(removePixels(n)); render();
+    }
+  }
+  if (now - lastSave > 5000) { lastSave = now; save(); }
+  requestAnimationFrame(loop);
+}
+
+// End state: shown when every pixel is gone
+function syncEnd() {
+  $("end").hidden = !state.ended;
+  $("box").disabled = state.ended;
+  if (state.ended) {
+    $("endmsg").textContent = `You removed all ${fmt(TOTAL)} pixels. Boxes cleared: ${state.boxes}.`;
+  }
+}
+function endGame() {
+  state.ended = true;
+  state.boxes++;
+  syncEnd(); render(); save();
+  $("respawn").focus();
+}
+function respawn() {
+  state.ended = false;
+  fillBox(); ctx.putImageData(img, 0, 0);
+  syncEnd(); render(); save();
+}
+function startOver() {
+  state = newState();
+  respawn();
+}
+// In-page confirmation (browser confirm() dialogs are blocked in some embedded previews):
+// first click arms the button, a second click within 3 seconds runs the action.
+function armedClick(btn, action) {
+  const disarm = () => {
+    if (!btn.dataset.armed) return;
+    delete btn.dataset.armed;
+    btn.innerHTML = btn._html;
+  };
+  btn.addEventListener("click", () => {
+    if (btn.dataset.armed) { clearTimeout(btn._t); disarm(); action(); return; }
+    btn.dataset.armed = "1";
+    btn._html = btn.innerHTML;
+    btn.innerHTML = btn.querySelector("small")
+      ? "Click again to confirm<small>This wipes all progress</small>"
+      : btn.id === "reset" ? "Reset?" : "Click again to confirm";
+    btn._t = setTimeout(disarm, 3000);
+  });
+}
+$("respawn").onclick = respawn;
+armedClick($("restart"), startOver);
+armedClick($("reset"), startOver);
+window.addEventListener("beforeunload", save);
+
+load();
+ctx.putImageData(img, 0, 0);
+syncEnd();
+render();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
