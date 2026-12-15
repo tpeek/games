@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10151f">
+<meta name="description" content="Blinkthrough is a one-button endless runner. Hold to phase through walls, release to recharge, and see how far you can go.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tpeek.github.io/games/blinkthrough.html">
+<meta property="og:image" content="https://tpeek.github.io/games/previews/blinkthrough.png">
+<link rel="canonical" href="https://tpeek.github.io/games/blinkthrough.html">
+<title>Blinkthrough | One-Button Arcade Game by Tyler Peek</title>
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:title" content="Blinkthrough | One-Button Arcade Game by Tyler Peek">
+<meta property="og:description" content="Blinkthrough is a one-button endless runner. Hold to phase through walls, release to recharge, and see how far you can go.">
+<meta property="og:image:alt" content="Blinkthrough runner approaching coral walls on a dark grid">
+<meta name="twitter:title" content="Blinkthrough | One-Button Arcade Game by Tyler Peek">
+<meta name="twitter:description" content="Blinkthrough is a one-button endless runner. Hold to phase through walls, release to recharge, and see how far you can go.">
+<meta name="twitter:image:alt" content="Blinkthrough runner approaching coral walls on a dark grid">
+<meta name="twitter:image" content="https://tpeek.github.io/games/previews/blinkthrough.png">
+<style>
+:root{color-scheme:dark;--bg:#0d111a;--panel:#131b28;--line:#34445a;--ink:#eef4ff;--muted:#a9b9cf;--mint:#73ead4;--coral:#ff917d;--dark:#102721;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh}main{max-width:940px;margin:auto;padding:clamp(16px,4vw,48px) clamp(12px,4vw,32px) 32px}a{color:var(--mint);text-underline-offset:4px}button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);border-radius:8px;background:#1b2738;padding:10px 16px;min-height:44px}button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--mint);outline-offset:4px}button:hover{border-color:var(--mint)}button:active{transform:translateY(1px)}button:disabled{opacity:.55;cursor:default;transform:none}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.eyebrow,.label,.micro{font-size:.73rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--muted)}.eyebrow{margin:30px 0 6px;color:var(--mint)}h1{font-size:clamp(2rem,7vw,4.5rem);letter-spacing:-.075em;line-height:1;margin:0;overflow-wrap:anywhere}h1 span{color:var(--mint)}.tagline{color:var(--muted);margin:12px 0 24px;line-height:1.5}.game{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}.hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}.hud>div:last-child{text-align:right}.hud>div:nth-child(2),.hud>div:nth-child(3){text-align:center}.number{font-size:clamp(1.2rem,4vw,2rem);font-weight:750;font-variant-numeric:tabular-nums;line-height:1.2;display:block;margin-top:4px}.level-strip{display:flex;align-items:center;gap:10px;padding:9px 20px;border-bottom:1px solid var(--line);color:var(--muted);font-size:.72rem;font-weight:700}.level-strip progress{flex:1;min-width:20px;height:4px}.level-strip output{white-space:nowrap;font-variant-numeric:tabular-nums}.stage{position:relative;background:#101620;isolation:isolate}canvas{display:block;width:100%;height:clamp(230px,36vw,340px);touch-action:none}.overlay{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:18px;background:rgba(9,14,23,.84);pointer-events:none}.overlay[hidden]{display:none}.overlay h2{font-size:clamp(1.5rem,4vw,2.4rem);letter-spacing:-.04em;margin:0 0 8px}.overlay p{margin:0 auto 16px;max-width:36ch;color:var(--muted);line-height:1.4}.primary{background:var(--mint);color:#102721;border-color:var(--mint);font-weight:800;pointer-events:auto;justify-self:center}.energy{padding:15px 20px 17px;border-top:1px solid var(--line)}.energy-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px}.energy-head output{font-size:.8rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mint)}progress{display:block;width:100%;height:9px;border:0;border-radius:5px;overflow:hidden;background:#34445a;appearance:none}progress::-webkit-progress-bar{background:#34445a}progress::-webkit-progress-value{background:var(--mint)}progress::-moz-progress-bar{background:var(--mint)}.controls{display:flex;gap:10px;margin:14px 0 0}.hold{flex:1;touch-action:none;font-weight:750;letter-spacing:.03em;user-select:none;-webkit-user-select:none}.hold[aria-pressed=true]{background:var(--mint);color:var(--dark);border-color:var(--mint)}.pause{flex:0 0 auto}.how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}.tip{border-top:1px solid var(--line);padding-top:12px}.tip b{display:block;font-size:.9rem;margin-bottom:5px}.tip p{font-size:.85rem;line-height:1.5;color:var(--muted);margin:0}.footer{margin-top:25px;color:var(--muted);font-size:.75rem}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}@media(max-width:480px){.hud{padding:12px;gap:6px}.level-strip{padding:9px 12px;gap:7px}.hud .label{letter-spacing:.03em}.energy{padding:12px}.how{grid-template-columns:1fr;gap:10px}.eyebrow{margin-top:22px}.tagline{margin-bottom:16px}.label{font-size:.62rem;letter-spacing:.09em}}@media(prefers-reduced-motion:reduce){button:active{transform:none}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><a href="index.html">← Games</a><span class="micro">Arcade / 003</span></header>
+<p class="eyebrow">One-button endless runner</p>
+<h1>Blink<span>through</span></h1>
+<p class="tagline">Hold to disappear. Release to recharge. Timing is everything.</p>
+<section class="game" aria-label="Blinkthrough game">
+<div class="hud"><div><span class="label">Score</span><span class="number" id="score">0</span></div><div><span class="label">Level</span><span class="number" id="level">1</span></div><div><span class="label">Perfect passes</span><span class="number" id="perfect">0</span></div><div><span class="label">Best</span><span class="number" id="best">0</span></div></div>
+<div class="level-strip"><span id="level-name">Warm-up</span><progress id="level-progress" aria-label="Progress toward next level" max="15" value="0"></progress><output id="level-next">Next in 15s</output></div>
+<div class="stage">
+<canvas id="field" tabindex="0" role="img" aria-label="Scrolling obstacle course. Hold Space to phase through walls; release to recharge. Press P to pause." aria-describedby="instructions">Blinkthrough requires a browser with canvas support.</canvas>
+<div class="overlay" id="overlay"><h2 id="heading">Become untouchable.</h2><p id="message">Phase through the walls without running out of energy. Survive 15 seconds to reach the next level.</p><button id="action" class="primary" type="button">Start run</button></div>
+</div>
+<div class="energy"><div class="energy-head"><label class="label" for="energy">Phase energy</label><output id="percent" for="energy">100% · SOLID</output></div><progress id="energy" max="100" value="100">100%</progress></div>
+</section>
+<div class="controls"><button class="hold" id="hold" type="button" aria-pressed="false">Hold to phase · Space</button><button class="pause" id="pause" type="button" aria-keyshortcuts="P Escape" disabled>Pause</button></div>
+<div class="how" id="instructions"><div class="tip"><b>01 / Hold</b><p>Hold Space, the game area or the phase button to pass through walls.</p></div><div class="tip"><b>02 / Release</b><p>Recharge between walls, especially during the later wall combos. Running out of energy makes you solid again.</p></div><div class="tip"><b>03 / Perfect</b><p>Begin phasing just before a wall and clear it for a timing bonus.</p></div></div>
+<p class="footer">Eight difficulty levels · Endless at maximum difficulty. After a crash, select Try again or press R. Your best score stays on this device.</p>
+<div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
+</main>
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('field');
+  const ctx = canvas.getContext('2d');
+  const el = {level:$('level'), levelName:$('level-name'), levelProgress:$('level-progress'), levelNext:$('level-next'), score:$('score'), perfect:$('perfect'), best:$('best'), energy:$('energy'), percent:$('percent'), overlay:$('overlay'), heading:$('heading'), message:$('message'), action:$('action'), hold:$('hold'), pause:$('pause'), announcement:$('announcement')};
+  const STORE = 'blinkthrough-best-v2'; // New difficulty curve: keep v1 records separate.
+  const DRAIN = 0.72, RECHARGE = 0.55, PLAYER = 24;
+  const LEVEL_TIME = 15, START_SPEED = 230, MAX_SPEED = 540, ACCEL = 3.5;
+  const LEVELS = [
+    {name:'Warm-up',       cross:[.20,.27], rest:[.60,.95], combo:0,   triple:0},
+    {name:'Rhythm',        cross:[.25,.36], rest:[.42,.70], combo:0,   triple:0},
+    {name:'Pressure',      cross:[.32,.45], rest:[.30,.50], combo:.35, triple:0},
+    {name:'Double trouble',cross:[.42,.55], rest:[.20,.34], combo:.65, triple:0},
+    {name:'Overload',      cross:[.49,.68], rest:[.12,.25], combo:.70, triple:.20},
+    {name:'Critical',      cross:[.58,.76], rest:[.07,.17], combo:.80, triple:.35},
+    {name:'Redline',       cross:[.66,.85], rest:[.03,.11], combo:.85, triple:.45},
+    {name:'Limit break',   cross:[.74,.93], rest:[0,.06],   combo:.90, triple:.50}
+  ];
+  const levelAt = t => Math.min(LEVELS.length-1,Math.floor(t/LEVEL_TIME));
+  const speedAt = t => Math.min(MAX_SPEED,START_SPEED+ACCEL*t);
+  // Integrate the speed curve so obstacle widths and gaps represent actual time,
+  // even when the game accelerates between generation and collision.
+  function distanceAt(t){
+    const ramp=Math.min(t,(MAX_SPEED-START_SPEED)/ACCEL);
+    return START_SPEED*ramp+ACCEL*ramp*ramp/2+MAX_SPEED*(t-ramp);
+  }
+  const randomBetween = (min,max) => min+Math.random()*(max-min);
+  const RESTART_DELAY = 1000;
+  let restartAt = 0, restartTimer = 0;
+  const TIMING_MARGIN = .12; // .06 s before entry and .06 s after exit.
+  let lastLevel = 0, levelFlash = 0, safeEnergy = 1;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+  let best = 0;
+  try { const saved = Number(localStorage.getItem(STORE)); if (Number.isSafeInteger(saved) && saved >= 0) best = saved; } catch { /* Storage is optional. */ }
+  let width = 800, height = 320, mode = 'ready', held = false, depleted = false, pointer = null;
+  let energy = 1, phased = false, phaseStart = 0, elapsed = 0, distance = 0, bonus = 0, perfect = 0, walls = [], flash = 0, streak = 0;
+  let frame = 0, lastTime = 0, speed = 230, lastHud = '';
+  const playerX = () => Math.max(32, width * 0.19);
+  const ground = () => height * 0.77;
+  const score = () => Math.floor(distance / 10) + bonus;
+  function updateHud() {
+    const pct = Math.round(energy * 100);
+    const state = phased ? 'PHASING' : depleted ? 'RECHARGE' : 'SOLID';
+    const level=levelAt(elapsed), remaining=Math.max(0,Math.ceil((level+1)*LEVEL_TIME-elapsed));
+    const key = [score(), perfect, best, pct, state, level, remaining].join('/');
+    if (lastHud === key) return;
+    lastHud = key;
+    el.score.textContent = String(score()); el.perfect.textContent = String(perfect); el.best.textContent = String(best);
+    el.level.textContent=String(level+1);el.levelName.textContent=LEVELS[level].name;
+    el.levelProgress.value=level===LEVELS.length-1?LEVEL_TIME:elapsed%LEVEL_TIME;
+    el.levelNext.textContent=level===LEVELS.length-1?'Max level':`Next in ${remaining}s`;
+    el.energy.value = pct; el.percent.textContent = `${pct}% · ${state}`;
+    el.hold.setAttribute('aria-pressed', String(phased));
+  }
+  function showOverlay(title, text, button) {
+    el.heading.textContent = title; el.message.textContent = text; el.action.textContent = button; el.overlay.hidden = false;
+    el.announcement.textContent = `${title} ${text}`;
+  }
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    const oldX = playerX();
+    width = Math.max(1, rect.width); height = Math.max(1, rect.height);
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const delta = playerX() - oldX;
+    for (const wall of walls) wall.x += delta;
+    if (mode !== 'running') draw();
+  }
+  function addWall(entry,duration){
+    const clear=entry+duration;
+    const w=distanceAt(clear)-distanceAt(entry)-PLAYER;
+    walls.push({x:playerX()+PLAYER+distanceAt(entry)-distanceAt(elapsed),w,h:randomBetween(.45,.82),passed:false,entry,clear});
+    return clear;
+  }
+  function fillWalls() {
+    if(!walls.length){
+      addWall(elapsed+1.45,.24);
+      safeEnergy=1-DRAIN*(.24+TIMING_MARGIN);
+    }
+    while(walls[walls.length-1].x<width+speed*2){
+      const previous=walls[walls.length-1];
+      const recovery=(1-safeEnergy)/RECHARGE+TIMING_MARGIN;
+      const level=levelAt(previous.clear+recovery), rule=LEVELS[level];
+      let entry=previous.clear+recovery+randomBetween(...rule.rest);
+      // Each group begins fully charged with the conservative timing margin.
+      // Groups are constructed to leave a reserve, not simply random close walls.
+      const roll=Math.random();
+      const count=roll<rule.triple?3:roll<rule.combo?2:1;
+      const durations=Array.from({length:count},()=>count===1?randomBetween(...rule.cross):count===2?randomBetween(.32+level*.025,.39+level*.022):randomBetween(.24,.30));
+      safeEnergy=1;
+      for(let i=0;i<count;i++){
+        if(i){
+          const gap=randomBetween(Math.max(.20,.38-level*.025),Math.max(.28,.50-level*.028));
+          safeEnergy=Math.min(1,safeEnergy+RECHARGE*(gap-TIMING_MARGIN));
+          entry+=gap;
+        }
+        entry=addWall(entry,durations[i]);
+        safeEnergy-=DRAIN*(durations[i]+TIMING_MARGIN);
+      }
+    }
+  }
+  function release() { held = false; depleted = false; phased = false; pointer = null; updateHud(); }
+  function begin() {
+    cancelAnimationFrame(frame); clearTimeout(restartTimer); el.action.disabled=false;
+    release(); energy=1; elapsed=0; distance=0; bonus=0; perfect=0; walls=[]; flash=0; streak=0; speed=START_SPEED; phaseStart=0; lastLevel=0; levelFlash=0; safeEnergy=1;
+    mode='running'; el.overlay.hidden=true; el.pause.disabled=false; el.pause.textContent='Pause';
+    el.announcement.textContent='Run started.'; fillWalls(); updateHud(); draw();
+    canvas.focus({preventScroll:true}); lastTime=performance.now(); frame=requestAnimationFrame(loop);
+  }
+  function end(reason) {
+    mode='over'; release(); cancelAnimationFrame(frame); el.pause.disabled=true;
+    const result=score(), record=result>best;
+    if(record){best=result;try{localStorage.setItem(STORE,String(best));}catch{/* Continue without storage. */}}
+    updateHud(); draw();
+    restartPointerArmed=false; restartAt=performance.now()+RESTART_DELAY;
+    el.action.disabled=true;
+    showOverlay(record?'New best!':'Run ended', `${reason} Score: ${result}. Level ${levelAt(elapsed)+1}. Perfect passes: ${perfect}.`, 'Try again');
+    canvas.focus({preventScroll:true});
+    clearTimeout(restartTimer);
+    restartTimer=setTimeout(()=>{
+      if(mode!=='over')return;
+      el.action.disabled=false;
+      el.message.textContent+=' Select Try again or press R.';
+      el.announcement.textContent='Ready to restart. Select Try again or press R.';
+    },RESTART_DELAY);
+  }
+  function pause() {
+    if(mode!=='running')return;
+    mode='paused';release();cancelAnimationFrame(frame);el.pause.textContent='Resume';
+    showOverlay('Paused','Your run is safe. Resume whenever you are ready.','Resume run');
+  }
+  function resume() {
+    if(mode!=='paused')return;
+    release();mode='running';el.overlay.hidden=true;el.pause.textContent='Pause';el.announcement.textContent='Run resumed.';
+    canvas.focus({preventScroll:true});lastTime=performance.now();frame=requestAnimationFrame(loop);
+  }
+  function activate() {
+    if(mode==='paused')resume();
+    else if(mode==='ready'||(mode==='over'&&!el.action.disabled&&performance.now()>=restartAt))begin();
+  }
+  function press() {
+    if(mode==='over')return;
+    if(mode!=='running'){activate();return;}
+    if(held)return;
+    held=true;
+    if(energy>0){phased=true;phaseStart=elapsed;}
+    updateHud();
+  }
+  function step(dt) {
+    const nextDistance=distanceAt(elapsed+dt), travel=nextDistance-distance;
+    elapsed+=dt;speed=speedAt(elapsed);distance=nextDistance;
+    flash=Math.max(0,flash-dt);levelFlash=Math.max(0,levelFlash-dt);
+    const level=levelAt(elapsed);
+    if(level!==lastLevel){lastLevel=level;levelFlash=2;el.announcement.textContent=`Level ${level+1}: ${LEVELS[level].name}.`; }
+    if(held&&!depleted&&energy>0){
+      if(!phased)phaseStart=elapsed;
+      phased=true;energy=Math.max(0,energy-DRAIN*dt);
+      if(energy===0){depleted=true;phased=false;}
+    }else{phased=false;if(!held)energy=Math.min(1,energy+RECHARGE*dt);}
+    const x=playerX();
+    for(const wall of walls){
+      const prior=wall.x;
+      wall.x-=travel;
+      if(wall.x<x+PLAYER&&wall.x+wall.w>x&&!phased){end(depleted?'Energy depleted.':'You hit a wall.');return;}
+      if(!wall.passed&&wall.x+wall.w<=x){
+        wall.passed=true;
+        if(phased){
+          // Bonus for starting within 160 ms before the leading edge reached the player.
+          const crossingTime=(wall.w+PLAYER)/speed;
+          const lead=elapsed-phaseStart-crossingTime;
+          if(lead<=0.16&&lead>=-0.07){perfect++;streak++;bonus+=25+Math.min(streak-1,4)*5;flash=0.65;}else streak=0;
+        }else if(prior+wall.w>x){streak=0;}
+      }
+    }
+    walls=walls.filter(w=>w.x+w.w>-10);fillWalls();
+  }
+  function loop(now) {
+    if(mode!=='running')return;
+    let dt=clamp((now-lastTime)/1000,0,0.05);lastTime=now;
+    while(dt>0&&mode==='running'){const slice=Math.min(dt,1/120);step(slice);dt-=slice;}
+    if(mode!=='running')return;
+    updateHud();draw();frame=requestAnimationFrame(loop);
+  }
+  function draw() {
+    if(!ctx)return;
+    const y=ground(), x=playerX();
+    ctx.fillStyle='#101620';ctx.fillRect(0,0,width,height);
+    ctx.strokeStyle='#1c2a3b';ctx.lineWidth=1;ctx.beginPath();
+    const offset=reduce.matches?0:(distance*0.18)%32;
+    for(let gx=-offset;gx<width;gx+=32){ctx.moveTo(gx,0);ctx.lineTo(gx,y);}
+    for(let gy=24;gy<y;gy+=32){ctx.moveTo(0,gy);ctx.lineTo(width,gy);}
+    ctx.stroke();
+    ctx.fillStyle='#182332';ctx.fillRect(0,y,width,height-y);ctx.strokeStyle='#63768c';ctx.beginPath();ctx.moveTo(0,y+.5);ctx.lineTo(width,y+.5);ctx.stroke();
+    ctx.strokeStyle='#2e4156';ctx.beginPath();const tick=reduce.matches?0:distance%48;
+    for(let gx=-tick;gx<width;gx+=48){ctx.moveTo(gx,y+15);ctx.lineTo(gx+16,y+15);}ctx.stroke();
+    const visible=mode==='ready'?[{x:width*.48,w:28,h:.61},{x:width*.76,w:40,h:.76}]:walls;
+    for(const wall of visible){
+      const h=y*wall.h;
+      ctx.fillStyle=wall.passed?'#724c50':'#bc6259';ctx.fillRect(wall.x,y-h,wall.w,h);
+      ctx.fillStyle=wall.passed?'#ba8880':'#ff917d';ctx.fillRect(wall.x,y-h,3,h);ctx.fillRect(wall.x,y-h,wall.w,2);
+      ctx.strokeStyle='#f6ad9d';ctx.globalAlpha=.25;ctx.beginPath();
+      for(let j=9;j<h;j+=13){ctx.moveTo(wall.x+5,y-h+j);ctx.lineTo(wall.x+wall.w-3,y-h+j);}ctx.stroke();ctx.globalAlpha=1;
+    }
+    if(phased&&!reduce.matches){
+      for(let i=0;i<15;i++){const t=(elapsed*115+i*19)%70;ctx.globalAlpha=(1-t/70)*.65;ctx.fillStyle='#73ead4';ctx.fillRect(x-t,y-PLAYER+((i*13+elapsed*17)%PLAYER),2+i%3,2+i%3);}ctx.globalAlpha=1;
+    }
+    ctx.fillStyle=phased?'rgba(115,234,212,.18)':'#73ead4';ctx.strokeStyle='#73ead4';ctx.lineWidth=2;
+    ctx.fillRect(x,y-PLAYER,PLAYER,PLAYER);ctx.setLineDash(phased?[4,3]:[]);ctx.strokeRect(x+1,y-PLAYER+1,PLAYER-2,PLAYER-2);ctx.setLineDash([]);
+    if(!phased){ctx.fillStyle='#173a3c';ctx.fillRect(x+14,y-18,4,4);}
+    ctx.font='700 11px system-ui';ctx.textAlign='left';ctx.fillStyle='#a9b9cf';ctx.fillText(`${Math.round(speed)} / SPEED`,12,20);
+    if(levelFlash>0){ctx.textAlign='center';ctx.font='800 14px system-ui';ctx.fillStyle='#eef4ff';ctx.fillText(`LEVEL ${lastLevel+1} · ${LEVELS[lastLevel].name.toUpperCase()}`,width/2,Math.max(42,y*.16));}
+    if(flash>0){ctx.fillStyle='#73ead4';ctx.textAlign='center';ctx.font='800 15px system-ui';ctx.fillText('PERFECT'+(streak>1?` ×${streak}`:''),width/2,Math.max(66,y*.35));}
+  }
+  let restartPointerArmed=false;
+  el.action.addEventListener('pointerdown',()=>{restartPointerArmed=mode==='over'&&!el.action.disabled&&performance.now()>=restartAt;});
+  el.action.addEventListener('pointercancel',()=>{restartPointerArmed=false;});
+  el.action.addEventListener('click',event=>{
+    if(mode==='over'&&event.detail>0&&!restartPointerArmed)return;
+    restartPointerArmed=false;activate();
+  });
+  el.pause.addEventListener('click',()=>mode==='paused'?resume():pause());
+  function pointerDown(event){
+    if(event.button!==0||pointer!==null)return;
+    event.preventDefault();
+    if(mode==='over')return;
+    if(mode!=='running'){activate();return;}
+    pointer=event.pointerId;event.currentTarget.setPointerCapture(event.pointerId);press();
+  }
+  function pointerUp(event){if(pointer===event.pointerId)release();}
+  for(const target of [canvas,el.hold]){
+    target.addEventListener('pointerdown',pointerDown);target.addEventListener('pointerup',pointerUp);
+    target.addEventListener('pointercancel',pointerUp);target.addEventListener('lostpointercapture',pointerUp);
+  }
+  el.hold.addEventListener('click',event=>{if(event.detail===0&&(mode==='ready'||mode==='paused'))activate();});
+  window.addEventListener('keydown',event=>{
+    if(event.code==='KeyR'&&mode==='over'){
+      if(!event.repeat&&!event.altKey&&!event.ctrlKey&&!event.metaKey){event.preventDefault();activate();}
+      return;
+    }
+    if(event.code==='Space'||event.code==='ArrowUp'){
+      if(mode==='over'){
+        // Only a deliberately focused restart button may use native Space activation.
+        if(event.target!==el.action||el.action.disabled||event.code!=='Space')event.preventDefault();
+        return;
+      }
+      if(event.target===el.action||event.target===el.pause||event.target.tagName==='A')return;
+      event.preventDefault();if(!event.repeat)press();
+    }else if(event.code==='Escape'||event.code==='KeyP'){
+      if(event.repeat)return;event.preventDefault();if(mode==='running')pause();else if(mode==='paused')resume();
+    }
+  });
+  window.addEventListener('keyup',event=>{if(event.code==='Space'||event.code==='ArrowUp'){if(pointer===null)release();}});
+  window.addEventListener('blur',pause);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  if('ResizeObserver' in window)new ResizeObserver(resize).observe(canvas);else window.addEventListener('resize',resize);
+  resize();updateHud();draw();
+})();
+</script>
+</body>
+</html>

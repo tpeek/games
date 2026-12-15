@@ -28,6 +28,12 @@ try {
       }
     }
 
+    await page.goto(new URL('../blinkthrough.html', import.meta.url).href)
+    await page.addScriptTag({ path: axe })
+    await scan('blinkthrough')
+    await page.click('#action')
+    await page.keyboard.press('p')
+    await scan('blinkthrough-paused')
     await open('index.html')
     await scan('home')
     for (const [game, file] of [['box', 'black-box.html'], ['garden', 'harvest.html']]) {
