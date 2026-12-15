@@ -17,14 +17,19 @@ Keep each game small enough to understand on the first screen. Give players a re
 - [ ] **Save records locally.** Keep each game's best separate from spendable points or coins. Explain what Reset clears before confirmation. Test ties, reloads, unavailable storage and saves created before records existed.
 - [ ] **Celebrate quietly.** Show a new best once, announce it to screen readers and avoid interrupting play. Keep the live score centered.
 
+## Automated checks in place
+
+- [x] **Accessibility scans.** Check both themes on the homepage, in both games, during reset confirmation, after clearing the box and when crops are ready.
+- [x] **Security scans.** Run CodeQL and npm audit on pull requests, main and a weekly schedule. See [automated checks](README.md#automated-checks).
+
 ## Quality and reliability
 
-- [ ] **Accessibility.** Run axe on the homepage, both games, reset confirmations and the cleared box. Manually check applicable WCAG 2.2 A and AA criteria, including keyboard operation, visible focus, contrast, zoom and touch targets. Check that crop readiness is clear without announcing every timer tick.
+- [ ] **Accessibility.** Manually check applicable WCAG 2.2 A and AA criteria, including keyboard operation, visible focus, contrast, zoom and touch targets. Check that crop readiness is clear without announcing every timer tick.
 - [ ] **Browser and device testing.** Exercise navigation, save restoration and tab switching in Chromium, Firefox and WebKit. Check portrait and landscape on a phone. Capture screenshots and console errors for failures.
 - [ ] **Security and privacy.** Test malformed saves, unexpected crop IDs and out-of-range upgrades. Validate stored values before rendering. Keep player data on the device. Before hosting, verify HTTPS and test a content security policy that supports the inline scripts and generated sprite images.
 - [ ] **SEO and sharing.** Give each page a distinct title, description and visible game instructions. Once a public URL exists, add canonical URLs, sharing previews and a sitemap. Check crawler access and open each shared link directly.
 - [ ] **Performance.** Measure initial load and input response with a full garden and maximum click speed. Check that background tabs avoid unnecessary rendering and storage writes.
-- [ ] **Release checks.** Run link checks, browser tests and accessibility scans on pull requests. Keep screenshots for review and document any manual checks still needed.
+- [ ] **Release checks.** Add link checks and cross-browser tests alongside the accessibility scans. Keep screenshots for review and document any manual checks still needed.
 
 ## Growing the collection
 
