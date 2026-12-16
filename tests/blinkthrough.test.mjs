@@ -4,7 +4,7 @@ import { runInNewContext } from 'node:vm'
 import { resolve } from 'node:path'
 import { pages, counters } from './pages.mjs'
 
-function runner(blocked = false, saved = '0') {
+function runner(blocked = false, saved = '0', visit = {}) {
   const elements = {}
   const noop = () => {}
   const context = new Proxy(
@@ -47,11 +47,12 @@ function runner(blocked = false, saved = '0') {
     if (blocked) throw Error('blocked')
     return storage
   }
+  if (visit.window) visit.window.top = window
   const math = Object.create(Math)
   math.random = () => 0.1
   runInNewContext(pages.get(resolve('blinkthrough.html')), {
-    document,
-    window,
+    location: {}, ...visit, document,
+    window: Object.assign(window, visit.window),
     ResizeObserver: window.ResizeObserver,
     Math: math,
     __coverage__: counters,
@@ -199,4 +200,9 @@ test('invalid records, paused frames and early passes give no bonus', () => {
   tick(15)
   assert.equal(e.perfect.textContent, '0')
   assert.equal(e.overlay.hidden, true)
+})
+
+import { checkCounter } from './analytics.mjs'
+test('Blinkthrough counts only eligible visits', () => {
+  checkCounter(visit => runner(false, '0', visit), '/blinkthrough.html')
 })

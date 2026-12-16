@@ -101,6 +101,10 @@ Use the Node version in `.nvmrc`, run `npm ci --ignore-scripts`, then
 `npx playwright install --only-shell chromium` and `npm run check`.
 This runs linting, coverage, dependency audit, page budgets, keyboard tests,
 axe in both themes at 320 and 1280 pixels, and Chromium gameplay.
-Each page must load in one request within 32 KiB including inline scripts and CSS.
+Each offline page must load in one request within 32 KiB including inline scripts and CSS.
 CI also exercises Firefox, WebKit, Chrome and Edge. Pages publishes the root
 of main. Keep the existing game URLs stable for bookmarks and saved progress.
+
+## Traffic
+
+Only top-level visits on the published GitHub Pages site send a low-priority image request to [GoatCounter](https://tpeek-games.goatcounter.com/). The counter uses a fixed page or catalog path and a random cache buster. It omits query strings and referrers and skips local previews, embedded pages, Do Not Track and Global Privacy Control.
