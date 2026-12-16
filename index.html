@@ -136,5 +136,14 @@ rows.forEach((row,y)=>[...row].forEach((pixel,x)=>{
   }
 }))
 </script>
+<script>
+if (location.origin === 'https://tpeek.github.io' && location.pathname.startsWith('/games/') &&
+    window === window.top && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1') {
+  const pixel = new Image()
+  pixel.fetchPriority = 'low'
+  pixel.referrerPolicy = 'no-referrer'
+  pixel.src = 'https://tpeek-games.goatcounter.com/count?p=/&rnd=' + Math.random()
+}
+</script>
 </body>
 </html>

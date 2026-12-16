@@ -63,3 +63,10 @@ for (const [file, balance, initial] of [['black-box', 'points', 0], ['harvest', 
     assert.equal(game(file, { storage: g.storage }).state[balance], initial)
   })
 }
+
+import { checkCounter } from './analytics.mjs'
+for (const file of ['index', 'black-box', 'harvest']) {
+  test(file + ' counts only eligible visits', () => {
+    checkCounter(visit => game(file, { visit }), file === 'index' ? '/' : '/' + file + '.html')
+  })
+}

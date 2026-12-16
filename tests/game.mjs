@@ -3,7 +3,7 @@ import { createContext, runInContext } from 'node:vm'
 import { pages, counters } from './pages.mjs'
 
 const noop = () => {}
-export function game(file, { storage = new Map(), now = 0, random = 0.5 } = {}) {
+export function game(file, { storage = new Map(), now = 0, random = 0.5, visit = {} } = {}) {
   const nodes = new Map()
   const timers = new Map()
   let loaded = false
@@ -51,7 +51,7 @@ export function game(file, { storage = new Map(), now = 0, random = 0.5 } = {}) 
   const media = { ...element(), matches: false }
   const clock = { now: () => now }
   const context = createContext({
-    document, window: element(), performance: clock, Date: clock,
+    location: {}, ...visit, document, window: Object.assign(element(), visit.window), performance: clock, Date: clock,
     __coverage__: counters, matchMedia: () => media,
     Math: Object.assign(Object.create(Math), { random: () => random }),
     localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v) },
@@ -59,6 +59,7 @@ export function game(file, { storage = new Map(), now = 0, random = 0.5 } = {}) 
     setTimeout(fn, delay) { timers.set(fn, now + delay); return fn },
     clearTimeout: fn => timers.delete(fn)
   })
+  if (visit.window) context.window.top = context.window
   const filename = resolve(file + '.html')
   runInContext(pages.get(filename), context, { filename })
   loaded = true
