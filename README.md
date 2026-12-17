@@ -67,15 +67,15 @@ npm audit --audit-level=high --include=dev
 
 ## Search and sharing
 
-The public homepage is [Games](https://tpeek.github.io/games/). Keep the local `index.html` links for offline use. The canonical URL and [sitemap](sitemap.xml) use the directory URL.
+The public homepage is [Games](https://games.tylerpeek.com/). Keep the local `index.html` links for offline use. The canonical URL and [sitemap](sitemap.xml) use the directory URL.
 
 For each new game, add a unique title, description, visible heading, short instructions and canonical URL. Include it in the sitemap and add a 1200 × 630 PNG in `previews/` for Open Graph and social cards. Run `npm test` to check the metadata and image dimensions.
 
 ### Google Search Console
 
-Use the `https://tpeek.github.io/games/` property in [Search Console](https://search.google.com/search-console/).
+Use the `https://games.tylerpeek.com/` property in [Search Console](https://search.google.com/search-console/).
 Keep the `google-site-verification` tag in `index.html` when editing the homepage.
-In **Sitemaps**, check that Google processed the [live sitemap](https://tpeek.github.io/games/sitemap.xml)
+In **Sitemaps**, check that Google processed the [live sitemap](https://games.tylerpeek.com/sitemap.xml)
 and compare discovered pages with the deployed URLs. Inspect the homepage and each game separately to confirm indexing.
 If the report says **Couldn't fetch**, check the last read date and run **Test live URL**
 on the sitemap in URL Inspection. A successful live fetch confirms access only.

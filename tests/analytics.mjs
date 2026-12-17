@@ -5,7 +5,7 @@ export function checkCounter(load, path) {
   const window = {}
   window.top = window
   const visit = {
-    window, location: new URL('https://tpeek.github.io/games/?private=1'), navigator: {},
+    window, location: new URL('https://games.tylerpeek.com/?private=1'), navigator: {},
     Image: class { constructor() { pixels.push(this) } }
   }
   load(visit)
