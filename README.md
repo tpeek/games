@@ -112,7 +112,7 @@ Use the Node version in `.nvmrc`, run `npm ci --ignore-scripts`, then
 `npx playwright install --only-shell chromium` and `npm run check`.
 This runs linting, coverage, dependency audit, page budgets, keyboard tests,
 axe in both themes at 320 and 1280 pixels, and Chromium gameplay.
-Each offline page must load in one request within 32 KiB including inline scripts and CSS.
+Each offline page must load in one request. The limit is 32 KiB including inline scripts and CSS, with 64 KiB for Taking Shape to accommodate its embedded bird illustrations.
 CI also exercises Firefox, WebKit, Chrome and Edge. Pages publishes the root
 of main. Keep the existing game URLs stable for bookmarks and saved progress.
 

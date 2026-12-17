@@ -48,7 +48,8 @@ try {
     const bytes = Buffer.byteLength(html)
     console.log(basename(file), bytes, 'bytes', requests.length, 'requests')
     assert.equal(requests.length, 1)
-    assert.ok(bytes <= 32768)
+    const limit = basename(file) === 'taking-shape.html' ? 64 : 32
+    assert.ok(bytes <= limit * 1024, basename(file) + ' exceeds ' + limit + ' KiB')
     await page.close()
   }
 } finally {

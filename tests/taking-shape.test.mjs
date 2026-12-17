@@ -26,22 +26,30 @@ async function play(storage = new Map()) {
       focus() {}
     }
   }
+  const events = {}
+  const addEventListener = (type, fn) => { events[type] = fn }
+  const media = { matches: false, addEventListener }
+  const root = { toggleAttribute(key, enabled) { this[key] = enabled } }
+  let loaded = false
   let tick
   const filename = resolve('taking-shape.html')
   await runInNewContext(pages.get(filename) + '\nready', {
     Math: Object.assign(Object.create(Math), { random: () => 0.42 }),
     __coverage__: counters, Blob, Response, DecompressionStream, atob,
-    document: { getElementById: node, createElement: element, querySelector: node },
-    window: { scrollTo() {} },
+    matchMedia: () => media,
+    document: { addEventListener, documentElement: root, getElementById: id => !loaded && id === 'theme' ? null : node(id), createElement: element, querySelector: node },
+    window: { addEventListener, scrollTo() {} },
     setInterval(fn) { tick = fn }, clearInterval() { tick = undefined },
     localStorage: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) }
   }, { filename })
+  loaded = true
+  events.DOMContentLoaded()
   assert.equal(tick, undefined)
   assert.equal(node('art').svg, undefined)
   node('play').onclick()
   assert.equal(node('play').hidden, true)
   assert.equal(node('game').hidden, false)
-  return { node, step: () => tick?.(), running: () => !!tick }
+  return { node, media, events, dark: () => root['data-dark'], step: () => tick?.(), running: () => !!tick }
 }
 
 test('Taking Shape: full deck, locked answers, results and best score', async () => {
@@ -92,4 +100,32 @@ test('Taking Shape: 5,000 points are achievable with storage blocked', async () 
   }
   assert.equal(node('score').textContent, 5000)
   assert.equal(node('accuracy').textContent, '100%')
+})
+
+test('Taking Shape follows the system unless Games has a saved theme', async () => {
+  const storage = new Map([['games-theme', 'dark']])
+  const game = await play(storage)
+  assert.equal(game.dark(), true)
+  game.events.storage({ key: 'unrelated' })
+  game.events.pageshow()
+  storage.set('games-theme', 'light')
+  game.media.matches = true
+  game.events.storage({ key: 'games-theme' })
+  assert.equal(game.dark(), false)
+  storage.delete('games-theme')
+  game.events.storage({ key: null })
+  assert.equal(game.dark(), true)
+  const blocked = await play(null)
+  blocked.media.matches = true
+  blocked.events.change()
+  assert.equal(blocked.dark(), true)
+  blocked.node('theme').onclick()
+  assert.equal(blocked.dark(), false)
+  game.node('theme').onclick()
+  assert.equal(storage.get('games-theme'), 'light')
+  game.node('theme').onclick()
+  game.media.matches = false
+  game.events.change()
+  game.node('theme').onclick()
+  assert.equal(storage.get('games-theme'), 'dark')
 })
