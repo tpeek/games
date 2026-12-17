@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { parse } from 'parse5'
 
-const base = 'https://tpeek.github.io/games/'
+const base = 'https://games.tylerpeek.com/'
 const files = readdirSync('.').filter(file => file.endsWith('.html'))
 const canonical = file => file === 'index.html' ? base : base + file
 
