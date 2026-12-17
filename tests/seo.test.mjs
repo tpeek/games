@@ -54,3 +54,13 @@ test('search and social metadata match the published pages and preview files', (
   assert.equal(titles.size, files.length)
   assert.equal(descriptions.size, files.length)
 })
+
+test('the homepage footer links to projects and the Games repository', () => {
+  const nodes = [...elements(parse(readFileSync('index.html', 'utf8')))]
+  const footer = nodes.find(node => node.tagName === 'footer')
+  const links = [...elements(footer)].filter(node => node.tagName === 'a')
+  assert.deepEqual(links.map(link => [link.childNodes[0].value, link.attrs.find(a => a.name === 'href').value]), [
+    ['Other projects', 'https://tylerpeek.com/projects/'],
+    ['GitHub', 'https://github.com/tpeek/games'],
+  ])
+})
