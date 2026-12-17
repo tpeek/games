@@ -71,6 +71,16 @@ The public homepage is [Games](https://tpeek.github.io/games/). Keep the local `
 
 For each new game, add a unique title, description, visible heading, short instructions and canonical URL. Include it in the sitemap and add a 1200 × 630 PNG in `previews/` for Open Graph and social cards. Run `npm test` to check the metadata and image dimensions.
 
+### Google Search Console
+
+Use the `https://tpeek.github.io/games/` property in [Search Console](https://search.google.com/search-console/).
+Keep the `google-site-verification` tag in `index.html` when editing the homepage.
+In **Sitemaps**, check that Google processed the [live sitemap](https://tpeek.github.io/games/sitemap.xml)
+and compare discovered pages with the deployed URLs. Inspect the homepage and each game separately to confirm indexing.
+If the report says **Couldn't fetch**, check the last read date and run **Test live URL**
+on the sitemap in URL Inspection. A successful live fetch confirms access only.
+Check the Sitemaps report again for processing status.
+
 ## Browser compatibility
 
 After `npm ci --ignore-scripts`, run these checks from the repository root. Replace `webkit` with `chromium` or `firefox` for the other bundled engines.
