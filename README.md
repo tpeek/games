@@ -6,10 +6,11 @@
 
 [Roadmap and game ideas](ROADMAP.md)
 
-Four small browser games built with HTML, CSS, and vanilla JavaScript. Each game lives in a single file and runs without downloads, dependencies, or a build step.
+Five small browser games built with HTML, CSS, and vanilla JavaScript. Each game lives in a single file and runs without downloads, dependencies, or a build step.
 
 | Game | How to play |
 | --- | --- |
+| [Taking Shape: Dinosaurs](taking-shape-dinosaurs.html) | Identify 50 dinosaurs as their shapes appear. Guess early for up to 100 points per dinosaur. |
 | [Taking Shape](taking-shape.html) | Identify 50 birds as their shapes appear. Guess early for up to 100 points per bird. |
 | [Blinkthrough](blinkthrough.html) | Hold Space or touch the field to phase through walls. Release to recharge. Press P to pause and R to retry after a crash. |
 | [Black Box](black-box.html) | Click to erase 10,000 pixels. Spend points on upgrades, then respawn the box to keep your upgrades. The auto-remover pauses when you leave the page. |
@@ -112,7 +113,7 @@ Use the Node version in `.nvmrc`, run `npm ci --ignore-scripts`, then
 `npx playwright install --only-shell chromium` and `npm run check`.
 This runs linting, coverage, dependency audit, page budgets, keyboard tests,
 axe in both themes at 320 and 1280 pixels, and Chromium gameplay.
-Each offline page must load in one request. The limit is 32 KiB including inline scripts and CSS, with 64 KiB for Taking Shape to accommodate its embedded bird illustrations.
+Each offline page must load in one request. The limit is 32 KiB including inline scripts and CSS, with 64 KiB for each Taking Shape page to accommodate its embedded illustrations.
 CI also exercises Firefox, WebKit, Chrome and Edge. Pages publishes the root
 of main. Keep the existing game URLs stable for bookmarks and saved progress.
 

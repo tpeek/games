@@ -1,0 +1,1501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taking Shape: Dinosaurs</title>
+<meta name="description" content="Identify 50 dinosaurs as they appear one shape at a time. Guess early to earn more points.">
+<link rel="canonical" href="https://games.tylerpeek.com/taking-shape-dinosaurs.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Games by Tyler Peek">
+<meta property="og:title" content="Taking Shape: Dinosaurs">
+<meta property="og:description" content="Identify 50 dinosaurs as they appear one shape at a time. Guess early to earn more points.">
+<meta property="og:url" content="https://games.tylerpeek.com/taking-shape-dinosaurs.html">
+<meta property="og:image" content="https://games.tylerpeek.com/previews/taking-shape-dinosaurs.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Triceratops, Tyrannosaurus and Parasaurolophus drawn in angular shapes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Taking Shape: Dinosaurs">
+<meta name="twitter:description" content="Identify 50 dinosaurs as they appear one shape at a time. Guess early to earn more points.">
+<meta name="twitter:image" content="https://games.tylerpeek.com/previews/taking-shape-dinosaurs.png">
+<meta name="twitter:image:alt" content="Triceratops, Tyrannosaurus and Parasaurolophus drawn in angular shapes">
+<script>
+(() => {
+  const key = 'games-theme', system = matchMedia('(prefers-color-scheme: dark)')
+  let mode = 'system'
+  function render() {
+    const dark = mode === 'system' ? system.matches : mode === 'dark'
+    document.documentElement.toggleAttribute('data-dark', dark)
+    const button = document.getElementById('theme')
+    if (!button) return
+    const next = mode === 'system' ? (dark ? 'light' : 'dark') : 'system'
+    button.textContent = mode === 'system' ? '◐' : dark ? '☾' : '☀'
+    button.title = 'Theme: ' + mode + '. Switch to ' + next + ' theme'
+    button.setAttribute('aria-label', button.title)
+    button.onclick = () => {
+      mode = next
+      try { localStorage.setItem(key, mode) } catch {}
+      render()
+    }
+  }
+  function sync() {
+    try {
+      const saved = localStorage.getItem(key)
+      mode = ['light','dark'].includes(saved) ? saved : 'system'
+    } catch {}
+    render()
+  }
+  sync()
+  system.addEventListener('change', render)
+  document.addEventListener('DOMContentLoaded', render)
+  window.addEventListener('pageshow', sync)
+  window.addEventListener('storage', event => { if (!event.key || event.key === key) sync() })
+})()
+</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e9ece3;color:#344842;font:16px system-ui,sans-serif}
+main{max-width:880px;margin:24px auto;padding:20px}
+h1{font:400 42px Georgia,serif;margin:5px 0}
+small{letter-spacing:.14em;text-transform:uppercase;color:#485f53}
+.stats{display:flex;flex-wrap:wrap;margin:20px 0}
+.stats span{display:block;font-size:22px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+#art svg{display:block;width:100%;border-radius:4px}
+#art .piece:not(.shown){opacity:0}
+#art .piece{transition:opacity .16s}
+button,select{font:inherit;color:inherit;background:#f6f5ed;border:1px solid #a8b6a8;border-radius:6px;padding:10px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid #476b57;outline-offset:3px}
+button:hover:not(:disabled){background:#dce5d6}
+#answers{display:grid;gap:8px}
+#answers button{text-align:left}
+.correct{background:#b9d4b5!important}
+.wrong{background:#e6bcb2!important}
+.controls{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+progress{width:100%;height:9px;accent-color:#688b73}
+#next{background:#344e43;color:#fff;width:100%}
+#message{min-height:3em}
+footer{border-top:1px solid #bcc8b9;margin-top:20px;padding-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#notice{font-size:13px;color:#485f53}
+@media(prefers-reduced-motion:reduce){
+#art .piece{transition:none}}
+[hidden]{display:none!important}
+#next:hover:not(:disabled),#play:hover,#again:hover{background:#233e32}
+#play,#again{background:#344e43;color:#fff}
+#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(165px,45%),1fr));gap:20px 12px}
+figure{margin:0}
+figure svg{width:100%;border-radius:4px}
+figcaption{font-size:14px}
+figcaption span{display:block;margin-top:4px}
+.stats{justify-content:space-between;font-variant-numeric:tabular-nums}
+.controls{align-items:center}
+#message{margin:12px 0}
+@media(max-width:600px){
+main{margin:0;padding:12px}
+h1{font-size:32px}
+#notice{margin:5px 0}
+.stats{margin:10px 0;gap:4px}
+.stats span{font-size:18px}
+small{font-size:11px;letter-spacing:.08em}
+.layout{gap:6px;grid-template-columns:minmax(0,1fr)}
+#art{width:min(100%,max(160px,32svh));margin:auto;max-width:290px}
+.controls{justify-content:center;margin:4px 0;font-size:14px}
+button,select{padding:8px 6px;min-height:42px}
+h2{font-size:20px;margin:5px 0 9px}
+#answers{grid-template-columns:repeat(2,minmax(0,1fr));font-size:14px;gap:6px}
+#message{min-height:1.5em;margin:8px 0;font-size:14px}
+footer{margin-top:10px}}
+a{line-height:24px;color:inherit;display:block;width:fit-content;margin-bottom:8px}
+header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px }
+header a { margin:0 }
+.controls label { display:flex; align-items:center }
+.controls label::before { content:""; height:1.5em; border-inline-start:1px solid; opacity:.5; margin-inline:4px 10px }
+#speed { margin-inline-start:8px }
+#theme { width:40px; min-height:40px; padding:0; font-size:20px }
+:root[data-dark] { color-scheme:dark }
+[data-dark] body { background:#151e20; color:#edf4ec }
+[data-dark] small, [data-dark] #notice { color:#b6cbc3 }
+[data-dark] button, [data-dark] select { background:#243237; border-color:#708a83 }
+[data-dark] button:hover:not(:disabled) { background:#33494b }
+[data-dark] :is(#play,#next,#again) { background:#316650 }
+[data-dark] :is(#play,#next,#again):hover:not(:disabled) { background:#26513f }
+[data-dark] button:disabled { opacity:1; color:inherit }
+[data-dark] .correct { background:#225741!important }
+[data-dark] .wrong { background:#72383c!important }
+[data-dark] :is(a,button,select):focus-visible { outline:3px solid #ffd58a; outline-offset:3px }
+[data-dark] progress { accent-color:#92cdaf }
+[data-dark] footer { border-color:#475d58 }
+/* Dim the sky, sun and ground without changing the dinosaur's identifying colors. */
+[data-dark] svg > :nth-child(-n+3) { filter:brightness(.58) saturate(.8) }
+</style>
+</head>
+<body>
+<main>
+<header><a href="index.html">← Games</a><button type="button" id="theme" aria-label="Change theme">◐</button></header>
+<small>Dinosauria · Dinosaur edition</small>
+<h1>Taking Shape: Dinosaurs</h1>
+<div>Every shape is a clue.</div>
+<p id="notice">Identify 50 dinosaurs. Guess early for more points.</p>
+<button id="play" type="button">Play</button>
+<div id="game" hidden>
+<div class="stats"><div><small>Round</small><span id="round"></span></div>
+<div><small>Score</small><span id="score"></span></div>
+<div><small>Streak</small><span id="streak"></span></div>
+<div><small>Accuracy</small><span id="accuracy"></span></div>
+</div>
+<div class="layout"><section><div id="art" role="img"></div>
+<progress id="progress" value="0" max="1" aria-label="Drawing progress"></progress>
+<div class="controls"><button type="button" id="pause">Pause</button><button type="button" id="redraw">Redraw</button><label>Speed:<select id="speed"><option value="900">Slow</option><option value="480" selected>Normal</option><option value="180">Fast</option></select></label></div>
+</section>
+<section><small id="points"></small><h2>What is taking shape?</h2>
+<div id="answers"></div>
+<p id="message" aria-live="polite"></p>
+<button type="button" id="next" hidden>Next dinosaur</button></section>
+</div>
+<section id="results" hidden><h2 tabindex="-1" id="summary">Results</h2>
+<p id="total"></p>
+<button type="button" id="again">Play again</button><h3>Round by round</h3><div id="gallery"></div>
+</section>
+<footer><span id="best"></span><button type="button" id="restart">New game</button></footer>
+</div>
+</main>
+<script>
+// Each dinosaur starts with "name;family;sky sun ground", plus ";flip" to face left.
+// The lines below it paint from back to front. Colors are three-digit hex.
+//   abc x y x y ...            polygon
+//   r top side belly x y w ... body, from tail to head (w is half the thickness)
+//   l front back x y w ...     column leg with toenails; b draws a clawed bird foot, a an arm or plain limb
+//   m color depth t ...        stripes on the last r, l, b or a; t counts its points
+//   k color height width lean t ...  spikes along its back; d draws plates
+//   h x y scale angle          move, scale and turn the polygons and eyes that follow
+//   e x y radius iris          eye
+//   f color x y size           fern
+function draw(text) {
+  const [title, ...lines] = text.trim().split('\n')
+  const [name, family, colors, flip] = title.split(';')
+  const [sky, sun, ground] = colors.split(' ')
+  const pieces = []
+  let move = [0, 0, 1, 0], spine = []
+  const place = ([x, y]) => (flip ? 320 - x : x).toFixed() + ' ' + y.toFixed()
+  const shade = (color, by) => '#' + [...color].map(c =>
+    Math.max(0, Math.min(255, parseInt(c + c, 16) + by)).toString(16).padStart(2, '0')).join('')
+  const path = (points, color, by = 0) => {
+    const fill = shade(color, by)
+    return '<path d="M' + points.map(place).join(' ') + 'Z" fill="' + fill + '" stroke="' + fill + '" stroke-width=".7"/>'
+  }
+  const add = (...args) => pieces.push(path(...args))
+  const local = (x, y) => {
+    const [dx, dy, size, angle] = move, r = angle * Math.PI / 180
+    return [dx + size * (x * Math.cos(r) - y * Math.sin(r)), dy + size * (x * Math.sin(r) + y * Math.cos(r))]
+  }
+  // A point beside the spine: side 1 is the back, -1 the belly, out adds pixels.
+  const edge = (t, side, out = 0, along = 0) => {
+    const i = Math.max(0, Math.min(spine.length - 2, Math.floor(t))), u = t - i
+    const [a, b] = [spine[i], spine[i + 1]]
+    const mix = k => a[k] + (b[k] - a[k]) * u
+    const reach = mix(2) * side + out
+    return [mix(0) + mix(3) * reach + mix(4) * along, mix(1) - mix(4) * reach + mix(3) * along]
+  }
+  const body = numbers => {
+    spine = []
+    for (let i = 0; i < numbers.length; i += 3) spine.push(numbers.slice(i, i + 3))
+    spine.forEach((p, i) => {
+      const a = spine[Math.max(0, i - 1)], b = spine[Math.min(spine.length - 1, i + 1)]
+      const size = Math.hypot(b[0] - a[0], b[1] - a[1])
+      p.push((b[1] - a[1]) / size, (b[0] - a[0]) / size)
+    })
+  }
+  const band = (from, to, top, bottom) => {
+    const points = []
+    for (let i = from; i <= to; i++) points.push(edge(i, top(i)))
+    for (let i = to; i >= from; i--) points.push(edge(i, bottom(i)))
+    return points
+  }
+  const step = (t, width) => {
+    const i = Math.min(spine.length - 2, Math.floor(t))
+    return width / Math.hypot(spine[i + 1][0] - spine[i][0], spine[i + 1][1] - spine[i][1])
+  }
+  const limb = (front, back, numbers, kind) => {
+    body(numbers)
+    const last = spine.length - 1
+    add(band(0, last, () => 1, () => -1), front)
+    add(band(0, last, i => i % 2 ? 0.1 : -0.3, () => -1), back)
+    const [x, y, w] = spine[last]
+    if (kind === 'l') {
+      add([[x - w, y - 3], [x + w, y - 3], [x + w * 1.25, y + 7], [x - w * 1.1, y + 7]], front, -12)
+      add([0.1, 0.5, 0.9].flatMap(k => [[x + w * k, y + 7], [x + w * (k + 0.15), y + 1], [x + w * (k + 0.33), y + 7]]), 'edb')
+    }
+    if (kind === 'b') {
+      const n = Math.max(12, spine[0][2] * 1.25)
+      add([[x - w, y - 4], [x + w, y - 5], [x + n, y + 4], [x + n * 1.2, y + 9], [x + n * 0.5, y + 7],
+        [x + n * 0.6, y + 13], [x, y + 8], [x - n * 0.5, y + 8]], front, -8)
+      add([[x + n * 0.95, y + 4], [x + n * 1.5, y + 11], [x + n * 0.95, y + 9], [x + n * 0.4, y + 8],
+        [x + n * 0.8, y + 16], [x + n * 0.3, y + 11]], '333')
+    }
+  }
+  for (const line of lines) {
+    const [op, ...rest] = line.trim().split(/\s+/)
+    const numbers = rest.map(Number)
+    if (op === 'r') {
+      const [top, side, belly] = rest
+      body(numbers.slice(3))
+      for (let i = 0; i < spine.length - 1; i += 2) {
+        const end = Math.min(spine.length - 1, i + 2), by = i % 4 ? 7 : -5
+        add(band(i, end, () => 1, () => -1), side, by)
+        add(band(i, end, () => 1, j => j % 2 ? 0.05 : 0.5), top, by)
+        add(band(i, end, j => j % 2 ? -0.3 : -0.65, () => -1), belly, by)
+      }
+    } else if (op === 'l' || op === 'b' || op === 'a') limb(rest[0], rest[1], numbers.slice(2), op)
+    else if (op === 'm') {
+      pieces.push('<g>' + numbers.slice(2).map(t => {
+        const n = step(t, 5)
+        return path([edge(t - n, 1), edge(t + n, 1), edge(t + n * 0.4, numbers[1])], rest[0])
+      }).join('') + '</g>')
+    } else if (op === 'k') {
+      const [, height, width, lean, ...at] = numbers
+      pieces.push('<g>' + at.map(t => {
+        const n = step(t, width)
+        return path([edge(t - n, 0.85), edge(t, 1, height, -lean), edge(t + n, 0.85)], rest[0])
+      }).join('') + '</g>')
+    } else if (op === 'd') {
+      const [, height, width, lean, ...at] = numbers
+      for (const t of at) {
+        const n = step(t, width), tip = edge(t, 1, height, -lean), front = edge(t + n, 1, height * 0.45, -lean / 2)
+        pieces.push('<g>' + path([edge(t - n * 0.5, 0.8), edge(t - n, 1, height * 0.45, -lean / 2), tip, front, edge(t + n * 0.5, 0.8)], rest[0]) +
+          path([tip, front, edge(t + n * 0.5, 0.8), edge(t, 0.8)], rest[0], 28) + '</g>')
+      }
+    } else if (op === 'h') move = numbers
+    else if (op === 'e') {
+      const [x, y] = place(local(numbers[0], numbers[1])).split(' '), r = numbers[2]
+      const dot = (size, fill, off = 0) => '<circle cx="' + (+x + off) + '" cy="' + (y - off) + '" r="' + size.toFixed(1) + '" fill="' + fill + '"/>'
+      pieces.push('<g>' + dot(r, '#' + rest[3]) + dot(r * 0.62, '#1b2226') + dot(r * 0.24, '#fffdf0', Math.round(r * 0.3)) + '</g>')
+    } else if (op === 'f') {
+      const [, x, y, size] = numbers
+      pieces.push('<g>' + [-75, -48, -22, 8, 34, 62].map((angle, i) => {
+        const r = angle * Math.PI / 180, s = Math.sin(r) * size, c = Math.cos(r) * size
+        return path([[x, y], [x + s * 0.5 - c * 0.12, y - c * 0.5 - s * 0.12], [x + s, y - c * 0.85], [x + s * 0.5 + c * 0.1, y - c * 0.45 + s * 0.1]], rest[0], i % 2 * 18)
+      }).join('') + '</g>')
+    } else {
+      const points = []
+      for (let i = 0; i < numbers.length; i += 2) points.push(local(numbers[i], numbers[i + 1]))
+      add(points, op)
+    }
+  }
+  return {
+    name, family,
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400"><rect width="320" height="400" fill="#' + sky +
+      '"/><circle cx="160" cy="151" r="112" fill="#' + sun + '"/><path d="M0 322L320 287V400H0Z" fill="#' + ground + '"/>' +
+      pieces.join('') + '<path d="M24 43H70M24 51H48M24 374H52" fill="none" stroke="#647f78" opacity=".6"/></svg>'
+  }
+}
+
+// Families group similar dinosaurs so the wrong answers are plausible:
+// 0 large predators, 1 small and feathered, 2 long-necked, 3 horned, 4 armored, 5 duck-billed and dome-headed.
+const art = `
+Tyrannosaurus;0;bcb eda 9a8
+f 685 290 350 46
+b 643 532 132 225 26 152 268 17 138 300 9 146 334 7
+r 653 875 cb8 4 262 0 45 246 9 88 230 21 122 212 36 160 196 43 192 168 36 208 138 29 222 112 27
+m 432 .2 1 1.5 2 2.5 3 3.5 4 4.6
+b 875 653 118 222 34 150 270 19 118 304 10 124 342 8
+a 875 653 196 196 8 206 212 5 220 210 3
+332 218 212 229 215 219 206
+h 226 102 1.15 8
+532 -24 10 22 14 62 16 58 27 14 36 -20 34
+843 -22 18 20 24 58 18 56 30 14 40 -22 38
+ffe 16 17 20 25 24 17 28 25 32 17 36 25 40 17 44 24 48 17 52 23 56 16
+876 -34 -8 -18 -30 8 -30 20 -22 46 -22 66 -10 68 8 58 17 -8 18 -30 22
+a97 -18 -30 8 -30 20 -22 46 -22 66 -10 20 -8
+654 -34 -8 -10 2 -8 18 -30 22
+654 18 -8 34 -12 40 -2 24 4
+432 56 -12 62 -10 58 -7
+543 -6 -18 12 -22 18 -16 4 -12
+e 4 -10 6 eb3
+Carnotaurus;0;dcb fea b97
+b 722 511 130 222 22 152 262 14 140 300 8 148 332 6
+r 932 b53 ec9 2 226 0 42 228 9 86 226 19 122 212 32 160 196 37 190 166 28 202 134 22 216 108 21
+m 611 .3 1 1.4 1.8 2.2 2.7 3.2 3.7 4.2
+k 722 5 4 1 1.2 1.6 2 2.4 2.8 3.2 3.6 4 4.4 4.8 5.2
+b b53 832 118 218 29 148 264 16 118 302 9 126 340 7
+a b53 832 190 192 6 198 204 3
+h 222 96 1.2 10
+611 -20 14 20 16 44 16 40 26 10 32 -16 32
+d86 -20 22 16 24 42 18 40 30 10 36 -18 38
+ffe 14 16 17 22 20 16 23 22 26 16 29 22 32 16 35 21 38 15
+b42 -28 -6 -14 -26 10 -24 34 -18 50 -2 48 14 38 17 -10 18 -26 26
+d64 -14 -26 10 -24 34 -18 50 -2 16 -6
+832 -28 -6 -8 4 -10 18 -26 26
+832 18 -6 32 -8 34 4 20 6
+eda -8 -22 -18 -50 -2 -40 10 -22
+cb8 -2 -40 -18 -50 2 -22 10 -22
+611 40 -8 46 -5 41 -3
+e 4 -9 6 fc4
+Velociraptor;1;cb9 eec 987
+b 754 543 124 212 18 154 250 12 136 290 6 146 328 4
+r 853 b85 edb 2 168 4 46 188 7 92 204 13 124 204 25 160 190 28 186 160 18 198 126 13 214 100 12
+m 532 0 .3 .7 1.1 1.5 1.9 2.4 2.9 3.4
+853 2 150 -2 176 12 184 44 194 50 180 30 160
+532 2 150 14 158 28 178 12 170
+b b85 853 114 208 24 146 250 14 120 292 7 130 336 5
+222 134 332 146 318 152 330 144 338
+853 170 180 196 186 214 206 226 244 206 250 176 226 160 200
+532 206 250 226 244 214 206 204 230
+532 176 226 206 250 198 222 182 208
+a b85 853 178 184 9 196 206 6 220 202 4
+333 220 200 236 206 222 206 230 214 216 206
+h 216 88 1.05 4
+543 -16 10 20 10 60 9 58 14 20 20 -14 20
+dba -16 14 20 15 58 11 57 16 20 23 -16 23
+b85 -24 -2 -12 -18 6 -17 22 -10 44 -8 62 -2 60 10 20 11 -16 18
+da7 -12 -18 6 -17 22 -10 44 -8 62 -2 16 0
+853 -24 -2 -12 -18 6 -17 -8 -6 -10 8 -16 18
+532 -12 -18 -34 -22 -22 -12 -36 -10 -24 -2 -8 -6
+532 54 -4 58 -3 54 -1
+e 4 -5 6 fc3
+Brachiosaurus;2;bcc eeb 9a7
+f 574 20 338 50
+l 576 465 92 258 18 90 300 14 92 338 13
+l 576 465 178 240 17 182 290 12 180 330 11
+r 798 687 bb9 4 318 0 26 290 7 56 262 17 88 238 38 130 218 48 172 198 42 194 152 23 206 104 16 216 62 11 228 44 10
+m 576 .3 2.3 2.8 3.3 3.8 4.3 4.8
+l 798 576 108 254 23 110 304 17 106 348 15
+l 798 576 170 232 22 168 292 14 172 344 13
+h 236 42 .9 14
+576 -12 8 30 8 46 10 40 17 10 18 -12 18
+798 -18 4 -14 -8 -2 -20 12 -18 20 -6 42 -2 50 6 44 11 4 12 -14 16
+9ba -14 -8 -2 -20 12 -18 20 -6 42 -2 12 0
+465 -2 -20 12 -18 16 -10 4 -10
+465 36 0 42 1 37 4
+e 2 -3 4.5 da5
+Triceratops;3;cca eeb 9a7
+f 685 22 330 44
+l 653 542 92 258 22 86 300 15 90 330 13
+r 875 764 cb9 2 300 0 26 272 12 58 238 34 96 214 56 138 214 62 176 224 54
+m 653 .3 1.6 2.2 2.8 3.4 4
+l 875 653 72 262 30 62 306 18 64 344 16
+l 764 542 158 264 24 166 306 16 160 346 15
+h 206 206 1.1 4
+653 -8 26 -46 22 -70 -16 -70 -58 -44 -92 -6 -96 18 -70 20 -30
+a75 -14 14 -42 12 -60 -18 -60 -52 -40 -80 -8 -84 10 -62 12 -20
+c96 -60 -52 -40 -80 -8 -84 -14 -40
+864 -42 12 -60 -18 -14 -40 -14 14
+eda -70 -20 -80 -32 -70 -40 -70 -50 -76 -66 -60 -72 -52 -82 -54 -96 -38 -94 -24 -95 -14 -108 -4 -96 -44 -90 -68 -56
+ba8 22 -22 36 -60 66 -92 46 -50 38 -18
+875 -18 10 -14 -22 10 -34 34 -24 54 2 70 14 66 34 40 44 10 40 -14 34
+a97 -14 -22 10 -34 34 -24 54 2 18 0
+653 -18 10 18 0 10 40 -14 34
+542 66 28 40 36 14 32 40 44 60 42
+ba8 54 2 70 14 84 30 76 46 62 38 60 18
+feb 46 0 54 -24 64 8
+feb 0 -20 8 -62 38 -102 24 -56 18 -20
+dca 8 -62 38 -102 16 -50 8 -20
+542 62 14 68 18 62 20
+e 18 -6 6 c73
+Stegosaurus;4;bcc edb 9a8
+f 574 296 330 50
+l 574 463 112 250 24 106 296 14 110 336 12
+l 574 463 208 260 16 212 298 11 210 330 10
+r 796 685 bb8 2 236 0 34 238 10 66 224 24 100 204 50 144 200 62 190 226 46 226 258 24 258 278 14
+d 943 30 13 2 .9 5.6 6.2
+d c53 42 18 3 1.5 2.1 4.9
+d d63 60 25 4 2.75 3.5 4.2
+k eda 34 4 18 .15 .5
+l 796 574 92 244 34 84 296 17 86 346 14
+l 796 574 192 260 20 198 304 12 192 342 11
+h 268 280 .95 18
+574 -14 6 20 10 38 10 36 18 8 20 -14 18
+796 -18 0 -8 -14 12 -12 34 0 42 8 38 14 4 14 -16 14
+9a7 -8 -14 12 -12 34 0 42 8 8 -2
+ba8 30 -2 42 8 38 18 30 12
+e 6 -3 4 eb5
+Parasaurolophus;5;bcb eea 8a8
+f 574 30 350 50
+r 486 6a7 dc9 30 410 76 84 350 66 124 300 50 150 254 37 168 212 30 190 178 28
+m 364 .1 .4 .9 1.4 1.9 2.4 2.9 3.4 3.9 4.4
+h 206 160 1.25 -2
+853 0 -18 -26 -44 -66 -72 -98 -84 -108 -76 -96 -62 -60 -34 -22 6
+c64 0 -18 -26 -44 -66 -72 -98 -84 -56 -54 -16 -18
+fc8 -98 -84 -108 -76 -96 -62 -84 -66
+486 -30 16 -20 0 10 12 40 24 52 34 46 42 10 36 -26 34
+dc9 -24 24 10 24 44 34 44 42 8 40 -22 38
+6a7 -24 10 -14 -12 6 -20 26 -8 48 10 64 16 64 30 50 34 12 22 -18 24
+8c9 -14 -12 6 -20 26 -8 48 10 64 16 16 4
+486 -24 10 16 4 12 22 -18 24
+ca7 48 10 64 16 66 32 54 36 50 24
+364 44 12 52 15 46 18
+e 8 -4 6.5 fc5
+Therizinosaurus;1;ccb eeb 9a8
+f 685 286 350 50
+b 654 543 120 284 22 140 312 13 130 340 10
+r 765 a87 dca 14 300 0 40 290 14 72 268 34 108 238 54 146 206 50 168 164 28 176 120 15 192 78 11 206 60 10
+m 543 .1 1 1.5 2 2.5 3 3.5 4 4.5 5 5.5
+765 14 300 4 282 34 276 60 254 64 274 40 300
+b a87 765 100 280 32 124 314 16 106 346 11
+654 150 178 182 176 206 206 222 236 196 252 170 228 148 206
+876 150 178 182 176 206 206 180 206
+543 170 228 196 252 180 258 162 240 158 220
+543 196 252 222 236 214 256 204 264
+eec 220 236 262 270 284 318 250 284 214 248
+dca 212 242 246 286 260 340 232 296 206 252
+eec 204 248 226 298 230 352 210 304 198 254
+h 214 48 .85 8
+654 -10 6 28 8 42 10 36 16 -10 16
+a87 -16 4 -8 -14 10 -12 26 -4 46 2 46 11 8 11 -12 16
+ca9 -8 -14 10 -12 26 -4 46 2 10 0
+432 -8 -14 -22 -16 -16 0 -4 -4
+ba8 36 0 46 2 46 12 36 10
+e 4 -3 4.5 fc4
+Allosaurus;0;cba fdb a96;flip
+685 0 290 60 262 120 292 180 270 240 296 320 280 320 320 0 330
+b 632 421 134 222 25 156 264 15 140 302 8 148 334 6
+r 752 b84 eca 4 222 0 46 226 9 92 228 20 126 216 33 162 198 39 194 172 31 208 144 25 220 120 22
+m 531 .1 .6 1 1.4 1.8 2.2 2.6 3 3.4 3.9 4.5 5.1
+b b84 752 118 222 33 150 268 17 118 304 9 126 340 7
+a b84 752 196 194 9 208 216 6 230 212 4
+333 228 208 248 212 240 218 244 226 230 220 228 230 222 216
+h 230 108 1.1 12
+421 -20 12 20 16 60 14 54 26 12 34 -18 32
+c96 -18 20 18 22 56 20 52 28 12 36 -20 36
+ffe 18 17 21 24 24 18 28 25 31 18 35 25 38 18 42 24 45 17 50 23 53 16
+b84 -30 -8 -14 -20 8 -20 24 -14 48 -14 64 -4 64 10 56 18 -6 18 -28 22
+d95 -14 -20 8 -20 24 -14 48 -14 64 -4 20 -2
+752 -30 -8 -10 0 -6 18 -28 22
+531 20 -6 36 -8 42 2 26 6
+c43 -2 -14 4 -32 18 -24 24 -10 10 -14
+853 26 -12 34 -22 52 -18 60 -6 48 -10
+421 54 -8 60 -6 55 -2
+e 4 -8 6 fd4
+Spinosaurus;0;abb dde 688
+577 0 318 320 282 320 300 0 340
+b 354 243 118 262 24 138 292 14 124 318 9 130 338 7
+943 46 250 62 200 84 164 112 138 144 134 172 156 188 192 194 236 120 260
+b53 84 164 112 138 144 134 172 156 188 192 120 176
+c64 62 200 84 164 88 250 60 252
+c64 112 138 130 135 130 250 112 250
+c64 150 138 166 150 162 244 146 246
+c64 180 172 188 192 190 238 176 240
+r 466 688 cc9 2 236 8 30 250 14 64 262 18 104 258 32 148 246 36 188 220 27 208 184 18 216 150 15
+354 2 228 14 212 40 226 64 246 30 242
+m 345 .2 .8 1.5 2 2.5 3 3.5 4 4.6 5.2
+b 688 466 102 266 26 124 298 15 106 322 9 114 342 7
+a 688 466 184 238 10 198 266 7 218 272 5
+333 214 266 238 270 228 276 236 286 220 280 216 290 210 278
+h 222 124 1.05 12
+354 -18 8 10 12 76 14 84 20 74 26 12 26 -16 24
+ffe 16 12 19 19 22 13 27 20 31 13 37 18 42 13 52 18 56 13 62 21 66 13 74 22 78 12
+688 -24 -2 -12 -16 10 -14 30 -4 70 -4 88 4 88 16 76 16 60 12 10 14 -18 18
+8aa -12 -16 10 -14 30 -4 70 -4 88 4 20 2
+466 -24 -2 -8 2 -6 15 -18 18
+943 10 -13 18 -24 32 -14 30 -4
+243 46 -2 54 -2 50 2
+e 5 -5 5 fb4
+Ceratosaurus;0;bcc fda 996
+f 574 300 356 46
+b 543 432 134 222 24 152 264 14 138 302 8 146 334 6
+r 465 798 ddb 0 208 0 42 222 11 88 228 22 124 216 33 160 198 38 192 172 30 206 142 24 218 116 21
+k 354 8 5 3 .4 .8 1.2 1.6 2 2.4 2.8 3.2 3.6 4 4.4 4.8 5.2 5.7
+m 354 .1 .9 1.6 2.3 3 3.7 4.4
+b 798 465 118 222 31 150 268 16 118 304 9 126 340 7
+a 798 465 194 194 7 206 210 5 220 206 3
+h 228 104 1.15 8
+832 -20 12 20 16 56 14 52 26 12 34 -18 32
+bb9 -18 20 18 22 54 20 50 28 12 36 -20 36
+ffe 14 16 18 27 22 17 27 28 31 17 36 28 40 17 46 26 50 16
+798 -30 -8 -14 -20 10 -20 30 -16 54 -12 62 -2 60 14 52 18 -6 18 -28 22
+9ba -14 -20 10 -20 30 -16 54 -12 62 -2 20 -2
+465 -30 -8 -10 0 -6 18 -28 22
+354 20 -6 34 -6 38 4 24 8
+d53 32 -14 46 -46 56 -12
+e75 46 -46 56 -12 46 -13
+d53 -2 -16 4 -34 16 -16
+243 54 -6 60 -4 55 0
+e 4 -8 6 fc4
+Dilophosaurus;0;dca fec 8a7
+f 463 34 350 54
+r 474 7a5 ed9 10 420 72 70 360 64 116 304 48 144 254 37 160 212 31 178 178 28
+m 253 .2 .7 1.2 1.7 2.2 2.7 3.2 3.7 4.3
+h 190 168 1.45 0
+832 -14 14 24 16 74 12 70 22 24 32 -14 32
+dc8 -16 22 24 24 72 18 66 26 22 36 -18 38
+ffe 18 16 22 26 26 16 31 26 35 16 40 25 44 15 54 24 58 14 63 23 67 13
+a32 -10 -14 -24 -44 -4 -66 28 -58 52 -24 44 -4
+7a5 -26 -4 -12 -18 12 -18 36 -10 62 -8 78 2 78 14 64 16 54 12 46 17 -4 18 -24 22
+9c7 -12 -18 12 -18 36 -10 62 -8 78 2 20 0
+474 -26 -4 -10 2 -4 18 -24 22
+253 22 -4 38 -4 42 4 28 8
+d53 2 -14 -14 -46 6 -70 38 -58 58 -12 42 -4
+f75 -14 -46 6 -70 38 -58 22 -36
+c42 2 -14 -14 -46 22 -36 24 -8
+fb6 14 -56 28 -54 40 -30 32 -28
+253 66 -4 73 0 67 3
+e 6 -6 8 fd4
+Cryolophosaurus;0;abc dee cdd;flip
+9bc 0 300 60 220 110 270 170 200 250 280 320 250 320 330 0 340
+eff 60 220 78 239 60 248 44 244
+eff 170 200 194 224 172 236 148 226
+r 458 68a cdd 10 420 72 70 360 64 116 304 48 144 254 37 160 212 32 178 182 29
+m 346 .3 .9 1.5 2.1 2.7 3.3 3.9 4.5
+h 192 172 1.45 0
+832 -14 14 24 16 70 12 66 22 24 32 -14 32
+bcc -16 22 24 24 68 18 62 28 22 38 -18 40
+ffe 16 16 20 27 24 16 29 27 33 16 38 26 42 15 48 25 52 14 58 23 62 13
+68a -28 -4 -14 -18 12 -18 36 -14 62 -10 74 0 72 14 60 16 -4 18 -26 24
+8ac -14 -18 12 -18 36 -14 62 -10 74 0 20 0
+458 -28 -4 -10 2 -4 18 -26 24
+346 24 -4 40 -4 42 4 28 8
+c43 -4 -14 -18 -36 -10 -54 8 -62 28 -54 34 -36 22 -14
+e64 -18 -36 -10 -54 2 -16 -4 -14
+e64 8 -62 18 -58 12 -15 6 -15
+e64 28 -54 34 -36 22 -14 17 -14
+346 62 -6 69 -2 63 1
+e 6 -6 8 fc4
+Acrocanthosaurus;0;ccb fda a98
+765 190 310 250 270 320 260 320 340 200 350
+b 543 432 132 226 25 152 268 16 138 304 9 146 334 7
+843 60 220 80 178 112 152 150 132 180 112 204 92 218 100 210 150 150 200 80 226
+a54 80 178 112 152 150 132 180 112 204 92 190 140 130 178
+843 112 152 120 150 128 200 112 206
+843 150 132 158 128 168 176 154 180
+r 864 a86 dcb 2 260 0 44 248 9 88 232 21 124 218 34 160 202 40 190 176 33 206 146 26 222 120 23
+m 643 .4 1 1.6 2.2 2.8 3.4 4
+b a86 864 118 224 33 150 270 18 118 306 10 126 342 8
+a a86 864 194 200 8 206 218 6 222 212 4
+333 220 208 240 210 230 216 236 222 220 220
+h 234 106 1.15 10
+532 -20 12 20 16 64 14 58 26 12 34 -18 32
+cb9 -18 20 18 22 60 20 56 28 12 36 -20 36
+ffe 16 16 20 24 24 17 28 24 32 17 36 24 40 17 44 24 48 17 54 23 58 16
+a86 -30 -8 -14 -20 10 -22 34 -14 58 -8 70 2 68 14 58 18 -6 18 -28 22
+ca8 -14 -20 10 -22 34 -14 58 -8 70 2 20 -4
+864 -30 -8 -10 0 -6 18 -28 22
+643 20 -6 38 -6 44 4 26 8
+643 -4 -18 12 -22 18 -14 2 -12
+432 60 -4 66 0 61 3
+e 4 -8 6 eb4
+Majungasaurus;0;cbb edc b86;flip
+r 643 975 dba 0 420 76 60 366 70 108 314 56 138 264 46 154 218 40 172 188 38
+k 532 6 8 2 .5 .9 1.3 1.7 2.1 2.5 2.9 3.3 3.7 4.1 4.5
+m 532 -.1 .6 1.4 2.2 3 3.8 4.5
+h 186 176 1.6 0
+611 -14 14 24 16 54 12 52 24 22 34 -14 34
+cba -18 22 24 24 54 18 52 30 22 42 -20 44
+ffe 12 16 16 23 20 16 24 23 28 16 32 23 36 16 40 22 44 15 49 21 52 14
+975 -32 -6 -18 -24 10 -26 36 -22 54 -14 60 0 58 14 48 17 -4 18 -30 26
+b97 -18 -24 10 -26 36 -22 54 -14 60 0 22 -4
+643 -32 -6 -10 2 -4 18 -30 26
+532 22 -6 36 -8 40 2 28 6
+864 -6 -22 0 -42 14 -46 22 -24
+eda 0 -42 14 -46 17 -36 6 -33
+643 34 -16 42 -18 44 -10 36 -8
+643 -2 4 6 2 8 12 0 14
+643 44 2 50 0 52 8 46 10
+432 50 -10 56 -5 51 -3
+e 8 -10 8 ec5
+Microraptor;1;9ab dee 687
+465 0 330 70 250 120 300 190 262 260 310 320 270 320 360 0 360
+124 150 196 84 232 60 300 108 276 140 240
+236 150 196 84 232 60 300 96 250
+124 176 170 250 226 290 300 226 274 176 220
+r 123 235 457 18 326 4 50 292 5 84 258 7 118 226 14 148 194 20 176 162 18 194 134 12 206 114 10
+235 4 346 8 310 40 286 52 300 34 334 18 356
+457 8 310 40 286 24 330 6 346
+235 148 200 98 160 40 144 4 96 8 160 40 206 90 224 136 226
+358 148 200 98 160 40 144 4 96 60 168
+124 8 160 40 206 60 168 24 130
+124 90 224 136 226 148 200 60 168
+235 176 172 226 120 288 96 314 44 316 112 288 166 236 196 184 204
+358 176 172 226 120 288 96 314 44 264 128
+124 316 112 288 166 264 128 300 82
+124 236 196 184 204 176 172 264 128
+a 457 235 140 216 9 126 250 5 134 278 3
+235 130 246 70 262 40 316 96 304 138 270
+358 130 246 70 262 40 316 84 278
+a 457 235 168 200 9 184 238 5 178 264 3
+235 182 232 238 250 270 312 214 294 174 262
+358 182 232 238 250 270 312 220 266
+h 212 100 .95 -6
+124 -14 10 16 10 48 10 46 15 16 18 -12 18
+235 -20 0 -12 -14 6 -15 20 -8 46 0 50 10 16 12 -14 16
+457 -12 -14 6 -15 20 -8 46 0 14 0
+124 -12 -14 -28 -26 -18 -10 -34 -12 -20 0 -8 -4
+e 4 -3 5 fc5
+Oviraptor;1;cca feb b97
+b 754 543 126 236 22 146 270 12 132 304 6 140 330 5
+r 578 8ab eeb 10 230 5 46 236 8 86 236 16 120 224 28 154 204 32 182 170 20 194 130 13 208 104 12
+578 18 226 0 196 4 236 -4 262 24 252 44 240
+356 0 196 10 232 -4 262 4 236
+m 356 1 1.5 2 2.5 3 3.5 4 4.5
+b b85 864 114 232 25 144 270 13 116 306 7 124 336 5
+578 164 188 196 192 224 218 236 264 206 258 172 236 154 208
+8ab 164 188 196 192 224 218 188 216
+356 224 218 236 264 206 258 200 228
+356 206 258 172 236 154 208 186 230
+333 226 222 248 222 240 230 250 238 232 234
+975 190 344 210 326 290 324 310 344 296 360 206 360
+fed 204 340 212 318 224 314 234 324 236 342
+edb 228 342 236 316 248 310 260 320 262 342
+fed 256 342 264 318 276 314 286 322 290 342
+754 184 344 214 338 250 342 316 336 310 354 292 366 208 366
+h 206 88 1.35 4
+c53 -14 -12 -10 -38 8 -50 30 -40 34 -16 20 -4
+e75 -10 -38 8 -50 30 -40 10 -30
+8ab -18 2 -14 -14 6 -18 24 -14 32 2 24 14 4 18 -14 18
+acc -14 -14 6 -18 24 -14 32 2 10 0
+578 -18 2 -4 4 4 18 -14 18
+fc6 22 -14 38 -8 46 8 42 22 34 12 24 8
+d94 24 8 34 12 38 20 28 22 14 18
+e 6 -2 6.5 fd5
+Gallimimus;1;dcb fec ba7;flip
+b 875 653 138 214 22 176 246 13 206 282 7 236 290 5
+r 975 ca8 fec 4 170 0 42 184 6 84 196 14 120 198 27 158 188 32 186 160 18 200 116 11 212 70 9
+m 754 .5 1 1.5 2 2.5 3 3.5
+b ca8 975 122 206 26 148 256 13 104 284 7 88 326 5
+975 160 178 192 188 212 218 198 234 168 222 148 202
+754 168 222 198 234 212 218 190 212
+a ca8 975 198 222 5 216 238 3 232 232 2
+333 230 228 244 228 238 234 244 240 230 236
+h 220 56 1.15 4
+754 -10 8 14 10 46 10 44 15 12 18 -10 16
+ca8 -14 2 -10 -12 8 -15 22 -8 24 10 10 12 -10 14
+edb -10 -12 8 -15 22 -8 10 -2
+864 20 -8 42 2 50 10 22 11
+b97 20 -8 42 2 22 2
+e 6 -4 6.5 eb5
+Compsognathus;1;9b9 dea 575
+364 250 400 262 250 270 250 276 400
+486 264 270 230 220 180 214 220 244
+364 264 270 296 210 330 204 300 250
+486 264 300 226 280 196 296 230 304
+f 364 50 366 110
+f 486 290 380 90
+b 462 351 118 262 16 136 290 9 126 318 5 134 344 4
+r 463 7a5 eeb 2 206 0 36 226 4 70 246 9 100 256 17 132 248 23 156 224 15 166 194 10 178 170 10
+m 352 .2 .6 1 1.4 1.8 2.2 2.6 3 3.4 3.8 4.4 5
+b 7a5 463 108 258 20 132 292 10 110 322 5 118 350 4
+a 7a5 463 152 238 5 164 254 3 176 250 2
+h 182 154 1 -8
+463 -12 8 16 8 46 8 44 13 14 17 -12 16
+7a5 -16 0 -10 -14 8 -15 22 -8 44 0 48 8 16 10 -12 14
+9c7 -10 -14 8 -15 22 -8 44 0 14 0
+352 -16 0 -6 2 -4 13 -12 14
+e 6 -4 6 fc4
+357 244 138 288 126 290 130 246 144
+bde 262 132 244 98 254 94 270 130
+bde 268 132 270 94 282 96 276 130
+8bc 262 136 256 168 266 166 270 136
+357 284 124 294 120 298 128 288 134
+Coelophysis;1;edb feb c96
+864 0 300 50 250 110 270 150 296 230 264 320 280 320 320 0 340
+b 543 432 130 232 18 148 270 10 134 304 6 142 336 4
+r 365 598 eec 0 170 0 40 196 5 80 220 11 116 230 20 150 222 23 176 190 14 182 150 10 178 112 9 196 84 9
+m c53 .3 .5 .8 1.2 1.6 2 2.4 2.8 3.2 3.6 4.2 4.8 5.4 6 6.6
+b 598 365 116 232 23 144 274 11 114 308 6 122 342 5
+a 598 365 168 214 6 180 238 4 196 238 3
+333 194 234 212 234 204 240 210 248 196 242
+h 204 72 1.15 10
+832 -10 8 16 10 56 10 52 16 14 20 -10 18
+ddb -12 12 16 13 54 12 50 18 14 22 -12 20
+ffe 14 9 17 14 20 10 24 15 28 10 33 15 37 10 43 15 47 10
+598 -18 0 -10 -13 8 -14 24 -7 54 0 60 9 16 11 -12 15
+7ba -10 -13 8 -14 24 -7 54 0 14 0
+365 -18 0 -6 2 -4 13 -12 15
+c53 10 -8 24 -6 34 -1 18 0
+e 5 -4 5.5 fc4
+Deinocheirus;1;bcb eec 798;flip
+577 0 322 320 290 320 306 0 344
+b 654 543 126 264 27 146 298 17 132 326 11 138 346 9
+654 50 226 76 168 108 138 140 138 166 166 176 206 120 240
+865 76 168 108 138 140 138 130 190
+r 754 a86 dca 12 242 5 46 246 14 84 238 34 122 224 48 158 202 46 182 160 27 188 118 17 204 84 14
+ca8 14 238 -2 206 18 222 14 190 30 218 34 196 46 232
+m 643 1 1.5 2 2.5 3 3.5 4 4.6 5.2
+b a86 754 102 264 34 130 302 20 110 330 12 118 350 10
+754 158 194 198 196 216 230 238 256 220 276 188 252 154 228
+ca8 158 194 198 196 216 230 182 218
+543 154 228 188 252 220 276 190 280 166 258
+a a86 754 206 232 13 226 270 10 240 296 9
+333 234 292 252 300 258 328 244 312 242 330 234 310 226 324 228 298
+h 212 68 1.1 8
+543 -14 10 20 14 62 14 66 20 40 24 -10 20
+a86 -20 2 -12 -14 8 -16 26 -8 50 0 46 14 16 16 -16 18
+ca8 -12 -14 8 -16 26 -8 50 0 14 0
+dba 44 -2 66 2 76 12 72 20 56 16 42 14
+754 60 3 66 5 61 7
+754 -12 -14 -30 -18 -18 -6 -34 0 -16 4 -6 -4
+e 6 -4 5.5 fb5
+Archaeopteryx;1;bcc fea 9a9
+754 0 330 110 312 220 322 320 300 320 314 222 336 110 326 0 346
+124 168 178 212 130 270 96 318 40 312 110 276 160 220 200
+346 168 178 212 130 270 96 318 40 250 130
+r 234 457 cb9 34 300 5 62 272 6 90 244 9 118 222 17 148 200 21 172 168 14 180 136 10 190 114 9
+346 14 368 26 300 62 266 96 246 80 286 48 342
+578 26 300 62 266 96 246 54 300
+124 14 368 34 320 50 338
+b ca7 a85 130 228 14 144 266 6 130 290 4 136 306 4
+b ca7 a85 150 222 14 168 258 6 156 288 4 164 302 4
+457 160 180 110 130 66 60 36 34 28 92 46 150 84 198 136 220
+68a 160 180 110 130 66 60 36 34 62 100 106 164
+234 28 92 46 150 72 146 62 100
+346 46 150 84 198 112 180 72 146
+234 84 198 136 220 160 180 112 180
+124 28 60 36 34 50 46 44 90
+333 64 62 60 40 74 54 84 44 80 68
+h 196 100 1.1 2
+832 -8 8 12 9 36 8 34 13 12 16 -8 15
+457 -16 0 -10 -13 6 -15 20 -8 38 2 40 8 12 10 -12 14
+68a -10 -13 6 -15 20 -8 38 2 12 0
+ffe 14 8 16 12 19 8 23 12 26 8 30 12 33 7
+346 -16 0 -6 2 -4 13 -12 14
+e 5 -4 5.5 fc5
+Sinosauropteryx;1;bcb fec 897;flip
+f 574 280 366 70
+b 854 643 148 238 18 166 270 10 152 302 6 160 334 4
+r b63 d85 fec 20 60 9 12 100 11 22 142 12 46 180 12 80 208 15 116 222 22 152 216 25 180 190 16 194 162 12
+fed 8 72 28 74 24 88 4 86
+fed 1 104 24 104 26 118 3 118
+fed 7 134 31 126 37 138 13 148
+fed 24 164 44 150 52 160 33 176
+fed 50 194 66 176 78 184 64 204
+fed 84 220 96 198 108 202 100 224
+m 853 .3 5.2 5.6 6 6.4 6.8 7.2 7.6
+b d85 b63 130 234 24 158 274 12 130 306 6 138 340 5
+a d85 b63 178 208 6 190 226 4 206 222 3
+333 204 218 220 218 212 224 216 230 204 226
+h 204 144 1.15 6
+643 -12 8 16 10 48 10 46 15 14 19 -12 17
+fec -12 12 16 12 46 12 44 17 12 21 -14 19
+d85 -18 0 -12 -14 8 -16 22 -9 48 2 50 10 16 12 -14 16
+fa7 -12 -14 8 -16 22 -9 48 2 14 -2
+543 -12 -4 4 -12 18 -6 24 2 4 6 -10 4
+b63 -12 -14 -26 -18 -18 -8 -30 -2 -16 4 -10 -4
+e 6 -4 5.5 fc5
+Yi;1;ccd fdc 8a8
+754 0 344 120 330 210 340 320 318 320 334 210 356 120 344 0 360
+543 174 178 224 136 296 92 312 150 290 214 236 226 186 222
+865 174 178 224 136 296 92 270 160
+r 543 875 cba 120 318 3 128 288 6 136 258 12 146 226 20 160 192 21 176 160 14 188 134 12
+dcb 120 310 106 350 92 372 112 360 118 384 126 360 144 376 134 346 128 310
+b ba8 865 138 252 13 130 286 6 138 312 4 140 326 4
+b ba8 865 160 244 13 172 280 6 160 308 4 164 322 4
+a76 156 178 104 124 34 72 14 120 18 186 46 230 88 224 112 254 142 240
+c98 156 178 104 124 34 72 60 140 110 170
+865 14 120 18 186 60 140 34 72
+975 18 186 46 230 88 224 60 140
+754 88 224 112 254 142 240 110 170
+543 156 178 104 124 34 72 36 66 110 116 162 168
+543 104 124 110 116 24 214 18 210
+h 194 116 1.15 0
+543 -8 8 14 10 30 8 28 14 12 18 -8 17
+875 -20 2 -14 -14 4 -20 18 -14 32 0 32 9 12 12 -14 16
+ba8 -14 -14 4 -20 18 -14 32 0 12 0
+543 -14 -14 -24 -34 -8 -24 -8 -42 4 -20
+432 -14 -14 -32 -22 -22 -6 -34 2 -18 4 -8 -6
+e 6 -4 7 fc4
+Diplodocus;2;dcb fec ba7
+a86 0 290 70 258 140 290 220 262 320 296 320 330 0 330
+l 543 432 92 264 16 82 300 11 86 336 10
+l 543 432 178 258 14 184 296 10 180 332 9
+r 765 987 dcb 14 150 0 4 186 2 8 218 4 26 242 9 56 244 19 94 236 34 134 230 39 172 222 33 206 194 20 234 160 13 258 130 10 280 108 8
+k 654 8 5 3 1.3 1.7 2.1 2.5 2.9 3.3 3.7 4.1 4.5 4.9 5.3 5.7 6.1 6.5 6.9 7.3 7.7 8.1 8.5 8.9 9.3 9.7 10.2
+l 987 765 108 252 21 98 304 14 104 346 13
+l 987 765 168 246 18 162 298 12 168 342 11
+h 278 100 .85 18
+543 -8 6 22 8 40 10 34 17 8 17 -8 16
+987 -12 2 -8 -10 6 -16 22 -10 42 2 46 11 8 11 -8 14
+ba9 -8 -10 6 -16 22 -10 42 2 12 0
+543 6 -12 14 -11 10 -7
+e 4 -3 4.5 eb5
+Amargasaurus;2;cbb fdc 9a8;flip
+f 685 296 360 56
+l 654 543 88 266 18 80 304 13 84 338 12
+l 654 543 170 266 16 178 302 11 174 334 10
+854 170 206 164 120 180 186 182 98 194 168 200 70 208 148 220 48 222 128 242 36 238 108 262 40 252 94 240 130 206 190 180 224
+r 876 ba8 edc 2 296 0 24 270 7 54 246 18 92 234 36 134 232 41 170 218 33 198 184 20 220 148 14 240 118 10 256 98 9
+k 643 24 8 12 2.6 3 3.4 3.8 4.2
+k b64 70 8 22 4.7 5.2 5.7 6.2 6.7
+k d86 58 8 18 7.1 7.5 7.9
+k d86 36 7 12 8.3 8.7
+m 654 .3 1.6 2.1 2.7 3.2 3.8 4.4
+l ba8 876 102 256 23 92 306 15 98 348 14
+l ba8 876 160 252 20 154 302 13 160 344 12
+h 258 92 .95 12
+654 -10 6 24 8 40 10 36 17 8 18 -10 16
+ba8 -14 2 -10 -10 6 -15 22 -8 42 2 46 11 10 11 -10 14
+dca -10 -10 6 -15 22 -8 42 2 12 0
+543 34 0 40 2 35 4
+e 5 -3 5 eb5
+Nigersaurus;2;bcb eed 8a7
+f 574 40 360 54
+f 685 290 372 70
+r 875 b97 edb 20 420 62 60 366 54 94 310 42 112 256 32 128 206 27 150 166 24 176 144 22
+m 754 .2 .7 1.2 1.7 2.2 2.7 3.2 3.7 4.2 4.8
+h 188 138 1.5 24
+754 -18 14 20 18 50 22 50 34 14 34 -16 28
+b97 -22 2 -16 -16 4 -22 24 -16 40 -2 52 4 54 24 24 20 -4 18 -18 20
+ca8 -16 -16 4 -22 24 -16 40 -2 18 0
+875 -22 2 -8 4 -4 18 -18 20
+da8 40 -2 52 4 66 6 68 28 46 26 42 14
+eb9 40 -2 52 4 66 6 56 14
+fed 44 25 68 27 68 33 44 31
+754 48 25 49 33 51 33 50 25
+754 54 25 55 33 57 33 56 25
+754 60 26 61 33 63 33 62 26
+754 36 2 44 4 38 8
+754 14 6 24 6 22 14 14 13
+e 4 -5 8 eb4
+Plateosaurus;2;cca fea a97
+865 190 320 226 268 262 250 300 276 320 262 320 350 180 350
+b 643 532 124 244 24 146 280 15 130 318 10 138 340 8
+r 586 8a7 edb 0 216 0 32 238 10 68 250 20 106 246 33 142 226 41 170 194 32 182 152 20 192 112 13 210 80 11
+m 465 .3 .6 1.1 1.5 1.9 2.3 2.7 3.1 3.5 4 4.5 5 5.5 6 6.6
+a 586 465 188 200 9 214 216 7 238 204 5
+b 8a7 586 106 248 32 138 286 17 110 320 11 118 344 9
+a 8a7 586 168 208 11 196 234 8 222 232 6
+333 218 226 240 218 234 230 248 238 232 238 236 250 218 238
+h 212 74 1.1 8
+465 -12 8 18 10 46 9 42 17 12 20 -12 18
+8a7 -18 0 -12 -14 6 -17 22 -10 46 -2 52 9 16 11 -12 15
+ac8 -12 -14 6 -17 22 -10 46 -2 12 0
+586 -18 0 -6 2 -4 13 -12 15
+354 40 0 46 2 41 4
+364 244 88 290 60 320 66 320 74 292 72
+586 250 86 262 58 280 64
+586 268 78 300 88 290 100
+e 5 -5 5.5 fc5
+Shunosaurus;2;bbc edd 8a8
+577 190 306 250 270 320 280 320 330 190 330
+l 644 533 104 266 18 96 302 13 100 336 12
+l 644 533 186 260 16 192 298 11 188 332 10
+r 966 c88 edc 34 148 8 22 180 8 24 212 10 44 236 15 74 240 23 108 234 39 148 226 43 184 208 33 208 168 20 222 126 14 238 92 11 252 74 10
+eda 22 138 -2 118 18 126
+eda 44 138 66 112 52 144
+eda 18 156 -6 160 18 148
+eda 50 154 74 158 48 144
+755 20 160 14 140 26 122 44 124 54 142 46 162
+a88 14 140 26 122 44 124 32 144
+m 744 .3 1.4 1.8 2.3 2.8 3.3 3.8 4.4 5 5.6 6.2 6.8 7.4 8 8.6 9.2
+l c88 966 116 252 24 108 306 16 112 348 15
+l c88 966 176 246 21 170 300 14 176 344 13
+h 252 70 1 10
+744 -10 8 20 10 44 10 40 19 10 20 -10 18
+c88 -16 2 -12 -14 6 -18 22 -12 44 -2 48 10 12 12 -12 16
+daa -12 -14 6 -18 22 -12 44 -2 12 0
+744 36 -2 42 0 37 3
+e 5 -5 5.5 eb5
+Mamenchisaurus;2;bcd eed 9b8;flip
+798 0 320 40 270 90 296 130 262 190 310 250 270 320 300 320 340 0 340
+l 464 353 50 290 14 42 318 10 46 344 9
+l 464 353 116 286 13 122 316 9 118 342 8
+r 686 9b7 eec 0 344 0 4 312 7 20 286 15 48 270 28 80 264 34 112 254 29 134 226 18 144 190 14 148 150 12 156 112 11 172 76 10 198 50 9 226 42 8
+m 464 .3 1.5 2 2.5 3 3.5 4 4.5 5 5.5 6 6.5 7 7.5 8 8.5 9 9.5 10 10.5 11.2
+l 9b7 686 62 282 19 54 322 12 58 354 11
+l 9b7 686 106 276 17 102 318 11 106 350 10
+h 234 38 .95 10
+464 -10 6 18 8 38 9 34 16 8 17 -10 15
+9b7 -14 1 -10 -12 6 -16 20 -10 38 0 42 9 10 10 -10 13
+bd9 -10 -12 6 -16 20 -10 38 0 10 0
+464 30 0 36 1 31 4
+e 4 -4 5 eb5
+486 268 62 320 34 320 46
+598 276 60 290 34 306 42
+6a8 284 58 312 70 306 84
+Saltasaurus;2;edc fda ba8
+f 685 24 336 44
+l 654 543 92 262 20 84 302 15 88 336 14
+l 654 543 176 256 18 182 296 13 178 332 12
+r 785 9a7 dcb 0 318 0 20 290 9 50 260 22 90 240 43 134 226 50 174 206 39 200 166 23 216 124 16 232 92 13 248 76 11
+k 564 9 12 2 1.3 1.8 2.3 2.8 3.3 3.8 4.3 4.8 5.4 6 6.6 7.2
+564 58 256 70 248 78 256 70 266
+564 88 218 102 210 110 220 98 230
+564 112 234 124 226 132 236 122 246
+564 128 198 142 190 150 202 138 210
+564 150 218 162 210 168 222 156 230
+564 168 186 180 180 186 192 174 198
+bb8 72 238 80 232 86 240 78 246
+bb8 112 208 120 202 126 210 118 216
+bb8 148 180 156 174 162 182 154 188
+bb8 140 220 146 214 152 222 146 226
+l 9a7 785 108 252 26 100 308 18 104 350 17
+l 9a7 785 168 244 24 162 302 16 168 346 15
+h 248 70 1 12
+564 -12 8 20 10 42 10 38 19 10 20 -12 18
+9a7 -18 2 -12 -14 6 -18 22 -12 42 -2 48 10 12 12 -12 16
+bb8 -12 -14 6 -18 22 -12 42 -2 12 0
+564 34 -2 40 0 35 3
+e 5 -5 5.5 eb5
+Styracosaurus;3;dcb fea a97
+r 864 b85 edb 0 420 70 40 360 84 84 310 86 124 270 66 152 244 46
+m 743 .3 .5 1 1.5 2 2.5 3 3.5
+h 170 222 1.5 6
+edb -46 -56 -86 -92 -36 -70
+fec -30 -66 -56 -124 -14 -74
+edb -10 -70 -12 -134 10 -66
+fec 2 -66 34 -120 18 -52
+edb -56 -40 -98 -54 -54 -22
+743 -14 26 -44 18 -60 -10 -60 -42 -42 -66 -10 -76 14 -62 22 -24
+c65 -16 14 -40 10 -50 -14 -50 -38 -36 -56 -8 -64 8 -54 14 -18
+e86 -50 -38 -36 -56 -8 -64 -14 -32
+a54 -40 10 -50 -14 -14 -32 -16 14
+b85 -18 12 -16 -20 8 -32 34 -24 54 -2 70 12 66 32 42 40 12 38 -14 34
+da7 -16 -20 8 -32 34 -24 54 -2 20 0
+864 -18 12 16 2 12 38 -14 34
+643 66 28 42 34 16 30 42 42 60 40
+ca8 54 -2 70 12 82 28 74 44 62 36 60 16
+fec 40 -8 54 -70 64 4
+dca 54 -70 64 4 54 0
+643 62 14 68 18 62 20
+864 -14 22 -30 34 -12 34
+e 20 -7 8 eb4
+Pachyrhinosaurus;3;abc dee dee;flip
+9bb 0 310 70 250 140 296 220 240 320 300 320 350 0 350
+r 567 789 ccc 0 420 70 40 360 84 84 310 86 124 270 66 152 244 46
+m 456 .3 .5 1 1.5 2 2.5 3 3.5
+h 170 222 1.5 6
+ddc -48 -56 -70 -88 -44 -100 -56 -82 -32 -64
+eed -8 -70 8 -102 34 -98 16 -90 14 -62
+456 -14 26 -44 18 -62 -10 -64 -42 -44 -68 -10 -76 14 -62 22 -24
+b65 -16 14 -42 10 -52 -14 -52 -40 -38 -58 -8 -64 8 -54 14 -18
+d87 -52 -40 -38 -58 -8 -64 -14 -32
+944 -42 10 -52 -14 -14 -32 -16 14
+eed -28 -44 -22 -62 -16 -42
+789 -18 12 -16 -20 8 -32 34 -24 54 -2 70 12 66 32 42 40 12 38 -14 34
+9ab -16 -20 8 -32 34 -24 54 -2 20 0
+567 -18 12 16 2 12 38 -14 34
+345 66 28 42 34 16 30 42 42 60 40
+aa9 54 -2 70 12 82 28 74 44 62 36 60 16
+544 12 -26 22 -42 46 -38 64 -18 68 6 54 10 38 -6 20 -12
+766 12 -26 22 -42 46 -38 64 -18 44 -20 28 -22
+433 30 -34 38 -32 34 -26
+433 48 -26 56 -20 50 -16
+345 62 16 68 20 62 22
+e 14 -2 8 eb4
+Protoceratops;3;dca feb b96
+c96 0 320 80 270 170 300 250 262 320 286 320 330 0 330
+l 753 642 104 268 18 98 304 13 102 338 12
+l 753 642 182 266 16 186 302 11 182 336 10
+r a85 ca7 edb 4 256 0 28 262 10 62 252 24 104 234 42 146 228 46 180 222 38
+m 864 .3 .5 1 1.5 2 2.5 3 3.5 4
+l ca7 a85 112 256 26 102 308 16 106 348 14
+l ca7 a85 170 258 21 164 308 13 170 346 12
+h 216 214 1.15 4
+864 -12 26 -40 20 -62 -6 -66 -44 -48 -70 -16 -62 4 -34 14 -22
+da7 -16 12 -38 10 -52 -12 -54 -40 -44 -56 -20 -50 -4 -30 -2 -18
+fc8 -54 -40 -44 -56 -20 -50 -20 -26
+a64 -38 10 -52 -12 -20 -26 -16 12
+ca7 -20 12 -16 -18 6 -28 30 -22 48 -6 60 12 54 28 36 38 8 36 -16 32
+eb9 -16 -18 6 -28 30 -22 48 -6 18 0
+a85 -20 12 14 2 10 36 -16 32
+643 54 24 34 30 12 26 34 38 48 36
+ba8 48 -6 60 12 72 26 64 42 52 34 52 14
+864 34 -20 40 -32 50 -6
+864 -16 20 -34 32 -12 32
+643 50 10 56 14 50 16
+e 14 -6 7.5 eb4
+Psittacosaurus;3;9b9 ded 687;flip
+576 0 240 40 190 80 250 130 210 190 260 260 200 320 250 320 320 0 320
+f 465 290 372 74
+b 643 532 124 254 23 146 290 14 132 326 10 140 346 8
+r 754 976 edb 0 202 0 28 222 11 66 238 23 106 238 37 144 216 43 172 182 32 190 148 24
+k c94 44 3 18 .3 .5 .7 .9 1.1 1.3 1.5 1.7 1.9 2.1 2.3
+m 643 .2 2.5 3 3.5 4 4.5 5 5.5
+a 754 643 184 200 8 206 222 6 226 216 4
+b 976 754 108 250 31 138 292 16 112 326 11 120 350 9
+a 976 754 170 208 11 194 236 8 218 232 5
+333 214 226 236 222 230 232 242 238 226 240 212 236
+h 208 126 1.35 4
+754 -22 16 -16 -16 4 -28 28 -20 44 -4 44 18 26 30 -10 30
+976 -18 14 -14 -14 4 -28 28 -20 44 -4 42 16 24 28 -8 28
+b98 -14 -14 4 -28 28 -20 44 -4 14 -2
+643 -8 8 -30 26 -12 30 8 22
+b98 -8 8 -30 26 2 14
+532 40 18 24 18 8 14 24 26 36 26
+ca7 34 -14 48 -6 56 10 50 30 40 22 36 4
+eca 34 -14 48 -6 56 10 42 2
+643 40 -6 45 -3 40 0
+e 12 -6 8 eb4
+Chasmosaurus;3;bcc eec 8a9
+r 576 798 ddb 0 420 70 40 366 84 84 322 86 124 286 66 152 264 46
+m 465 .3 .5 1 1.5 2 2.5 3 3.5
+h 182 240 1.42 2
+465 -10 28 -44 16 -70 -30 -88 -84 -80 -120 -46 -108 -12 -120 12 -84 22 -24
+d94 -14 16 -40 8 -60 -32 -74 -82 -68 -106 -44 -94 -12 -104 2 -78 14 -18
+fb6 -74 -82 -68 -106 -44 -94 -36 -60
+fb6 -44 -94 -12 -104 2 -78 -36 -60
+b63 -40 8 -60 -32 -74 -82 -36 -60 -14 16
+843 -56 -72 -44 -82 -34 -66 -38 -42 -50 -46
+843 -24 -70 -8 -84 -4 -64 -8 -42 -20 -46
+ddb -80 -114 -94 -124 -84 -102
+ddb -18 -116 -6 -128 -2 -104
+ddb -74 -40 -90 -46 -78 -56
+ddb -60 -12 -76 -14 -66 -26
+798 -18 12 -16 -20 8 -32 34 -24 54 -2 70 12 66 32 42 40 12 38 -14 34
+9ba -16 -20 8 -32 34 -24 54 -2 20 0
+576 -18 12 16 2 12 38 -14 34
+354 66 28 42 34 16 30 42 42 60 40
+ba8 54 -2 70 12 82 28 74 44 62 36 60 16
+eda 6 -22 10 -46 24 -26
+eda 46 -8 56 -24 62 2
+354 62 14 68 18 62 20
+e 20 -7 8 eb4
+Kosmoceratops;3;cba fdc 998;flip
+r 744 a66 ecb 0 420 70 40 360 84 84 314 86 124 274 66 152 250 46
+m 633 .3 .5 1 1.5 2 2.5 3 3.5
+h 172 226 1.5 4
+633 -14 26 -44 18 -64 -10 -68 -48 -48 -74 -10 -80 14 -64 22 -24
+5a9 -16 14 -42 10 -54 -14 -56 -44 -40 -62 -8 -68 8 -54 14 -18
+7cb -56 -44 -40 -62 -8 -68 -14 -32
+387 -42 10 -54 -14 -14 -32 -16 14
+eda -70 -46 -90 -48 -88 -28 -78 -38 -64 -32
+feb -58 -62 -62 -86 -42 -50 -40 -64 -48 -72
+eda -44 -74 -42 -92 -26 -56 -26 -66 -32 -78
+feb -28 -78 -22 -94 -10 -58 -12 -70 -16 -80
+eda -12 -80 -2 -94 6 -60 2 -70 -2 -78
+feb 2 -74 18 -86 18 -50 12 -60 10 -68
+a66 -18 12 -16 -20 8 -32 34 -24 54 -2 70 12 66 32 42 40 12 38 -14 34
+c88 -16 -20 8 -32 34 -24 54 -2 20 0
+744 -18 12 16 2 12 38 -14 34
+522 66 28 42 34 16 30 42 42 60 40
+ba8 54 -2 70 12 82 28 74 44 62 36 60 16
+feb 4 -22 18 -48 46 -56 32 -42 22 -24
+eca 44 -10 50 -22 60 -2
+eda -16 20 -42 38 -10 32
+522 62 14 68 18 62 20
+e 20 -7 8 fc4
+Einiosaurus;3;cdc eeb 9a7
+f 685 296 366 70
+r 665 887 ddb 0 420 70 40 360 84 84 310 86 124 270 66 152 244 46
+m 554 .3 .5 1 1.5 2 2.5 3 3.5
+h 170 222 1.5 6
+edb -50 -58 -62 -126 -30 -70
+fec -18 -72 -8 -138 6 -68
+554 -14 26 -44 18 -62 -10 -62 -42 -44 -68 -10 -76 14 -62 22 -24
+799 -16 14 -42 10 -52 -14 -50 -40 -38 -56 -8 -64 8 -54 14 -18
+9bb -50 -40 -38 -56 -8 -64 -14 -32
+577 -42 10 -52 -14 -14 -32 -16 14
+887 -18 12 -16 -20 8 -32 34 -24 54 -2 70 12 66 32 42 40 12 38 -14 34
+aa9 -16 -20 8 -32 34 -24 54 -2 20 0
+665 -18 12 16 2 12 38 -14 34
+443 66 28 42 34 16 30 42 42 60 40
+ca8 54 -2 70 12 82 28 74 44 62 36 60 16
+fec 34 -20 42 -50 66 -64 92 -50 74 -44 64 -26 62 2
+dca 66 -64 92 -50 74 -44 64 -26 62 2 54 -20
+443 62 14 68 18 62 20
+665 -14 22 -30 34 -12 34
+e 20 -7 8 eb4
+Diabloceratops;3;a99 ecb 866;flip
+744 0 330 50 240 90 250 130 310 210 290 250 230 300 226 320 300 320 340 0 340
+r 433 644 ca9 0 420 70 40 360 84 84 310 86 124 270 66 152 244 46
+m 322 .3 .5 1 1.5 2 2.5 3 3.5
+h 172 232 1.5 4
+dcb -46 -54 -76 -96 -84 -140 -54 -104 -26 -66
+fed -18 -70 -18 -108 4 -144 12 -102 8 -60
+322 -14 26 -42 18 -58 -10 -58 -42 -42 -64 -10 -72 14 -58 22 -24
+c43 -16 14 -40 10 -48 -14 -48 -38 -34 -54 -8 -60 8 -50 14 -18
+e64 -48 -38 -34 -54 -8 -60 -14 -32
+922 -40 10 -48 -14 -14 -32 -16 14
+644 -18 12 -16 -20 8 -32 34 -26 50 -8 64 10 62 32 42 40 12 38 -14 34
+866 -16 -20 8 -32 34 -26 50 -8 20 0
+433 -18 12 16 2 12 38 -14 34
+322 62 28 42 34 16 30 42 42 58 40
+a98 50 -8 64 10 76 28 68 44 58 36 56 16
+fed 4 -24 2 -62 24 -28
+dcb 2 -62 24 -28 14 -26
+dcb 40 -18 48 -28 54 -4
+322 56 12 62 16 56 18
+433 -14 22 -32 34 -12 34
+e 20 -7 8 fb4
+Kentrosaurus;4;edc fdb ba7;flip
+f 785 290 336 44
+l 643 532 104 252 22 98 296 14 102 336 12
+l 643 532 200 264 15 204 300 10 202 330 9
+r 964 b86 edb 0 222 0 32 234 10 64 228 23 98 212 44 142 206 50 188 228 43 222 256 23 252 272 13
+k eda 54 10 34 .2 .6 1 1.4
+k fec 60 12 30 1.8 2.2 2.6
+d 743 40 14 8 3.1 3.55 4
+d 954 32 12 6 4.5 5 5.5
+d 743 22 10 4 6 6.4
+m 753 .4 1.2 1.8 2.4 3 3.6 4.2 4.8 5.4
+l b86 964 88 244 32 80 298 16 84 346 13
+l b86 964 186 258 20 192 304 12 188 342 11
+fec 186 232 136 206 180 246
+dca 136 206 180 246 182 238
+h 262 278 1.05 14
+643 -14 6 20 10 38 10 36 18 8 20 -14 18
+b86 -18 0 -8 -14 12 -12 34 0 42 8 38 14 4 14 -16 14
+da8 -8 -14 12 -12 34 0 42 8 8 -2
+ca8 30 -2 42 8 38 18 30 12
+e 6 -3 5 eb5
+Ankylosaurus;4;cca eda 997
+f 685 300 330 44
+l 543 432 100 268 20 94 304 14 98 338 13
+l 543 432 200 270 18 204 306 13 200 336 12
+r 765 987 cb9 22 232 6 44 240 8 70 244 18 104 238 41 148 232 49 190 236 44 224 246 30 244 250 24
+543 34 244 8 254 -4 238 2 218 24 210 42 222
+876 2 218 24 210 42 222 18 232
+k ca8 22 18 6 2.2 2.7 3.2 3.7 4.2 4.7 5.2
+654 70 238 92 214 102 224 84 250
+ba8 84 222 100 206 112 224 98 238
+ba8 118 210 134 196 146 212 132 226
+ba8 154 208 170 196 182 212 168 226
+ba8 190 220 204 208 214 224 202 236
+dca 96 246 90 224 114 244
+dca 126 242 122 218 146 240
+dca 158 240 158 216 180 240
+dca 190 246 194 224 212 246
+l 987 765 112 262 26 104 308 17 108 350 16
+l 987 765 188 264 24 184 308 16 190 348 15
+h 258 250 1.2 8
+eda -14 -18 -40 -34 -4 -26
+654 -14 12 18 18 44 16 38 28 10 32 -14 28
+987 -22 4 -16 -20 6 -26 28 -20 44 -4 48 12 42 20 12 18 -16 20
+ba8 -16 -20 6 -26 28 -20 44 -4 14 -2
+765 -8 -18 4 -22 8 -12 -4 -8
+765 12 -20 24 -16 20 -8 10 -12
+eda -16 10 -38 22 -8 22
+ca8 40 -4 50 8 46 24 38 18
+432 40 2 46 6 41 8
+e 12 0 5.5 eb5
+Sauropelta;4;bcb fec 8a8
+577 0 330 80 280 150 310 230 262 320 300 320 340 0 340
+l 564 453 92 268 18 86 304 13 90 338 12
+l 564 453 190 270 17 196 304 12 192 334 11
+r 797 9b8 eec 0 290 0 22 276 7 50 262 16 86 244 35 130 234 44 176 236 41 214 240 27 246 238 21
+k 575 10 9 2 .6 1 1.4 1.8 2.2 2.6 3 3.4 3.8 4.2
+m 575 .1 1.5 2 2.5 3 3.5 4 4.5
+575 64 252 76 244 82 254 72 262
+575 96 232 108 224 116 236 104 244
+575 130 220 142 212 150 224 138 232
+575 116 248 126 240 134 250 124 258
+575 80 270 90 262 98 272 88 280
+575 152 242 162 234 170 244 160 252
+fec 184 208 166 150 206 208
+edb 206 212 206 138 228 214
+fec 176 242 136 226 180 222
+l 9b8 797 104 260 25 96 306 16 100 348 15
+l 9b8 797 180 264 22 176 308 15 182 346 14
+fec 206 232 164 186 226 224
+edb 228 226 208 168 246 222
+eca 210 252 160 258 216 238
+h 258 234 1.15 10
+564 -14 10 18 14 42 13 38 23 10 26 -14 22
+9b8 -20 4 -14 -16 6 -22 26 -16 44 0 48 12 12 15 -14 18
+bda -14 -16 6 -22 26 -16 44 0 12 0
+575 -4 -16 6 -19 10 -10 0 -8
+ba8 38 -4 50 8 46 22 36 16
+e 10 -3 5.5 eb5
+Gastonia;4;dbb fec a88;flip
+865 0 300 60 240 100 262 130 310 320 296 320 340 0 340
+l 544 433 104 270 19 98 306 13 102 338 12
+l 544 433 190 272 17 194 306 12 190 334 11
+r 755 977 dcb 0 268 0 24 264 8 54 258 18 92 244 39 136 236 46 180 238 41 214 246 27 238 250 21
+eca 22 266 4 290 36 270
+fdb 40 264 24 296 56 272
+eca 62 264 50 300 80 274
+k eca 14 12 8 .4 .9 1.4 1.8
+k fdb 44 18 22 2.2 2.7
+k eca 60 20 22 3.1 3.6
+k fdb 66 20 14 4 4.5
+k eca 42 14 8 5 5.4
+fdb 88 252 60 222 110 238
+eca 120 250 100 212 142 238
+fdb 152 250 138 206 174 238
+eca 184 250 182 204 206 242
+l 977 755 112 264 25 106 308 16 110 350 15
+l 977 755 182 266 22 178 308 15 184 348 14
+h 250 250 1.15 10
+544 -14 10 18 14 42 13 38 23 10 26 -14 22
+977 -20 4 -14 -16 6 -22 26 -16 44 0 48 12 12 15 -14 18
+b99 -14 -16 6 -22 26 -16 44 0 12 0
+eca -12 -14 -28 -30 0 -20
+ba8 38 -4 50 8 46 22 36 16
+e 10 -3 5.5 eb5
+Corythosaurus;5;ccb feb 9a7
+f 685 290 366 64
+r 875 b96 edb 20 420 72 66 362 64 106 304 48 136 254 37 160 214 31 186 190 28
+m 653 .2 .5 1 1.5 2 2.5 3 3.5 4 4.5
+h 194 172 1.4 2
+b43 -18 0 -30 -30 -18 -58 8 -70 32 -58 42 -34 36 -10
+d64 -30 -30 -18 -58 8 -70 6 -20 -18 0
+e85 -18 -58 8 -70 32 -58 8 -42
+832 6 -20 8 -42 32 -58 42 -34 34 -10
+edb -22 22 12 22 46 32 44 40 10 38 -20 36
+b96 -24 8 -16 -14 8 -20 30 -10 52 8 66 14 66 28 50 32 14 22 -16 24
+db8 -16 -14 8 -20 30 -10 52 8 66 14 18 4
+875 -24 8 16 4 14 22 -16 24
+ca8 50 8 66 14 76 26 70 38 56 36 52 24
+653 46 10 54 14 47 17
+e 10 -4 8 fc5
+Lambeosaurus;5;bcd eed 8a9;flip
+799 0 326 70 272 130 300 200 256 320 310 320 340 0 340
+r 468 68a dde 20 420 72 66 362 64 106 304 48 136 254 37 160 214 31 186 190 28
+m 346 .2 .5 1 1.5 2 2.5 3 3.5 4 4.5
+h 194 174 1.4 2
+d94 -14 -8 -22 -28 -58 -50 -50 -56 -16 -42
+b73 -14 -8 -22 -28 -58 -50 -20 -16
+d94 -18 0 -18 -34 2 -64 28 -74 46 -58 40 -30 34 -8
+fc6 -18 -34 2 -64 28 -74 18 -36
+b73 18 -36 28 -74 46 -58 40 -30 34 -8 10 -16
+dde -22 22 12 22 46 32 44 40 10 38 -20 36
+68a -24 8 -16 -14 8 -20 30 -10 52 8 66 14 66 28 50 32 14 22 -16 24
+8ac -16 -14 8 -20 30 -10 52 8 66 14 18 4
+468 -24 8 16 4 14 22 -16 24
+ca8 50 8 66 14 76 26 70 38 56 36 52 24
+346 46 10 54 14 47 17
+e 10 -4 8 fc5
+Edmontosaurus;5;dcb fdb a97
+f 785 286 350 54
+b 543 432 134 240 24 152 280 15 138 318 11 146 342 9
+l 543 432 206 216 11 220 270 8 218 328 7
+r 875 a97 edb 0 244 0 34 244 12 74 240 24 114 230 40 156 208 47 192 178 34 210 144 21 222 114 17
+m 653 .3 .7 1.1 1.5 1.9 2.3 2.7 3.1 3.5 4 4.5 5 5.5 6 6.5
+b a97 875 116 238 34 148 284 18 120 320 13 128 348 10
+l a97 875 186 214 15 202 270 11 198 338 9
+h 230 96 1.3 10
+d64 -12 -14 -8 -28 6 -30 12 -18
+edb -20 14 14 16 46 22 42 30 10 32 -18 28
+a97 -22 4 -14 -14 8 -19 28 -8 50 6 58 10 58 22 46 26 14 18 -16 20
+cb9 -14 -14 8 -19 28 -8 50 6 58 10 16 4
+875 -22 4 14 4 12 18 -16 20
+987 46 4 60 8 70 22 64 30 50 30 48 18
+543 40 4 48 8 41 11
+e 8 -4 6.5 eb5
+Iguanodon;5;bca eec 798;flip
+575 0 260 50 220 90 262 150 210 220 262 270 226 320 250 320 320 0 320
+b 464 353 124 246 26 146 286 16 132 320 11 140 342 9
+a 464 353 196 198 11 224 218 9 246 202 7
+r 575 8a7 ddb 4 284 0 32 270 12 66 256 25 106 238 42 146 210 48 178 172 35 196 134 22 210 106 18
+m 464 .3 .7 1.1 1.5 1.9 2.3 2.7 3.1 3.5 4 4.5 5 5.5 6 6.5
+b 8a7 575 106 250 36 140 290 19 112 324 13 120 350 11
+a 8a7 575 176 208 15 206 246 11 234 232 8
+464 228 224 244 220 252 232 240 244 228 240
+eda 230 226 226 188 242 222
+333 248 224 262 226 254 232 260 240 246 240
+h 218 90 1.3 8
+464 -18 10 18 16 46 18 42 28 10 30 -18 26
+8a7 -22 2 -14 -16 8 -21 28 -14 48 -2 58 8 54 22 14 18 -16 18
+ac9 -14 -16 8 -21 28 -14 48 -2 58 8 16 2
+575 -22 2 12 2 10 18 -16 18
+a98 46 -4 60 6 66 20 58 30 48 22 48 8
+353 40 0 48 4 41 7
+e 8 -5 6.5 eb5
+Ouranosaurus;5;edb fda b96
+a85 0 314 80 270 160 300 240 256 320 290 320 340 0 340
+l 643 532 110 256 23 124 298 14 116 338 12
+l 643 532 196 238 14 204 290 10 200 332 9
+843 14 232 30 170 60 122 100 94 140 88 172 108 194 150 160 220 60 250
+c74 30 170 60 122 70 220 36 226
+c74 100 94 120 91 128 210 108 212
+c74 80 108 100 94 108 212 90 214
+c74 140 88 156 98 160 206 146 208
+c74 172 108 184 130 182 196 174 200
+r 975 b97 edc 2 270 0 30 258 12 66 248 24 106 238 40 148 220 46 184 192 33 206 160 21 226 136 17
+m 753 .3 .8 1.3 1.8 2.3 2.8 3.3 3.8 4.3 4.8 5.4 6
+l b97 975 108 250 32 124 302 16 112 348 14
+l b97 975 180 228 19 182 290 12 182 344 11
+h 234 118 1.2 14
+d86 14 -14 24 -26 34 -10
+edc -20 14 14 16 46 22 42 30 10 32 -18 28
+b97 -22 4 -14 -14 8 -19 28 -8 50 6 58 10 58 22 46 26 14 18 -16 20
+db9 -14 -14 8 -19 28 -8 50 6 58 10 16 4
+975 -22 4 14 4 12 18 -16 20
+a87 46 4 60 8 68 22 62 30 50 30 48 18
+643 40 4 48 8 41 11
+e 8 -4 6.5 eb5
+Tsintaosaurus;5;cbc fdd 998
+887 0 326 60 250 100 290 160 310 250 246 320 300 320 340 0 340
+r 657 879 edd 20 420 72 66 362 64 106 304 48 136 254 37 160 214 31 186 190 28
+m 546 .2 .5 1 1.5 2 2.5 3 3.5 4 4.5
+h 194 176 1.45 2
+c54 -2 -14 -4 -60 -10 -86 8 -92 18 -62 20 -12
+e76 -10 -86 8 -92 18 -62 4 -50
+fb7 -10 -86 8 -92 10 -78 -8 -74
+edd -22 22 12 22 46 32 44 40 10 38 -20 36
+879 -24 8 -16 -14 8 -20 30 -10 52 8 66 14 66 28 50 32 14 22 -16 24
+a9b -16 -14 8 -20 30 -10 52 8 66 14 18 4
+657 -24 8 16 4 14 22 -16 24
+ca8 50 8 66 14 76 26 70 38 56 36 52 24
+435 46 10 54 14 47 17
+e 10 -4 8 fc5
+Pachycephalosaurus;5;acb eeb 797;flip
+f 574 40 340 60
+b 543 432 130 238 24 150 278 14 136 314 9 144 340 7
+r 765 987 edc 0 226 0 34 238 11 72 238 22 110 230 34 148 212 41 178 178 31 192 142 21 204 118 18
+m 654 .3 .7 1.1 1.5 1.9 2.3 2.7 3.1 3.5 4 4.5 5 5.5
+b 987 765 116 236 33 148 278 17 118 314 10 126 344 8
+a 987 765 182 194 9 198 222 7 218 220 4
+333 216 215 234 214 226 222 236 230 216 226
+h 212 104 1.5 4
+654 -18 10 16 14 40 14 36 23 10 26 -16 24
+987 -22 4 -18 -14 6 -22 28 -12 44 2 48 13 14 16 -16 18
+ba9 -18 -14 6 -22 28 -12 44 2 14 0
+765 -22 4 -4 4 -2 16 -16 18
+c74 -20 -12 -18 -32 -2 -46 18 -42 30 -26 30 -10 8 -14
+e96 -18 -32 -2 -46 18 -42 6 -28
+a53 18 -42 30 -26 30 -10 8 -14 6 -28
+eda -20 -12 -34 -18 -20 -4
+eda -22 -2 -34 -2 -20 6
+eda -18 -14 -30 -30 -10 -14
+eda 38 -4 42 -14 45 2
+eda 32 -8 34 -18 39 -4
+543 38 4 44 6 39 9
+e 8 -4 7 fc5
+`
+const deck = art.trim().split(/\n(?=[^\n;]+;)/).map(draw)
+const $ = id => document.getElementById(id)
+const create = tag => document.createElement(tag)
+const layout = document.querySelector('.layout')
+const bestKey = 'taking-shape-dinosaurs-best-' + deck.length
+let order, rounds, round, score, streak, correct, pieces, shown, points, timer, paused, answered, best = 0
+try { best = Number(localStorage.getItem(bestKey)) || 0 } catch {}
+
+function shuffle(items) {
+  items = [...items]
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]]
+  }
+  return items
+}
+function showStats() {
+  $('round').textContent = round + 1 + ' / ' + deck.length
+  $('score').textContent = score
+  $('streak').textContent = streak
+  $('accuracy').textContent = rounds.length ? Math.round(correct / rounds.length * 100) + '%' : '—'
+  $('best').textContent = 'Personal best: ' + best
+}
+function showProgress() {
+  $('points').textContent = answered ? 'Answer revealed' : points + ' points available'
+  $('pause').disabled = answered || shown === pieces.length
+  $('progress').value = shown / pieces.length
+}
+function addPiece() {
+  pieces[shown++].classList.add('shown')
+  // Redrawing never restores points.
+  points = Math.min(points, Math.round(100 - 80 * (shown - 1) / (pieces.length - 1)))
+  showProgress()
+  if (shown === pieces.length) clearInterval(timer)
+}
+function run() {
+  clearInterval(timer)
+  // Speed is set for a 30-piece drawing. Scale it so every dinosaur takes the same time.
+  if (!answered && !paused && shown < pieces.length) timer = setInterval(addPiece, $('speed').value * 30 / pieces.length)
+}
+function startDrawing() {
+  shown = 0
+  paused = false
+  $('pause').textContent = 'Pause'
+  pieces.forEach(piece => piece.classList.remove('shown'))
+  addPiece()
+  run()
+}
+function startRound() {
+  const dinosaur = order[round]
+  answered = false
+  points = 100
+  $('redraw').disabled = false
+  $('next').hidden = true
+  $('message').textContent = 'Guess early to score more.'
+  $('art').innerHTML = dinosaur.svg
+  $('art').setAttribute('aria-label', 'Mystery dinosaur')
+  // The sky, sun and ground are always visible.
+  pieces = [...$('art').firstElementChild.children].slice(3)
+  pieces.forEach(piece => piece.classList.add('piece'))
+  const others = shuffle(deck.filter(d => d !== dinosaur))
+  const alike = d => Number(d.family === dinosaur.family)
+  others.sort((a, b) => alike(b) - alike(a))
+  $('answers').replaceChildren()
+  for (const choice of shuffle([dinosaur, ...others.slice(0, 3)])) {
+    const button = create('button')
+    button.type = 'button'
+    button.textContent = choice.name
+    button.addEventListener('click', () => answer(choice, button))
+    $('answers').append(button)
+  }
+  showStats()
+  startDrawing()
+}
+function answer(choice, button) {
+  if (answered) return
+  const dinosaur = order[round], right = choice === dinosaur
+  answered = true
+  clearInterval(timer)
+  rounds.push({ dinosaur, choice, points: right ? points : 0 })
+  if (right) {
+    score += points
+    correct++
+    streak++
+    $('message').textContent = 'Correct! ' + dinosaur.name + ' +' + points + ' points.'
+  } else {
+    streak = 0
+    button.classList.add('wrong')
+    $('message').textContent = 'The answer was ' + dinosaur.name + '.'
+  }
+  for (const other of $('answers').children) {
+    other.disabled = true
+    if (other.textContent === dinosaur.name) other.classList.add('correct')
+  }
+  if (score > best) {
+    best = score
+    try { localStorage.setItem(bestKey, String(best)) } catch {}
+  }
+  pieces.forEach(piece => piece.classList.add('shown'))
+  shown = pieces.length
+  $('pause').textContent = 'Pause'
+  $('art').setAttribute('aria-label', dinosaur.name)
+  $('redraw').disabled = true
+  $('next').textContent = round === deck.length - 1 ? 'See results' : 'Next dinosaur'
+  $('next').hidden = false
+  showProgress()
+  showStats()
+  $('next').focus()
+}
+function showResults() {
+  layout.hidden = true
+  $('summary').textContent = correct + ' of ' + deck.length + ' correct'
+  $('total').textContent = 'Final score: ' + score + ' / ' + deck.length * 100
+  rounds.forEach(({ dinosaur, choice, points }, i) => {
+    const figure = create('figure'), caption = create('figcaption'), result = create('span')
+    figure.innerHTML = dinosaur.svg
+    figure.firstElementChild.setAttribute('aria-hidden', 'true')
+    caption.textContent = i + 1 + '. ' + dinosaur.name
+    result.textContent = points ? '+' + points + ' points' : '0 points · You chose ' + choice.name
+    caption.append(result)
+    figure.append(caption)
+    $('gallery').append(figure)
+  })
+  $('results').hidden = false
+  $('summary').focus()
+}
+$('next').onclick = () => {
+  if (round === deck.length - 1) return showResults()
+  round++
+  startRound()
+  $('answers').firstElementChild.focus()
+}
+$('pause').onclick = () => {
+  if (answered) return
+  paused = !paused
+  $('pause').textContent = paused ? 'Resume' : 'Pause'
+  run()
+}
+$('speed').onchange = run
+$('redraw').onclick = () => { if (!answered) startDrawing() }
+$('play').onclick = $('again').onclick = $('restart').onclick = () => {
+  $('play').hidden = true
+  $('game').hidden = false
+  $('results').hidden = true
+  $('gallery').replaceChildren()
+  layout.hidden = false
+  order = shuffle(deck)
+  rounds = []
+  round = score = streak = correct = 0
+  startRound()
+  $('pause').focus()
+  window.scrollTo(0, 0)
+}
+</script>
+</body>
+</html>

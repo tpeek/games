@@ -34,13 +34,15 @@ try {
     await page.click('#action')
     await page.keyboard.press('p')
     await scan('blinkthrough-paused')
-    await open('taking-shape.html')
-    await scan('taking-shape-start')
-    await page.click('#play')
-    await page.waitForSelector('#answers button')
-    await scan('taking-shape')
-    await page.locator('#answers button').first().click()
-    await scan('taking-shape-answered')
+    for (const game of ['taking-shape', 'taking-shape-dinosaurs']) {
+      await open(game + '.html')
+      await scan(game + '-start')
+      await page.click('#play')
+      await page.waitForSelector('#answers button')
+      await scan(game)
+      await page.locator('#answers button').first().click()
+      await scan(game + '-answered')
+    }
     await open('index.html')
     await scan('home')
     for (const [game, file] of [['box', 'black-box.html'], ['garden', 'harvest.html']]) {

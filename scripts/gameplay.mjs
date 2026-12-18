@@ -13,7 +13,7 @@ try {
   // Use the real files on one secure origin without accessing anyone's live saves.
   const serve = route => {
     const file = new URL(route.request().url()).pathname.slice(1)
-    return ['index.html', 'black-box.html', 'harvest.html', 'blinkthrough.html', 'taking-shape.html'].includes(file)
+    return ['index.html', 'black-box.html', 'harvest.html', 'blinkthrough.html', 'taking-shape.html', 'taking-shape-dinosaurs.html'].includes(file)
       ? route.fulfill({ path: file, contentType: 'text/html; charset=utf-8' })
       : route.abort()
   }
@@ -74,6 +74,20 @@ try {
     await settings.click('#theme')
     await page.waitForSelector('html:not([data-dark])')
     await settings.close()
+    await navigate('[href="index.html"]', 'index.html')
+    await navigate('[href="taking-shape-dinosaurs.html"]', 'taking-shape-dinosaurs.html')
+    await click('#play')
+    const drawn = () => page.locator('#art .piece.shown').count()
+    const total = await page.locator('#art .piece').count()
+    // Every drawing takes 30 steps of the chosen speed, however many pieces it has.
+    await page.clock.runFor(480 * 30)
+    assert.equal(await drawn(), total)
+    assert.equal(await page.textContent('#points'), '20 points available')
+    await click('#redraw')
+    assert.ok(await drawn() < total)
+    assert.equal(await page.textContent('#points'), '20 points available')
+    await page.locator('#answers button').first().click()
+    assert.equal(await drawn(), total)
     await navigate('[href="index.html"]', 'index.html')
     await navigate('[href="black-box.html"]', 'black-box.html')
     assert.equal(await dark(), 0)
