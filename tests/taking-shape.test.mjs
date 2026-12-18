@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import { runInNewContext } from 'node:vm'
 import { resolve } from 'node:path'
 import { parseFragment } from 'parse5'
+import { readFileSync } from 'node:fs'
 import { pages, counters } from './pages.mjs'
+import { drawings, unpack } from '../scripts/dinosaurs.mjs'
 
 async function load(file, storage = new Map()) {
   const nodes = new Map()
@@ -33,8 +35,7 @@ async function load(file, storage = new Map()) {
   let loaded = false
   let tick
   const filename = resolve(file)
-  await runInNewContext(pages.get(filename) + "\ntypeof ready === 'undefined' || ready", {
-    // The bird deck unpacks asynchronously. The dinosaurs are ready at once.
+  await runInNewContext(pages.get(filename) + '\nready', {
     Math: Object.assign(Object.create(Math), { random: () => 0.42 }),
     __coverage__: counters, Blob, Response, DecompressionStream, atob,
     matchMedia: () => media,
@@ -147,4 +148,13 @@ test('Taking Shape editions keep separate best scores', async () => {
     assert.ok(node('score').textContent > 0)
   }
   assert.equal(storage.size, 2)
+})
+
+test('the dinosaur page matches art/dinosaurs.txt', () => {
+  const { deck } = unpack(readFileSync('taking-shape-dinosaurs.html', 'utf8'))
+  const art = drawings()
+  assert.deepEqual(deck.map(d => d.name), art.map(d => d.name))
+  for (const [i, { name, family, svg }] of art.entries()) {
+    assert.ok(deck[i].svg === svg && deck[i].family === family, name + ' is out of date. Run npm run dinosaurs')
+  }
 })

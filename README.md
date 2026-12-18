@@ -34,6 +34,16 @@ Each game saves progress separately in browser local storage. Use the same brows
 2. Copy a game link in the navigation section of `index.html`. Update its destination, preview, title, and description. The grid expands automatically.
 3. Include a **← Games** link to `index.html` and add the game to the table above.
 
+## Edit the dinosaurs
+
+The drawings for Taking Shape: Dinosaurs are short text instructions in [art/dinosaurs.txt](art/dinosaurs.txt). A [script](scripts/dinosaurs.mjs) turns them into finished SVGs and packs them into the page. The top of the script explains each instruction. After changing a drawing, run this command with Node 22 and commit both files. It needs no installed packages.
+
+```sh
+npm run dinosaurs
+```
+
+The script only runs when you change the art. Browsers get finished SVGs, and publishing still has no build step. `npm test` fails if the page and the drawings differ. The Triceratops on the homepage and the sharing image in `previews/` are separate copies, so update them too if those dinosaurs change.
+
 ## Quick checks
 
 - Open each game from the homepage and return with **← Games**.

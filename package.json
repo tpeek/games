@@ -4,6 +4,7 @@
   "scripts": {
     "test": "node --test",
     "a11y": "node scripts/keyboard.mjs && node scripts/accessibility.mjs",
+    "dinosaurs": "node scripts/dinosaurs.mjs",
     "coverage": "node scripts/coverage.mjs",
     "lint": "eslint scripts tests eslint.config.mjs && html-validate \"*.html\" && prettier --check scripts/site.mjs eslint.config.mjs",
     "check": "npm run lint && npm run coverage && npm audit --audit-level=high && node scripts/site.mjs && npm run a11y && node scripts/gameplay.mjs"
