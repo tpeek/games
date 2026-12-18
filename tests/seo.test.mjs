@@ -62,6 +62,9 @@ test('the homepage footer links to projects, GitHub and Ko-fi', () => {
   assert.deepEqual(links.map(link => [link.childNodes[0].value, link.attrs.find(a => a.name === 'href').value]), [
     ['Other projects', 'https://tylerpeek.com/projects/'],
     ['GitHub', 'https://github.com/tpeek/games'],
-    ['Buy me a coffee', 'https://ko-fi.com/tpeek'],
+    ['☕', 'https://ko-fi.com/tpeek'],
   ])
+  for (const name of ['aria-label', 'title']) {
+    assert.equal(links[2].attrs.find(attr => attr.name === name)?.value, 'Buy me a coffee')
+  }
 })
