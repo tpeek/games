@@ -13,7 +13,7 @@ try {
   // Use the real files on one secure origin without accessing anyone's live saves.
   const serve = route => {
     const file = new URL(route.request().url()).pathname.slice(1)
-    return ['index.html', 'black-box.html', 'harvest.html', 'blinkthrough.html', 'taking-shape.html'].includes(file)
+    return ['index.html', 'black-box.html', 'harvest.html', 'blinkthrough.html', 'taking-shape.html', 'model-citizen.html'].includes(file)
       ? route.fulfill({ path: file, contentType: 'text/html; charset=utf-8' })
       : route.abort()
   }
@@ -169,6 +169,34 @@ try {
     assert.equal(await page.locator('.plot').count(), 4)
     console.log('Pixel Garden crops, offline growth, plots and upgrades passed')
 
+    // Start a life by keyboard, get hired, work a shift, then reload into the same save.
+    await page.goto(origin + 'index.html')
+    await navigate('[href="model-citizen.html"]', 'model-citizen.html')
+    await page.fill('#name', 'Robin')
+    await page.keyboard.press('Enter')
+    await page.waitForSelector('#deck:visible')
+    await page.evaluate(() => { S.evAt = 1e9 })
+    const startX = await page.evaluate(() => S.x)
+    await page.keyboard.down('ArrowRight')
+    await page.waitForFunction(x => S.x > x + 20, startX)
+    await page.keyboard.up('ArrowRight')
+    await click('[data-go=cafe]')
+    await page.waitForFunction(() => document.querySelector('#here h2').textContent === 'Rosa’s Café' && me.go === null)
+    await page.locator('[data-a$=":apply"]').press('Enter')
+    await page.locator('[data-a$=":work"]').press('Enter')
+    for (let i = 0; i < 24 && await page.evaluate(() => busy); i++) {
+      const next = await page.locator('#tk li:not(.ok)').first().textContent()
+      await click('[data-i="' + next + '"]')
+    }
+    assert.ok(await page.evaluate(() => S.cash) > 270)
+    await page.evaluate(() => save())
+    await page.reload()
+    await page.waitForSelector('#deck:visible')
+    assert.deepEqual(await page.evaluate(() => [S.name, S.job.id, S.sum.shifts]), ['Robin', 'barista', 1])
+    assert.ok(await page.locator('#cv').evaluate(c => c.getContext('2d').getImageData(0, 0, c.width, 40).data.some(v => v !== 0)))
+    await navigate('[href="index.html"]', 'index.html')
+    console.log('Model Citizen walking, work and saves passed')
+
     const touch = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } })
     activePage = touch
     await touch.context().route('**/*', serve)
@@ -183,6 +211,13 @@ try {
       await touch.locator('.back').tap()
       await touch.setViewportSize({ width: 390, height: 844 })
     }
+    await touch.waitForURL(origin + 'index.html')
+    await touch.locator('[href="model-citizen.html"]').tap()
+    await touch.locator('.go').tap()
+    await touch.locator('#cv').tap({ position: { x: 190, y: 90 } })
+    assert.ok(await touch.evaluate(() => me.go !== null))
+    await touch.locator('[data-tab=goals]').tap()
+    assert.ok(await touch.locator('#panel').isVisible())
     // Storage can be disabled by privacy settings. Both games must remain playable.
     await touch.addInitScript(() => {
       Object.defineProperty(window, 'localStorage', { get() { throw new Error('Storage disabled') } })

@@ -6,10 +6,11 @@
 
 [Roadmap and game ideas](ROADMAP.md)
 
-Four small browser games built with HTML, CSS, and vanilla JavaScript. Each game lives in a single file and runs without downloads, dependencies, or a build step.
+Five small browser games built with HTML, CSS, and vanilla JavaScript. Each game lives in a single file and runs without downloads, dependencies, or a build step.
 
 | Game | How to play |
 | --- | --- |
+| [Model Citizen](model-citizen.html) | Live on one main street. Walk with the arrow keys or tap, get a job, study, make friends and pay rent every seven days. Crimes show their odds first and can end in a chase, court, fines or jail. |
 | [Taking Shape](taking-shape.html) | Identify 50 birds as their shapes appear. Guess early for up to 100 points per bird. |
 | [Blinkthrough](blinkthrough.html) | Hold Space or touch the field to phase through walls. Release to recharge. Press P to pause and R to retry after a crash. |
 | [Black Box](black-box.html) | Click to erase 10,000 pixels. Spend points on upgrades, then respawn the box to keep your upgrades. The auto-remover pauses when you leave the page. |
@@ -47,6 +48,8 @@ With Node 22, run `npm ci --ignore-scripts` once, then `npm test`. No browser or
 
 The [test harness](tests/game.mjs) loads each game's inline JavaScript into a fresh Node VM context. It controls time, random rolls and storage so tests can simulate an offline crop or a paused tab instantly. The browser suite covers the real DOM, focus and layout.
 
+Model Citizen builds its own HTML, so its tests use a [small DOM](tests/dom.mjs) made from the real page. One test plays random lives and fails if the game crashes, runs out of options or stops the clock.
+
 [Game rules and coverage](.github/workflows/unit-tests.yml) runs separately from the browser and security checks. Run `npm ci --ignore-scripts` and `npm run coverage` to reproduce the CI check. Open `reports/coverage/index.html` for line-by-line results or download the unit-coverage artifact within 30 days.
 
 Each HTML page must reach at least **95%** independently for statements, branches, functions and lines. Istanbul instruments all inline JavaScript in root HTML pages, including the theme script and homepage previews. Unvisited pages count as uncovered. Test helpers, build scripts, markup and CSS are outside this metric. High coverage measures execution, not visual correctness or screen-reader behavior.
@@ -62,7 +65,7 @@ npm run a11y
 npm audit --audit-level=high --include=dev
 ```
 
-[Accessibility](.github/workflows/accessibility.yml) runs keyboard and layout checks at desktop and narrow viewport sizes, then runs axe in Chromium across seven states in each theme. Any detected violation fails the job. Find the summary in the workflow run and download the accessibility artifact for JSON results and screenshots of violations. Reports expire after 30 days. The viewport checks approximate zoom. They do not test speech output or browser zoom controls.
+[Accessibility](.github/workflows/accessibility.yml) runs keyboard and layout checks at desktop and narrow viewport sizes, then runs axe in Chromium across every game and its main states in each theme. Any detected violation fails the job. Find the summary in the workflow run and download the accessibility artifact for JSON results and screenshots of violations. Reports expire after 30 days. The viewport checks approximate zoom. They do not test speech output or browser zoom controls.
 
 [Security](.github/workflows/security.yml) runs CodeQL on JavaScript and Actions workflows. Review findings in GitHub's Security tab. The separate npm audit job fails on high or critical advisories, including development dependencies.
 
@@ -112,7 +115,7 @@ Use the Node version in `.nvmrc`, run `npm ci --ignore-scripts`, then
 `npx playwright install --only-shell chromium` and `npm run check`.
 This runs linting, coverage, dependency audit, page budgets, keyboard tests,
 axe in both themes at 320 and 1280 pixels, and Chromium gameplay.
-Each offline page must load in one request. The limit is 32 KiB including inline scripts and CSS, with 64 KiB for Taking Shape to accommodate its embedded bird illustrations.
+Each offline page must load in one request. The limit is 32 KiB including inline scripts and CSS, with 64 KiB for Taking Shape to accommodate its embedded bird illustrations and 160 KiB for Model Citizen, which draws a whole street and holds all of its rules and writing.
 CI also exercises Firefox, WebKit, Chrome and Edge. Pages publishes the root
 of main. Keep the existing game URLs stable for bookmarks and saved progress.
 
