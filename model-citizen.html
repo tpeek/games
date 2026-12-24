@@ -1,0 +1,1266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Citizen | Life Simulator Game by Tyler Peek</title>
+<meta name="description" content="Model Citizen is a life simulator on one main street. Get a job, study, make friends and pay rent, or break the law and face police, court and jail.">
+<link rel="canonical" href="https://games.tylerpeek.com/model-citizen.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Games by Tyler Peek">
+<meta property="og:title" content="Model Citizen | Life Simulator Game by Tyler Peek">
+<meta property="og:description" content="Model Citizen is a life simulator on one main street. Get a job, study, make friends and pay rent, or break the law and face police, court and jail.">
+<meta property="og:url" content="https://games.tylerpeek.com/model-citizen.html">
+<meta property="og:image" content="https://games.tylerpeek.com/previews/model-citizen.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A person outside Harbour Flats on an illustrated main street with a café and a market">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Model Citizen | Life Simulator Game by Tyler Peek">
+<meta name="twitter:description" content="Model Citizen is a life simulator on one main street. Get a job, study, make friends and pay rent, or break the law and face police, court and jail.">
+<meta name="twitter:image" content="https://games.tylerpeek.com/previews/model-citizen.png">
+<meta name="twitter:image:alt" content="A person outside Harbour Flats on an illustrated main street with a café and a market">
+<script>
+(() => {
+  const key = 'games-theme', system = matchMedia('(prefers-color-scheme: dark)')
+  let mode = 'system'
+  function render() {
+    const dark = mode === 'system' ? system.matches : mode === 'dark'
+    document.documentElement.toggleAttribute('data-dark', dark)
+    const button = document.getElementById('theme')
+    if (!button) return
+    const next = mode === 'system' ? (dark ? 'light' : 'dark') : 'system'
+    button.textContent = mode === 'system' ? '◐' : dark ? '☾' : '☀'
+    button.title = 'Theme: ' + mode + '. Switch to ' + next + ' theme'
+    button.setAttribute('aria-label', button.title)
+    button.onclick = () => {
+      mode = next
+      try { localStorage.setItem(key, mode) } catch {}
+      render()
+    }
+  }
+  function sync() {
+    try {
+      const saved = localStorage.getItem(key)
+      mode = ['light','dark'].includes(saved) ? saved : 'system'
+    } catch {}
+    render()
+  }
+  sync()
+  system.addEventListener('change', render)
+  document.addEventListener('DOMContentLoaded', render)
+  window.addEventListener('pageshow', sync)
+  window.addEventListener('storage', event => { if (!event.key || event.key === key) sync() })
+})()
+</script>
+<style>
+:root{color-scheme:light;
+  --petrol:light-dark(#0f4c5c,#0a2b35);--petrol2:light-dark(#0b3b48,#071f27);
+  --shell:light-dark(#fde3dc,#133d49);--paper:light-dark(#fff8f5,#0f333d);--row:light-dark(#fffdfc,#1a4a57);
+  --ink:light-dark(#17282d,#fdeae4);--soft:light-dark(#4b5d62,#b9cdd0);--line:light-dark(#e9c3b8,#2b5c69);
+  --red:light-dark(#b8240f,#ff9583);--redbg:light-dark(#ffcfc4,#4a2228);--redrow:light-dark(#fff1ed,#5b2a31);
+  --teal:light-dark(#0f4c5c,#8fdbe6);--good:light-dark(#0b6b5d,#86e0c6)}
+:root[data-dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--petrol);color:var(--ink);font:16px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+h1,h2,h3{font-weight:900;line-height:1.08;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid #ff8a5c;outline-offset:2px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+#app{height:100%;min-height:600px;display:grid;grid-template-rows:auto minmax(230px,46%) auto minmax(0,1fr)}
+#app>header{display:flex;align-items:center;gap:16px;min-height:48px;padding:4px 16px;color:#fff}
+#app>header a{color:inherit;font-weight:600;padding:10px 0;text-underline-offset:4px}#app>header h1{font-size:20px;margin:0 auto}
+#theme{width:36px;height:36px;border:2px solid;font:20px/1 system-ui;padding:0}
+#scene{position:relative;overflow:hidden;background:#5fb4e8}
+#scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+.plate{position:absolute;top:12px;background:#0f4c5c;color:#fff;border-radius:8px;padding:7px 14px;border:2px solid #fff;box-shadow:0 2px 0 rgba(10,30,40,.45);line-height:1.15}
+#clock{left:12px}#clock b{display:block;font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+#money{right:12px;text-align:right}#money b{display:block;font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+.plate span{font-size:14px}
+#wanted{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#b8240f;color:#fff;border:2px solid #fff;border-radius:8px;padding:6px 14px;font-weight:800;display:flex;gap:8px;align-items:center;white-space:nowrap}
+#wanted svg{width:92px;height:18px}
+#pad{position:absolute;right:12px;bottom:12px;display:flex;gap:8px}
+#pad button{min-height:44px;padding:0 14px;border-radius:8px;background:#fff8f5;color:#17282d;font-weight:800;border:2px solid #0f4c5c}
+#pad button[aria-pressed=true]{background:#0f4c5c;color:#fff;border-color:#fff}
+#say{position:absolute;left:12px;bottom:12px;max-width:min(520px,calc(100% - 250px));background:#fff8f5;color:#17282d;border-radius:8px;padding:8px 14px;font-weight:600;border:2px solid #0f4c5c;line-height:1.3}
+#say.bad{background:#b8240f;color:#fff;border-color:#fff}
+
+#band{background:var(--petrol2);color:#fff;padding:10px 16px 8px}
+#meters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;max-width:1240px;margin:0 auto 6px}
+#meters li{font-size:14px;font-weight:600}
+#meters div{display:flex;justify-content:space-between}
+#meters i{display:block;height:8px;border-radius:4px;background:#2a5b69;overflow:hidden}
+#meters i::before{content:"";display:block;height:100%;width:calc(var(--v)*1%);background:#ffd3c6;border-radius:4px;transition:width .4s}
+#meters .low i::before{background:#ff6a4d}#meters .low{color:#ffb7a6}
+#line{overflow-x:auto;scrollbar-width:none}#line::-webkit-scrollbar{display:none}
+#stops{position:relative;display:flex;min-width:1000px;max-width:1240px;margin:auto}
+#stops::before{content:"";position:absolute;top:12px;height:5px;background:#ffd3c6;left:3.33%;right:3.33%;border-radius:3px}
+#stops button{flex:1;position:relative;min-height:46px;padding:25px 0 0;font-size:14px;font-weight:600;line-height:1.1;color:#fff;white-space:nowrap}
+#stops button::before{content:"";position:absolute;left:50%;top:6px;width:17px;height:17px;margin-left:-8.5px;border-radius:50%;background:var(--c);border:3px solid #fff}
+#stops button[aria-current]{font-weight:900;color:#ffd3c6}
+#stops button.job::after,#stops button.parcel::after{content:"Work";position:absolute;top:3px;left:calc(50% + 12px);background:#fff;color:#0b3b48;border-radius:4px;font-size:13px;line-height:1;padding:4px 5px;font-weight:800}
+#stops button.parcel::after{content:"Parcel";background:#ff8a5c;color:#17282d}
+#stops em{position:absolute;top:0;width:13px;height:29px;margin-left:-6.5px;border-radius:7px;background:#ff5a3c;border:3px solid #fff;pointer-events:none;z-index:2}
+#stops em.cop{background:#3d7bff;width:12px;height:12px;top:9px;margin-left:-6px;border-width:2px;border-radius:50%}
+
+#deck{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);background:var(--shell);min-height:0}
+#here,#side{overflow-y:auto;overscroll-behavior:contain;padding:18px max(16px,calc((100vw - 1240px)/2)) 28px 20px}
+#here{padding-left:max(16px,calc((100vw - 1240px)/2));padding-right:20px}
+#side{background:var(--paper);padding-top:0}
+#here header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin-bottom:12px}
+#here h2{font-size:30px}#here header p{color:var(--soft)}
+#here h3{font-size:18px;margin:18px 0 8px}
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
+.acts button{width:100%;height:100%;min-height:58px;text-align:left;background:var(--row);border-radius:8px;padding:9px 14px;box-shadow:inset 0 0 0 1px var(--line);line-height:1.25;display:flex;flex-direction:column;justify-content:center}
+.acts b{font-weight:800}.acts span{font-size:14px;color:var(--soft)}
+.acts button:hover:not([aria-disabled=true]){box-shadow:inset 0 0 0 2px var(--teal)}
+.acts button.main{background:var(--petrol);color:#fff;box-shadow:none}.acts button.main span{color:#d3e6ea}
+:root .acts button.main:hover{box-shadow:inset 0 0 0 2px #ffd3c6}
+.acts button[aria-disabled=true]{cursor:not-allowed;background:transparent}.acts button[aria-disabled=true] b{color:var(--soft)}
+.law{background:var(--redbg);border-radius:10px;padding:14px 14px 16px;margin-top:18px}
+#here .law h3{margin:0 0 2px;color:var(--red)}.law p{font-size:14px;margin-bottom:10px}
+.acts button.crime{background:var(--redrow);box-shadow:inset 0 0 0 1px var(--red)}.acts .crime b{color:var(--red)}
+.acts button.crime[aria-disabled=true]{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.who{display:flex;gap:14px;align-items:center;background:var(--paper);border-radius:10px;padding:10px 14px;margin-bottom:10px}
+.who canvas{width:52px;height:64px;flex:none;background:#bfe3ee;border-radius:6px}
+.who h2{font-size:22px!important}.who button{margin-left:auto;align-self:start;min-height:44px;padding:0 10px;font-weight:800;color:var(--teal)}
+blockquote{margin:4px 0 0;font-style:normal}
+
+#tabs{position:sticky;top:0;z-index:1;display:flex;gap:4px;background:var(--paper);padding:12px 0 8px;margin-bottom:8px}
+#tabs button{flex:1;min-height:44px;border-radius:8px;font-weight:800;color:var(--soft);padding:0 6px}
+#tabs button[aria-selected=true]{background:var(--petrol);color:#fff}
+#tabs [data-tab=here]{display:none}
+#side h3{font-size:18px;margin:18px 0 6px}
+.kv div{display:grid;grid-template-columns:104px 1fr;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.kv dt{color:var(--soft)}.kv dd{font-weight:600}
+.bars li{display:grid;grid-template-columns:104px 1fr 34px;gap:10px;align-items:center;padding:4px 0}
+.bars i{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bars i::before{content:"";display:block;height:100%;width:calc(var(--v)*1%);background:var(--teal)}
+.bars b{text-align:right;font-variant-numeric:tabular-nums}
+.folk li{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.folk canvas{width:44px;height:54px;border-radius:6px;background:#bfe3ee}
+.folk p{font-size:14px;color:var(--soft)}.folk i{display:block;height:7px;margin-top:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.folk i::before{content:"";display:block;height:100%;width:calc(var(--v)*1%);background:#e8583c}
+.folk button{min-height:44px;padding:0 12px;border-radius:8px;font-weight:800;color:var(--teal);box-shadow:inset 0 0 0 2px var(--teal)}
+.goals li{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.goals svg{width:24px;height:24px;margin-top:1px}.goals p{font-size:14px;color:var(--soft)}.goals .done b{color:var(--good)}
+.news{background:var(--shell);padding:14px 16px;border-radius:4px;margin-bottom:12px}.news p{font-size:14px;color:var(--soft)}.news h2{font-size:24px;margin-top:4px}
+.log li{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.log time{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}.log .bad{color:var(--red);font-weight:600}.log .good{color:var(--good);font-weight:600}
+.foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.foot button{min-height:44px;padding:0 14px;border-radius:8px;font-weight:700;box-shadow:inset 0 0 0 1px var(--line)}
+
+#start{grid-row:3/-1;background:var(--shell);overflow-y:auto;padding:26px max(16px,calc((100vw - 1000px)/2)) 30px}
+#start form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px 44px}
+#start h2{font-size:clamp(32px,5vw,46px);margin-bottom:12px}#start p{max-width:40ch;font-size:17px;margin-bottom:10px}
+#start fieldset{border:0;margin:0 0 12px;padding:0}#start legend,#start label.n{font-weight:800;padding:0;margin-bottom:5px;display:block}
+#start input[type=text]{width:100%;height:48px;border-radius:8px;border:2px solid var(--teal);background:var(--row);padding:0 14px;margin-bottom:12px}
+.sw{display:flex;flex-wrap:wrap;gap:6px}.sw label{position:relative;cursor:pointer}
+.sw input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.sw span{display:grid;place-items:center;min-width:44px;height:44px;border-radius:8px;background:var(--c,var(--row));box-shadow:inset 0 0 0 1px var(--line);padding:0 12px;font-weight:600}
+.sw input:checked+span{box-shadow:inset 0 0 0 3px var(--shell),0 0 0 3px var(--teal)}.sw input:focus-visible+span{outline:3px solid #ff8a5c;outline-offset:4px}
+.go{background:#c93a20;color:#fff;font-weight:900;font-size:19px;min-height:54px;padding:0 28px;border-radius:8px;margin-top:20px}.go:hover{background:#a92b14}
+
+dialog{border:0;padding:0;border-radius:12px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--paper);color:var(--ink);box-shadow:0 18px 50px rgba(5,25,32,.5);overflow-y:auto}
+dialog::backdrop{background:rgba(7,31,39,.62)}
+dialog h2{background:var(--petrol);color:#fff;font-size:26px;padding:18px 22px 16px}dialog.bad h2{background:#b8240f}
+.dbody{padding:16px 22px 22px}.dbody>p{white-space:pre-line;margin-bottom:14px}
+.opts{display:grid;gap:8px}.opts button{min-height:54px;text-align:left;background:var(--row);border-radius:8px;padding:8px 14px;box-shadow:inset 0 0 0 1px var(--line);line-height:1.25}
+.opts b{display:block;font-weight:800}.opts span{font-size:14px;color:var(--soft)}
+.opts button:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--teal)}.opts button:disabled{opacity:.6;cursor:not-allowed}
+.opts .crime{background:var(--redrow);box-shadow:inset 0 0 0 1px var(--red)}.opts .crime b{color:var(--red)}
+.track{position:relative;height:56px;border-radius:8px;background:var(--line);overflow:hidden;margin-bottom:12px}
+.track i{position:absolute;top:0;bottom:0;background:#3aa89a}.track i i{left:33%;right:33%;background:#0b6b5d}
+.track b{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:var(--ink)}
+.mg{display:flex;justify-content:space-between;font-weight:800;margin-bottom:10px;font-variant-numeric:tabular-nums}
+.ticket{background:var(--shell);border-radius:8px;padding:13px 16px;margin-bottom:12px;min-height:96px}.ticket h3{font-size:24px;margin-bottom:6px}
+.ticket ol{display:flex;flex-wrap:wrap;gap:6px 16px}.ticket .ok{color:var(--good);font-weight:800;text-decoration:line-through}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tiles.two{grid-template-columns:1fr 1fr}
+.tiles button{min-height:58px;border-radius:8px;background:var(--petrol);color:#fff;font-weight:800;padding:0 6px}.tiles button:active{transform:translateY(2px)}
+.skip{margin-top:12px;min-height:44px;font-weight:700;color:var(--teal);text-decoration:underline;padding:0}
+
+@media(max-width:760px){
+  #app{grid-template-rows:auto minmax(210px,38%) auto minmax(0,1fr)}#app>header{min-height:44px;padding:2px 12px}
+  #deck{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  #side{display:contents}#tabs{grid-row:1;position:static;margin:0;padding:8px 12px;overflow-x:auto}#tabs [data-tab=here]{display:block}
+  #here,#panel{grid-row:2;overflow-y:auto;padding:14px 16px 28px;background:var(--shell)}#panel{background:var(--paper)}
+  #deck[data-v=here] #panel,#deck:not([data-v=here]) #here{display:none}
+  #band{padding:8px 12px 6px}#meters{gap:8px}#meters li,#meters span{font-size:13px}#meters div b{display:none}
+  .plate{padding:5px 10px}.plate b{font-size:20px!important}.plate span{font-size:13px}#wanted{padding:5px 8px;font-size:0;gap:0}
+  #say{left:8px;right:8px;top:74px;bottom:auto;max-width:none;font-size:15px;padding:6px 12px;width:fit-content}
+  #pad{right:8px;bottom:8px}#start form{grid-template-columns:minmax(0,1fr)}#here h2{font-size:26px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><a href="index.html">← Games</a><h1>Model Citizen</h1><button type="button" id="theme" aria-label="Change theme">◐</button></header>
+  <section id="scene" aria-label="Main Street">
+    <canvas id="cv" role="img" aria-label="An illustrated main street. Use the left and right arrow keys to walk, or the stops below to travel."></canvas>
+    <div class="plate" id="clock" hidden><b></b><span></span></div>
+    <div class="plate" id="money" hidden><b></b><span></span></div>
+    <div id="wanted" hidden></div>
+    <p id="say" role="status" hidden></p>
+    <div id="pad" hidden>
+      <button id="ride" type="button" hidden></button>
+      <button id="talk" type="button">Talk</button>
+      <button id="run" type="button" aria-pressed="false">Run</button>
+    </div>
+  </section>
+  <section id="band" aria-label="Wellbeing and travel" hidden>
+    <ul id="meters" aria-label="How you are doing"></ul>
+    <nav id="line" aria-label="Places on Main Street"><div id="stops"></div></nav>
+  </section>
+  <main id="deck" data-v="here" aria-label="Your day" hidden>
+    <section id="here" aria-label="Things to do here"></section>
+    <section id="side" aria-label="Your life">
+      <div id="tabs" role="tablist" aria-label="Your life">
+        <button type="button" role="tab" data-tab="here">Here</button><button type="button" role="tab" data-tab="life">Life</button><button type="button" role="tab" data-tab="folk">People</button><button type="button" role="tab" data-tab="goals">Goals</button><button type="button" role="tab" data-tab="news">News</button>
+      </div>
+      <div id="panel" role="tabpanel" tabindex="0" aria-label="Details"></div>
+    </section>
+  </main>
+  <main id="start" aria-label="Create your character" hidden>
+    <form id="maker">
+      <div>
+        <h2>Live on Main Street</h2>
+        <p>You have a rented room, $180 and a week until rent is due. Get a job, study, make friends and pay your way.</p>
+        <p>You can also break the law. Witnesses talk, police give chase, and a record follows you.</p>
+        <button class="go" type="submit">Move in</button>
+      </div>
+      <div>
+        <label class="n" for="name">Your name</label>
+        <input id="name" type="text" maxlength="16" autocomplete="off" value="Alex">
+        <div id="looks"></div>
+      </div>
+    </form>
+  </main>
+</div>
+<dialog id="dlg" aria-labelledby="dh"></dialog>
+
+<script>
+'use strict';
+/* rules:start
+   Everything between these markers is plain game logic with no DOM, so it can run in Node for testing. */
+const DAY = 1440;
+let S;
+const hook = { say() {}, sfx() {}, escape() {}, jump() {}, world: () => ({ eyes: 1, cop: false }) };
+
+const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
+// Tests replace rnd to control luck.
+let rnd = () => { S.seed = (S.seed + 0x6D2B79F5) | 0; let t = Math.imul(S.seed ^ S.seed >>> 15, 1 | S.seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const roll = p => rnd() < p;
+const rint = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+const pick = a => a[Math.floor(rnd() * a.length)];
+const usd = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US');
+const day = (t = S.t) => Math.floor(t / DAY) + 1;
+const hour = (t = S.t) => (t % DAY) / 60;
+const isNight = () => hour() < 6 || hour() >= 21;
+const hhmm = t => { const m = Math.floor(t % DAY); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+const WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const an = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w.toLowerCase();
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+const pct = p => Math.round(clamp(p, 0, 1) * 100) + '%';
+
+const fresh = (o = {}) => ({
+  v: 1, seed: o.seed ?? (Date.now() | 0), name: o.name || 'Alex', look: o.look || {}, t: 7.5 * 60, x: 760,
+  cash: 180, bank: 0, loan: 0, st: { health: 90, energy: 90, food: 65, hygiene: 75, mood: 70 },
+  sk: { fitness: 5, smarts: 5, charm: 5, stealth: 0 }, rep: 0,
+  heat: 0, charges: [], cold: [], record: [], fines: 0, fineBy: 0, prob: 0, bans: {}, lastCrime: 0, jail: null,
+  job: null, gig: null, home: 'room', rentDue: 8, owed: 0, evictOn: 0,
+  inv: { groceries: 2, flowers: 0, stolen: 0 }, own: {}, edu: {}, course: null,
+  rel: {}, partner: null, married: false, wages: 0, did: {}, evAt: 11 * 60, lastEv: '',
+  goals: {}, log: [], paper: 'New face on Main Street', head: null, later: [], q: [], rain: false, mayor: false,
+  sum: { earned: 0, stolen: 0, crimes: 0, shifts: 0, jailed: 0 }
+});
+
+const PLACES = [
+  { id: 'park', n: 'Harbour Park', m: 'Park', c: '#4f9d57', w: 560, h: [0, 24], s: 'Ducks, benches and a bandstand.' },
+  { id: 'home', n: 'Harbour Flats', m: 'Flats', c: '#e07a5f', w: 300, h: [0, 24], s: 'Thin walls, decent hot water.' },
+  { id: 'cafe', n: 'Rosa’s Café', m: 'Café', c: '#2a9d8f', w: 270, h: [6, 21], s: 'Good coffee and strong opinions.' },
+  { id: 'market', n: 'Pantry & Co', m: 'Market', c: '#f2c14e', w: 370, h: [7, 23], s: 'Groceries, flowers and a courier desk.' },
+  { id: 'gym', n: 'Ironworks Gym', m: 'Gym', c: '#7a4b3a', w: 290, h: [5, 23], s: 'Smells like effort.' },
+  { id: 'college', n: 'Harbour College', m: 'College', c: '#a63d40', w: 400, h: [8, 21], s: 'Courses that open better jobs.' },
+  { id: 'hall', n: 'Town Hall', m: 'Town hall', c: '#d9b382', w: 420, h: [8, 18], s: 'Forms, licences and local politics.' },
+  { id: 'bank', n: 'First Harbour Bank', m: 'Bank', c: '#cfd5da', w: 320, h: [9, 17], s: 'Savings, loans and a very thick door.' },
+  { id: 'office', n: 'Larkin & Dray', m: 'Offices', c: '#3a7ca5', w: 290, h: [7, 20], s: 'Nobody is sure what they make.' },
+  { id: 'police', n: 'Police Station', m: 'Police', c: '#3d5a98', w: 340, h: [0, 24], s: 'The desk is always staffed.' },
+  { id: 'hospital', n: 'Harbour Hospital', m: 'Hospital', c: '#ffffff', w: 390, h: [0, 24], s: 'They will see you now, or in four hours.' },
+  { id: 'cinema', n: 'The Regal', m: 'Cinema', c: '#d6568c', w: 330, h: [12, 25], s: 'Films, drinks and karaoke.' },
+  { id: 'garage', n: 'Theo’s Motors', m: 'Garage', c: '#e09f3e', w: 380, h: [7, 19], s: 'Bikes, used cars and honest repairs.' },
+  { id: 'pawn', n: 'Second Chance Pawn', m: 'Pawnshop', c: '#7b5ea7', w: 300, h: [10, 24], s: 'No questions, low offers.' },
+  { id: 'elm', n: 'Elm Row', m: 'Elm Row', c: '#6a994e', w: 450, h: [0, 24], s: 'Quiet houses with neat gardens.' }
+];
+{ let x = 40; for (const p of PLACES) { p.x = x; x += p.w + 46; } PLACES.end = x; }
+const WORLD = PLACES.end;
+const place = id => PLACES.find(p => p.id === id);
+const placeAt = x => PLACES.reduce((a, b) => Math.abs(b.x + b.w / 2 - x) - b.w / 2 < Math.abs(a.x + a.w / 2 - x) - a.w / 2 ? b : a);
+const isOpen = p => { const h = hour(); return (h >= p.h[0] && h < p.h[1]) || h + 24 < p.h[1]; };
+
+const HOMES = { room: { n: 'Shared room at Harbour Flats', rent: 140, q: .92 }, flat: { n: 'Your own flat at Harbour Flats', rent: 310, q: 1.05 }, house: { n: 'Your house on Elm Row', rent: 0, q: 1.2 } };
+const COURSES = {
+  trade: { n: 'Trade certificate', c: 180, len: 6, f: 'mechanic' },
+  biz: { n: 'Business diploma', c: 320, len: 10, f: 'analyst' },
+  nursing: { n: 'Nursing degree', c: 480, len: 13, f: 'nurse' }
+};
+const JOBS = {
+  barista: { at: 'cafe', n: ['Barista', 'Shift lead', 'Café manager'], pay: [16, 21, 28], h: 6, by: [6, 15], game: 'orders' },
+  clerk: { at: 'market', n: ['Shop assistant', 'Supervisor', 'Store manager'], pay: [15, 20, 27], h: 6, by: [7, 17], game: 'sort' },
+  mechanic: { at: 'garage', n: ['Apprentice mechanic', 'Mechanic', 'Workshop manager'], pay: [26, 33, 42], h: 7, by: [7, 12], game: 'time', edu: 'trade' },
+  analyst: { at: 'office', n: ['Junior analyst', 'Analyst', 'Finance director'], pay: [33, 44, 62], h: 8, by: [7, 12], game: 'sort', edu: 'biz', max: 1 },
+  nurse: { at: 'hospital', n: ['Nurse', 'Senior nurse', 'Ward manager'], pay: [36, 46, 60], h: 8, by: [6, 14], game: 'sort', edu: 'nursing', max: 0 },
+  officer: { at: 'police', n: ['Constable', 'Sergeant', 'Inspector'], pay: [30, 39, 52], h: 8, by: [6, 14], game: 'sort', fit: 25, max: 0 }
+};
+const CRIMES = {
+  pick: { n: 'Pickpocketing', sev: 1, risk: .32, heat: 1, fine: 120, days: 0 },
+  shop: { n: 'Shoplifting', sev: 1, risk: .30, heat: 1, fine: 150, days: 0, ban: 1 },
+  dash: { n: 'Leaving without paying', sev: 1, risk: .30, heat: .8, fine: 70, days: 0, ban: 1 },
+  sneak: { n: 'Entering without a ticket', sev: 1, risk: .22, heat: .5, fine: 50, days: 0, ban: 1 },
+  tag: { n: 'Vandalism', sev: 1, risk: .26, heat: .8, fine: 140, days: 0 },
+  found: { n: 'Keeping lost property', sev: 1, risk: .06, heat: .8, fine: 120, days: 0 },
+  parcel: { n: 'Stealing a parcel', sev: 2, risk: .25, heat: 1.2, fine: 220, days: 1 },
+  drive: { n: 'Driving without a licence', sev: 1, risk: 1, heat: 1, fine: 180, days: 0 },
+  hot: { n: 'Driving a stolen car', sev: 2, risk: 1, heat: 2, fine: 250, days: 2 },
+  tyres: { n: 'Damaging a police car', sev: 2, risk: .5, heat: 2, fine: 300, days: 1 },
+  fake: { n: 'Fraud', sev: 2, risk: .12, heat: 1, fine: 400, days: 2 },
+  fence: { n: 'Selling stolen goods', sev: 2, risk: .1, heat: 1.5, fine: 200, days: 1 },
+  bribe: { n: 'Bribery', sev: 2, risk: 1, heat: 1, fine: 250, days: 2 },
+  tax: { n: 'Tax evasion', sev: 3, risk: 0, heat: 1, fine: 450, days: 2 },
+  smuggle: { n: 'Smuggling', sev: 3, risk: .3, heat: 2, fine: 300, days: 3 },
+  embezzle: { n: 'Embezzlement', sev: 3, risk: .3, heat: 2, fine: 500, days: 4, ban: 1 },
+  car: { n: 'Car theft', sev: 3, risk: .42, heat: 2.5, fine: 400, days: 4, ban: 1 },
+  burgle: { n: 'Burglary', sev: 3, risk: .42, heat: 2.5, fine: 300, days: 5 },
+  resist: { n: 'Resisting arrest', sev: 1, risk: 1, heat: 1, fine: 120, days: 1 },
+  skip: { n: 'Ignoring a court fine', sev: 1, risk: 1, heat: 1.5, fine: 100, days: 1 },
+  flee: { n: 'Escaping custody', sev: 3, risk: 1, heat: 4, fine: 200, days: 5 },
+  rob: { n: 'Bank robbery', sev: 5, risk: .85, heat: 5, fine: 500, days: 14, ban: 1 }
+};
+
+const PEOPLE = [
+  { id: 'rosa', n: 'Rosa', r: 'Runs the café', k: { skin: '#c98a5e', hair: 'bun', hc: '#2b1a14', top: '#c8402f', leg: '#2d2f45' }, says: ['Beans went up again. I’m not putting the price up. Yet.', 'My first job was washing cups right here. Look at me now, still washing cups.', 'You look like you need something with extra foam.'] },
+  { id: 'theo', n: 'Theo', r: 'Mechanic', k: { skin: '#7b4a2e', hair: 'short', hc: '#17110f', top: '#2f6db0', leg: '#27343f', beard: 1 }, says: ['If it rattles, it’s talking to you. Listen to it.', 'Get the trade certificate. I’m always short of hands.', 'I’ve owned nine cars and trusted two.'] },
+  { id: 'priya', n: 'Priya', r: 'Nurse', k: { skin: '#a9683f', hair: 'long', hc: '#1b1420', top: '#3aa89a', leg: '#38546b' }, says: ['Twelve hours on my feet and I’m still walking home. Explain that.', 'Drink water. That’s it, that’s the advice.', 'I saw a man today who had swallowed a chess piece. A bishop.'] },
+  { id: 'marcus', n: 'Marcus', r: 'Retired boxer', k: { skin: '#5b3826', hair: 'bald', hc: '#17110f', top: '#f0b429', leg: '#3b3355', beard: 1 }, says: ['Rest is training too. People forget that.', 'I lost eleven fights. Best teachers I ever had.', 'Come by Ironworks early. Nobody hogs the mirrors before seven.'] },
+  { id: 'june', n: 'June', r: 'Retired teacher', k: { skin: '#f0c9ab', hair: 'curls', hc: '#d9d6d3', top: '#8a5fa8', leg: '#5d5a66', glasses: 1 }, says: ['I taught half this town to read. The other half taught me patience.', 'Elm Row floods in spring. Lovely in summer, though.', 'My sister lives two trains away. I go every other Sunday.'] },
+  { id: 'kenji', n: 'Kenji', r: 'Musician', k: { skin: '#e8b98d', hair: 'mop', hc: '#232030', top: '#e8583c', leg: '#2c3a4a' }, says: ['Three chords pays the rent. Four is art.', 'The bandstand has the best echo in town.', 'Someone put a button in my guitar case. I kept it.'] },
+  { id: 'ada', n: 'Adaeze', r: 'Analyst', k: { skin: '#6b4028', hair: 'puff', hc: '#1c1210', top: '#f4f0ea', leg: '#23425c' }, says: ['I have a meeting about how many meetings we have.', 'Business diploma, two good shifts, and you’re ahead of my last three hires.', 'I keep a spreadsheet of sandwiches. Don’t tell anyone.'] },
+  { id: 'sam', n: 'Sam', r: 'Your neighbour', k: { skin: '#f3cfb3', hair: 'bob', hc: '#b5562c', top: '#4f8f5b', leg: '#40405a' }, says: ['Was that you singing in the shower? No judgement.', 'The boiler does that. Kick it on the left side.', 'I’m learning bread. Things are going flat.'] }
+];
+const rel = id => (S.rel[id] ??= { v: 0, last: 0 });
+const relName = v => v >= 80 ? 'Very close' : v >= 55 ? 'Good friend' : v >= 30 ? 'Friend' : v >= 10 ? 'Acquaintance' : v < 0 ? 'Avoids you' : 'Stranger';
+const standing = () => S.rep >= 70 ? 'Model citizen' : S.rep >= 35 ? 'Well liked' : S.rep >= 10 ? 'Good neighbour' : S.rep > -10 ? 'Unknown' : S.rep > -35 ? 'Distrusted' : 'Notorious';
+
+const log = (x, k = '') => { S.log.unshift({ t: S.t, x, k }); S.log.length = Math.min(S.log.length, 70); hook.say(x, k); };
+const headline = (x, w) => { if (!S.head || w > S.head.w) S.head = { x, w }; };
+const fx = o => { for (const k in o) if (k in S.st) S.st[k] = clamp(S.st[k] + o[k]); };
+const learn = o => { for (const k in o) S.sk[k] = clamp(S.sk[k] + o[k] * (1 - S.sk[k] / 140)); };
+const repute = n => { S.rep = clamp(S.rep + (n > 0 && S.rep > 0 ? n * (1 - S.rep / 125) : n), -100, 100); };
+const can = n => S.cash + S.bank >= n;
+const pay = n => { const c = Math.min(S.cash, n); S.cash -= c; S.bank -= n - c; };
+const ask = (k, d = {}) => S.q.push({ k, d });
+const next = (k, d = {}) => S.q.unshift({ k, d });
+const info = (h, p, bad) => ask('info', { h, p, bad });
+const did = k => S.did[k] === day();
+const mark = k => { S.did[k] = day(); };
+const homeAt = () => S.home === 'house' ? 'elm' : 'home';
+const priors = () => S.record.length;
+const lose = why => { if (!S.job) return; const n = JOBS[S.job.id].n[S.job.lvl]; S.job = null; log(`You lose your job as ${n.toLowerCase()}. ${why}`, 'bad'); };
+
+/* Time */
+const pass = (min, o = {}) => {
+  while (min > 0) {
+    const m = Math.min(min, Math.max(.001, 60 - S.t % 60)), h = m / 60, d0 = day();
+    S.t += m; min -= m;
+    if (!o.jail) {
+      fx({ food: -h * (o.sleep ? 1.7 : 3.3), energy: o.sleep ? 0 : -h * 2.6, hygiene: -h * (o.sleep ? 1 : 2.1), mood: o.sleep ? 0 : -h * .9 });
+      if (S.st.food <= 0) fx({ health: -h * 3 }); else if (S.st.food > 45 && S.st.energy > 25) fx({ health: h * .5 });
+    }
+    if (S.heat > 0) {
+      S.heat = Math.max(0, S.heat - h * (o.hidden ? .6 : .13));
+      if (!S.heat && S.charges.length) {
+        for (const c of S.charges) S.cold.push({ ...c, d: day(), seen: 1 });
+        S.charges = []; log('The police stop looking for you. The case stays open.');
+      }
+    }
+    if (day() !== d0) newDay();
+  }
+};
+
+const AMBIENT = ['Gull steals sandwich, remains at large', 'Bandstand to be repainted the same colour', 'Council debates bench', 'Local bread “fine”, say residents', 'Fog expected, then seen', 'Harbour clock right twice, officials confirm', 'Duck pond reaches full capacity', 'Man finds parking space, tells everyone'];
+const newDay = () => {
+  const d = day();
+  S.rain = roll(.28);
+  S.paper = S.head ? S.head.x : pick(AMBIENT); S.head = null;
+  for (const l of S.later.filter(l => l.d <= d)) log(l.x, 'bad');
+  S.later = S.later.filter(l => l.d > d);
+  S.bank *= 1.0015; S.loan *= 1.008;
+  for (const b in S.bans) if (S.bans[b] <= d) delete S.bans[b];
+  if (S.own.dog && !S.jail) { fx({ mood: 4 }); if (can(3)) pay(3); }
+
+  if (S.job && !S.jail && d - S.job.last > 3) { lose('You missed three days in a row.'); fx({ mood: -10 }); }
+  if (d >= S.rentDue && S.home) {
+    const r = HOMES[S.home].rent; S.rentDue += 7;
+    if (r && can(r)) { pay(r); log(`Rent day. ${usd(r)} paid.`); S.sum.rent = (S.sum.rent || 0) + 1; }
+    else if (r) { S.owed += r; S.evictOn ||= d + 3; log(`Rent day, and you are short. You owe ${usd(S.owed)}. Pay by day ${S.evictOn} or you are out.`, 'bad'); }
+  }
+  if (S.owed && S.evictOn && d >= S.evictOn) {
+    S.home = null; S.owed = 0; S.evictOn = 0; S.rentDue = 1e9; fx({ mood: -30 });
+    info('Evicted', 'Your things are in two bags by the front door. Until you can afford a deposit, the park bench is where you sleep.', 1);
+  }
+  if (S.fines && d > S.fineBy) { S.fineBy = d + 5; wanted('skip', 0); log('You ignored a court fine. There is a warrant out for you.', 'bad'); }
+  if (d % 7 === 1 && d > 1 && S.wages > 0 && !S.jail) ask('tax', { w: S.wages });
+
+  if (!S.jail) for (const c of [...S.cold]) {
+    if (d - c.d > 14) { S.cold.splice(S.cold.indexOf(c), 1); continue; }
+    if (d > c.d && roll(CRIMES[c.c].sev * .022 + (c.seen ? .05 : 0) + (c.c === 'tax' ? .05 : 0))) { S.cold.splice(S.cold.indexOf(c), 1); ask('detective', { c }); break; }
+  }
+  for (const p of PEOPLE) { const r = S.rel[p.id]; if (r && r.v > 5 && d - r.last > 4) r.v -= p.id === S.partner ? 3 : 1; }
+  if (S.partner && rel(S.partner).v < 40) {
+    const p = PEOPLE.find(p => p.id === S.partner); S.partner = null; S.married = false; fx({ mood: -30 });
+    info(`${p.n} leaves`, `“I kept waiting for you to show up,” ${p.n} says. The flat is very quiet afterwards.`, 1);
+  }
+  if (!S.jail && (S.st.hygiene < 12 || S.st.health < 30) && roll(.35)) { fx({ health: -14, energy: -15 }); log('You wake up with a fever. A doctor would help.', 'bad'); }
+};
+
+/* Crime and punishment */
+const riskOf = (id, w = hook.world()) => clamp(CRIMES[id].risk + .06 * w.eyes + (w.cop ? .28 : 0) - (isNight() ? .1 : 0) - S.sk.stealth * .004 + S.heat * .03, .04, .96);
+const wanted = (id, v) => { S.charges.push({ c: id, v }); S.heat = Math.min(5, S.heat + CRIMES[id].heat); hook.sfx('siren'); };
+const commit = (id, score, v = 0, at = null) => {
+  const c = CRIMES[id], w = hook.world(), r = clamp(riskOf(id, w) * (1.45 - .9 * score), .02, .98);
+  S.sum.crimes++; S.sum.stolen += v; S.lastCrime = day(); learn({ stealth: 1.6 });
+  if (roll(r)) {
+    wanted(id, v); repute(-2 * c.sev);
+    if (c.ban && at) { S.bans[at] = day() + 4 + c.sev * 2; if (S.job && JOBS[S.job.id].at === at) lose('They saw what you did.'); }
+    if (c.sev >= 2) headline(({ rob: 'Bank robbed in broad daylight', burgle: 'Elm Row family find home ransacked', car: 'Car taken from Theo’s forecourt', embezzle: 'Money missing at Larkin & Dray', tyres: 'Patrol car deflated, officers unamused' })[id] || 'Police seek suspect after Main Street incident', c.sev);
+    if (w.cop) next('arrest');
+    return true;
+  }
+  S.cold.push({ c: id, v, d: day() });
+  if (id === 'rob') headline('Bank robbed, thief vanishes', 5); else if (id === 'burgle') headline('Elm Row burglary baffles police', 3);
+  return false;
+};
+const tally = () => {
+  const n = priors(), m = 1 + .3 * Math.min(n, 6); let fine = 0, days = 0, v = 0, sev = 0;
+  for (const x of S.charges) { const c = CRIMES[x.c]; fine += c.fine; days += c.days; v += x.v || 0; sev = Math.max(sev, c.sev); }
+  if (!days && n >= 2) days = n - 1;
+  if (S.prob > day()) days += 2;
+  if (S.job?.id === 'officer') days = Math.max(1, days * 1.5);
+  return { fine: Math.round(fine * m / 10) * 10, days: Math.min(30, Math.round(days * m)), v: Math.round(v), sev };
+};
+// Nobody is looking for you once you are in court, so the case cannot go cold there.
+const trial = min => { S.heat = 0; pass(min); };
+const chargeNames = () => [...new Set(S.charges.map(c => CRIMES[c.c].n))].join(', ');
+const settle = n => { const p = Math.min(n, Math.max(0, S.cash + S.bank)); pay(p); if (n - p >= 1) { S.fines += Math.round(n - p); S.fineBy = day() + 7; } };
+const convict = m => {
+  const z = tally(), x = chargeNames(), fine = Math.round(z.fine * m / 10) * 10 + z.v, days = z.days ? Math.max(1, Math.round(z.days * m)) : 0;
+  const first = !priors() && !days;
+  S.record.push({ d: day(), x, fine, days }); repute(-5 - 5 * z.sev); S.prob = day() + days + 10;
+  if (S.inv.stolen) { S.inv.stolen = 0; }
+  if (S.own.hot) { S.own.hot = 0; S.own.car = 0; }
+  if (S.job && (days || JOBS[S.job.id].max !== undefined)) lose(days ? 'Nobody holds a job open for a prisoner.' : 'They ran a background check.');
+  for (const p in S.rel) S.rel[p].v -= p === S.partner ? 22 : 8;
+  headline(`${S.name} convicted: ${x.toLowerCase()}`, 4);
+  S.charges = []; S.heat = 0; next('verdict', { x, fine, days, first });
+};
+const goJail = n => { S.jail = { n, left: n, good: 0 }; S.gig = null; S.sum.jailed += n; hook.sfx('door'); log(`The door shuts. ${plural(n, 'day')} to serve.`, 'bad'); };
+const release = early => {
+  S.jail = null; S.t = (day() - 1) * DAY + 9 * 60; hook.jump('police'); Object.assign(S.st, { energy: 75, food: 55, hygiene: 60, mood: Math.min(S.st.mood, 45) });
+  S.freed = day();
+  info(early || 'Released', `They hand back your coat. It is day ${day()}.\n\n${S.home ? (S.owed ? `You owe ${usd(S.owed)} in rent.` : 'You still have somewhere to live.') : 'You no longer have somewhere to live.'} ${S.job ? '' : 'You have no job, and employers can see your record.'} You are on probation until day ${S.prob}, so any new conviction means jail.`);
+};
+const jailDay = good => {
+  pass(DAY, { jail: 1 }); if (!S.jail) return;
+  S.jail.left--; S.jail.good += good; Object.assign(S.st, { food: 55, energy: 70, hygiene: 45 }); fx({ mood: -5 });
+  if (S.jail.good >= 3 && S.jail.left > 1) { S.jail.good = 0; S.jail.left--; log('Good behaviour takes a day off your sentence.', 'good'); }
+  if (S.jail.left <= 0) release();
+};
+
+/* Work */
+const jobWhy = id => {
+  const j = JOBS[id];
+  if (j.edu && !S.edu[j.edu]) return `Needs a ${COURSES[j.edu].n.toLowerCase()} from the college`;
+  if (j.fit && S.sk.fitness < j.fit) return `Needs fitness ${j.fit}. Yours is ${Math.floor(S.sk.fitness)}`;
+  if (j.max !== undefined && priors() > j.max) return j.max ? 'Too many convictions on your record' : 'Needs a clean record';
+  return '';
+};
+const shift = score => {
+  const j = JOBS[S.job.id], rough = S.st.energy < 25 || S.st.hygiene < 20 || S.st.mood < 20;
+  const q = clamp(score - (rough ? .25 : 0), 0, 1), got = Math.round(j.pay[S.job.lvl] * j.h * (.7 + .45 * q));
+  fx({ energy: -20, mood: q > .7 ? 3 : -6 }); pass(j.h * 60);
+  S.cash += got; S.wages += got; S.sum.earned += got; S.sum.shifts++; S.job.last = day(); S.job.perf += q; mark('work');
+  if (S.edu[j.edu] === 'fake' && roll(.09)) { lose('Someone checked your diploma. It was fake.'); wanted('fake', 0); return `Paid ${usd(got)}, then HR asked about your diploma.`; }
+  if (S.job.lvl < 2 && S.job.perf >= 5 + S.job.lvl * 4) {
+    S.job.lvl++; S.job.perf = 0; S.sum.promos = (S.sum.promos || 0) + 1; hook.sfx('win'); fx({ mood: 15 });
+    return `Paid ${usd(got)}. You are promoted to ${j.n[S.job.lvl].toLowerCase()}, now ${usd(j.pay[S.job.lvl])} an hour.`;
+  }
+  return `Shift done. ${usd(got)} earned.${rough ? ' You looked worn out, and they noticed.' : q > .85 ? ' Great shift.' : ''}`;
+};
+const workActs = at => Object.entries(JOBS).filter(([, j]) => j.at === at).map(([id, j]) => {
+  if (S.job?.id === id) return { id: 'work', l: `Work your shift as ${j.n[S.job.lvl].toLowerCase()}`, d: `${j.h} h · about ${usd(j.pay[S.job.lvl] * j.h)} · start between ${j.by[0]}:00 and ${j.by[1]}:00`, main: 1, game: j.game, set: id, t: 0, any: 1, long: 1,
+    why: did('work') ? 'You already worked today' : hour() < j.by[0] || hour() >= j.by[1] ? `Shifts start between ${j.by[0]}:00 and ${j.by[1]}:00` : S.st.energy < 12 ? 'You are too tired to work' : '', run: shift };
+  return { id: 'apply', l: `Apply to be ${an(j.n[0])}`, d: `${usd(j.pay[0])} an hour, ${j.h}-hour shifts`, t: 30, why: jobWhy(id),
+    run: () => { const was = S.job; S.job = { id, lvl: 0, perf: 0, last: day() }; repute(1); return `${was ? 'You leave your old job. ' : ''}You are hired as ${an(j.n[0])} at ${place(at).n}. Miss three days in a row and you are out.`; } };
+});
+
+/* Things you can do at each place. t minutes, c cost, e effects, k skills, why = reason it is unavailable. */
+const homeActs = () => {
+  const h = hour(), late = h >= 19 || h < 5, mins = late ? Math.round(((h >= 19 ? 31 : 7) - h) * 60) : 120, q = HOMES[S.home].q;
+  return [
+    { id: 'sleep', l: late ? 'Sleep until 07:00' : 'Take a nap', t: mins, main: late, sleep: 1, inside: 1, d: `${Math.round(mins / 60)} h · energy +${Math.round(Math.min(100, mins / 60 * 11 * q))}`, run: () => { fx({ energy: mins / 60 * 11 * q, mood: late ? 6 : 2, health: late ? 4 : 1 }); return late ? `Morning. Day ${day()}.` : 'You wake up with a cushion print on your face.'; } },
+    { id: 'shower', l: 'Take a shower', t: 20, e: { hygiene: 80, mood: 3 }, inside: 1, m: 'Clean, and slightly late for everything.' },
+    { id: 'cook', l: 'Cook a meal', t: 40, e: { food: 55, mood: 4 }, inside: 1, d2: `${S.inv.groceries} in the cupboard`, why: S.inv.groceries ? '' : 'No groceries. The market sells them', run: () => { S.inv.groceries--; return pick(['It looks nothing like the picture, but it tastes right.', 'You use every pan you own.', 'Enough garlic to keep the neighbours away.']); } },
+    { id: 'tv', l: 'Watch television', t: 90, e: { mood: 14, energy: 4 }, inside: 1, m: 'One episode becomes two.' },
+    { id: 'read', l: 'Read a book', t: 60, e: { mood: 4 }, k: { smarts: 1 }, inside: 1, m: 'You finish a chapter and feel smug about it.' },
+    { id: 'mum', l: 'Call Mum', t: 20, e: { mood: 12 }, inside: 1, why: did('mum') ? 'You called today' : '', run: () => { mark('mum'); return priors() ? '“I still love you. Are you eating?”' : '“Are you eating? You sound like you’re not eating.”'; } },
+    ...(S.owed ? [{ id: 'owed', l: `Pay the rent you owe`, t: 5, c: S.owed, main: 1, run: () => { S.owed = 0; S.evictOn = 0; return 'You are square with the landlord.'; } }] : []),
+    ...(S.home === 'room' ? [{ id: 'flat', l: 'Move into your own flat', t: 60, c: 310, d: '$310 deposit, then $310 a week. Better sleep', run: () => { S.home = 'flat'; S.rentDue = day() + 7; fx({ mood: 20 }); return 'Your own front door. You lock and unlock it twice.'; } }] : []),
+    ...hideActs('Lay low with the curtains shut')
+  ];
+};
+const hideActs = l => S.heat > 0 ? [{ id: 'hide', l, t: 180, hidden: 1, inside: 1, main: 1, d: '3 h · police interest drops', e: { mood: -5 }, run: () => S.heat > 0 ? 'Sirens pass, then fade. They are still looking.' : 'Quiet outside. Nobody is looking any more.' }] : [];
+const loot = v => { S.inv.stolen += v; };
+
+const ACTS = {
+  park: () => [
+    { id: 'jog', l: 'Go for a jog', t: 40, e: { energy: -10, mood: 8, hygiene: -12, health: 2 }, k: { fitness: 1.3 }, m: 'Two laps of the pond. A duck overtakes you.' },
+    { id: 'ducks', l: 'Feed the ducks', t: 30, e: { mood: 9 }, m: 'They know you now. There are more of them than before.' },
+    { id: 'litter', l: 'Pick up litter', t: 60, e: { energy: -6, mood: 3 }, run: () => { repute(3); return 'Two full bags. Someone nods at you, which is a lot for this town.'; } },
+    ...(S.own.dog ? [{ id: 'walk', l: 'Walk Biscuit', t: 45, e: { mood: 15, energy: -5 }, k: { fitness: .6 }, m: 'Biscuit finds the best stick in the park.' }] : []),
+    ...(S.own.guitar ? [{ id: 'busk', l: 'Busk at the bandstand', t: 90, e: { energy: -8, mood: 6 }, k: { charm: 1.4 }, d: '1 h 30 min · tips depend on charm', why: did('busk') ? 'You played today. Leave them wanting more' : '', run: () => { mark('busk'); const m = Math.round(8 + S.sk.charm * .5 + rint(0, 14)); S.cash += m; S.sum.earned += m; return `${usd(m)} in the case, and one button.`; } }] : []),
+    ...(!S.home || S.st.energy < 25 ? [{ id: 'bench', l: 'Sleep on a bench', t: 420, sleep: 1, any: 1, d: '7 h · energy +45, cold and not very safe', run: () => { fx({ energy: 45, health: -7, mood: -14, hygiene: -10 }); if (S.cash > 20 && roll(.25)) { const l = Math.round(S.cash * .35); S.cash -= l; return `You wake up stiff, and ${usd(l)} lighter.`; } return 'You wake up stiff, with dew on your coat.'; } }] : []),
+    ...hideActs('Hide in the bushes'),
+    { id: 'tag', l: 'Spray-paint the bandstand', t: 20, crime: 'tag', e: { mood: 8 }, run: s => commit('tag', s) ? 'Someone shouts. You drop the can and it keeps rolling.' : 'Your name, two metres high. Kenji has to look at it every day.' }
+  ],
+  home: () => S.home && S.home !== 'house' ? homeActs() : [
+    { id: 'room', l: 'Rent a shared room', t: 45, c: 140, d: '$140 deposit, then $140 a week', why: S.home === 'house' ? 'You own a house on Elm Row' : '', run: () => { S.home = 'room'; S.rentDue = day() + 7; fx({ mood: 20 }); return 'Four walls and a door that locks.'; } }
+  ],
+  cafe: () => [
+    ...workActs('cafe'),
+    { id: 'coffee', l: 'Have a coffee', t: 15, c: 4, e: { energy: 11, mood: 4 }, m: 'You can hear colours. It’s fine.' },
+    { id: 'lunch', l: 'Eat a proper lunch', t: 40, c: 14, e: { food: 48, mood: 6 }, m: 'Rosa gives you the bigger half.' },
+    { id: 'dash', l: 'Eat, then leave without paying', t: 35, crime: 'dash', e: { food: 48 }, run: s => commit('dash', s, 14, 'cafe') ? 'Rosa is over the counter before the door shuts. “I know your face!”' : (S.later.push({ d: day() + 1, x: 'Rosa pays for a missing lunch out of her own tips.' }), 'You walk out like you own the place. You do not.') }
+  ],
+  market: () => [
+    ...workActs('market'),
+    { id: 'shop', l: 'Buy groceries', t: 25, c: 24, d2: 'three meals', run: () => { S.inv.groceries += 3; return `The bag holds. You have ${plural(S.inv.groceries, 'meal')} at home.`; } },
+    { id: 'snack', l: 'Grab a sandwich', t: 10, c: 6, e: { food: 24 }, m: 'Cheese and something.' },
+    { id: 'flowers', l: 'Buy flowers', t: 10, c: 10, d2: 'a gift for someone', run: () => { S.inv.flowers++; return 'They make you look much more organised than you are.'; } },
+    ...(S.gig ? [] : [{ id: 'gig', l: 'Pick up a courier parcel', t: 5, d: 'No boss. Paid by distance', run: () => {
+      const to = pick(PLACES.filter(p => !['market', 'cafe', 'gym', 'home'].includes(p.id) && isOpen(p))), far = Math.abs(to.x - place('market').x);
+      S.gig = { to: to.id, pay: Math.round(9 + far / 210), by: S.t + 45 + far / 42 }; return `Take this to ${to.n} by ${hhmm(S.gig.by)} for ${usd(S.gig.pay)}.`; } }]),
+    { id: 'lift', l: 'Shoplift groceries', t: 15, crime: 'shop', d2: 'two meals', run: s => { S.inv.groceries += 2; return commit('shop', s, 16, 'market') ? 'The alarm goes off, and so do you.' : 'Your coat rustles all the way home.'; } },
+    { id: 'gadget', l: 'Pocket something expensive', t: 15, crime: 'shop', d2: 'sell it at the pawnshop', run: s => { const v = rint(50, 130); loot(v); if (commit('shop', s, v, 'market')) return 'A guard says “excuse me” in a way that is not a question.'; S.later.push({ d: day() + 1, x: 'The market docks the till worker’s pay for missing stock.' }); return `Headphones worth ${usd(v)}, now warming in your pocket.`; } }
+  ],
+  gym: () => [
+    { id: 'lift2', l: 'Lift weights', t: 60, c: 8, game: 'time', set: 'gym', e: { energy: -16, hygiene: -22, mood: 7, food: -6 }, d2: 'builds fitness', why: S.st.energy < 18 ? 'You are too tired' : did('gym2') ? 'Your arms have stopped replying' : '', run: s => { if (did('gym1')) mark('gym2'); mark('gym1'); learn({ fitness: 1.4 + 1.8 * s }); fx({ health: 3 }); return s > .7 ? 'Clean reps. Marcus says nothing, which is praise.' : 'You move the weights. The weights move you.'; } },
+    { id: 'spin', l: 'Take a spin class', t: 50, c: 12, e: { energy: -14, hygiene: -24, mood: 12, health: 3 }, k: { fitness: 1.6, charm: .5 }, m: 'You cycle very hard and arrive nowhere.' },
+    { id: 'gshower', l: 'Use the showers', t: 15, c: 3, e: { hygiene: 75 }, m: 'The water has two settings: lava and Tuesday.' }
+  ],
+  college: () => [
+    ...(S.course ? [{ id: 'study', l: `Go to class: ${COURSES[S.course.id].n.toLowerCase()}`, main: 1, t: 120, e: { energy: -11, mood: -3 }, k: { smarts: 1.8 }, d: `2 h · ${S.course.n} of ${COURSES[S.course.id].len} classes done`, why: S.st.energy < 14 ? 'You are too tired to take anything in' : (S.did.study2 === day()) ? 'Two classes a day is the limit' : '', run: () => {
+      if (did('study1')) mark('study2'); mark('study1'); const c = COURSES[S.course.id]; S.course.n++;
+      if (S.course.n >= c.len) { S.edu[S.course.id] = 'real'; S.course = null; repute(4); fx({ mood: 25 }); hook.sfx('win'); headline(`${S.name} graduates from Harbour College`, 2); return `You graduate. The ${c.n.toLowerCase()} lets you apply to be ${an(JOBS[c.f].n[0])}.`; }
+      return `Notes taken. ${plural(c.len - S.course.n, 'class')} to go.`.replace('classs', 'classes'); } }] : []),
+    { id: 'lib', l: 'Read in the library', t: 60, e: { energy: -4, mood: 1 }, k: { smarts: 1.3 }, m: 'It is warm, free and nobody talks to you.' },
+    ...(S.course ? [] : Object.entries(COURSES).filter(([id]) => !S.edu[id]).map(([id, c]) => ({ id: 'enrol-' + id, l: `Enrol: ${c.n.toLowerCase()}`, t: 30, c: c.c, d: `${usd(c.c)} · ${c.len} classes · leads to ${JOBS[c.f].n[0].toLowerCase()}`, run: () => { S.course = { id, n: 0 }; return 'Enrolled. They give you a lanyard.'; } }))),
+    ...(S.edu.biz ? [] : [{ id: 'forge', l: 'Buy a fake business diploma', t: 20, c: 150, crime: 'fake', d2: 'employers may check', run: s => { if (commit('fake', s)) return 'The seller was a police officer. Quite a good actor.'; S.edu.biz = 'fake'; if (S.course?.id === 'biz') S.course = null; return 'It says “Harbor Collage”. Nobody reads these. Probably.'; } }])
+  ],
+  hall: () => [
+    ...(S.fines ? [{ id: 'fine', l: 'Pay your court fine', t: 10, c: S.fines, main: 1, run: () => { S.fines = 0; return 'Stamped, filed and paid.'; } }, { id: 'plan', l: 'Agree a payment plan', t: 20, c: Math.max(10, Math.round(S.fines * .1)), d: `${usd(Math.max(10, Math.round(S.fines * .1)))} now, and another week to pay the rest`, why: day() >= S.fineBy - 4 ? '' : 'You have paid this week’s share', run: () => { S.fines = Math.max(0, S.fines - Math.max(10, Math.round(S.fines * .1))); S.fineBy = day() + 7; return `${usd(S.fines)} left. The clerk circles a date for you.`; } }] : []),
+    { id: 'vol', l: 'Volunteer at the food bank', t: 180, e: { energy: -12, mood: 7 }, d2: 'people notice', why: did('vol') ? 'You volunteered today' : '', run: () => { mark('vol'); repute(7); learn({ charm: .8 }); return 'You hand out forty dinners and hear forty stories.'; } },
+    { id: 'give', l: 'Donate $50 to the library roof', t: 5, c: 50, run: () => { repute(4); fx({ mood: 5 }); return 'They write your name on a small paper brick.'; } },
+    ...(S.own.licence ? [] : [{ id: 'lic', l: 'Take the driving test', t: 60, c: 40, game: 'sort', set: 'licence', d2: 'you need it to drive legally', run: s => { if (s < .7) return `You scored ${pct(s)}. You need 70%. The examiner wipes his forehead.`; S.own.licence = 1; return `You pass with ${pct(s)}. The photo is terrible.`; } }]),
+    ...(priors() ? [{ id: 'clear', l: 'Apply to clear your oldest conviction', t: 60, c: 250, d2: 'needs 12 days without breaking the law', why: day() - Math.max(S.lastCrime, S.record.at(-1).d) < 12 ? `${plural(12 - (day() - Math.max(S.lastCrime, S.record.at(-1).d)), 'more clean day')} needed` : '', run: () => { S.record.shift(); repute(6); S.sum.cleared = 1; return 'Granted. One less thing to explain.'; } }] : []),
+    ...(S.mayor ? [] : [{ id: 'mayor', l: 'Run for mayor', t: 480, c: 1200, d: '$1,200 · needs a good name, smarts 35 and charm 35', why: S.rep < 60 ? 'Not enough people trust you yet' : S.sk.smarts < 35 ? 'Needs smarts 35' : S.sk.charm < 35 ? 'Needs charm 35' : priors() ? 'Your record would be on every front page' : '', run: () => {
+      const v = clamp(26 + S.rep * .25 + S.sk.charm * .15 + rint(-6, 8), 20, 78);
+      if (v > 50) { S.mayor = true; hook.sfx('win'); headline(`Mayor ${S.name}: a landslide on Main Street`, 9); info(`Mayor ${S.name}`, `You win with ${Math.round(v)}% of the vote. From a rented room to the big chair with the squeaky wheel.\n\nThe street is still yours to live on, so carry on.`); return 'You won the election.'; }
+      return `You lose with ${Math.round(v)}%. The winner thanks you, which is worse.`; } }])
+  ],
+  bank: () => [
+    ...[50, 200].filter(n => S.cash >= n).map(n => ({ id: 'dep' + n, l: `Deposit ${usd(n)}`, t: 5, d: 'Savings grow about 1% a week', run: () => { S.cash -= n; S.bank += n; return `${usd(S.bank)} in savings.`; } })),
+    ...(S.cash >= 1 ? [{ id: 'depall', l: `Deposit everything`, t: 5, d: `${usd(S.cash)} · safe from thieves`, run: () => { S.bank += S.cash; S.cash = 0; return `${usd(S.bank)} in savings. Shops can still charge your card.`; } }] : []),
+    ...(S.bank >= 1 ? [{ id: 'wd', l: `Withdraw ${usd(Math.min(100, S.bank))}`, t: 5, d: `${usd(S.bank)} in savings`, run: () => { const n = Math.min(100, S.bank); S.bank -= n; S.cash += n; return 'Crisp notes.'; } }] : []),
+    ...(S.loan >= 1 ? [{ id: 'repay', l: `Repay ${usd(Math.min(S.loan, 250))} of your loan`, t: 10, c: Math.min(S.loan, 250), d: `${usd(S.loan)} left, growing daily`, run: () => { S.loan = Math.max(0, S.loan - 250); return S.loan < 1 ? (S.loan = 0, 'Debt free.') : `${usd(S.loan)} to go.`; } }]
+      : [{ id: 'loan', l: 'Borrow $1,000', t: 45, d: 'Interest is about 6% a week', why: !S.job ? 'They want to see a job first' : priors() > 1 ? 'Declined because of your record' : '', run: () => { S.loan = 1000; S.cash += 1000; return 'The manager smiles with only his mouth.'; } }]),
+    { id: 'rob', l: 'Rob the bank', t: 10, crime: 'rob', rounds: 3, d2: 'up to $6,000', run: s => { const v = rint(2200, 6000); S.cash += v; return commit('rob', s, v, 'bank') ? `${usd(v)} in a bag, every alarm in town ringing. Run.` : `${usd(v)}, and somehow nobody pressed the button.`; } }
+  ],
+  office: () => [
+    ...workActs('office'),
+    { id: 'net', l: 'Go to a networking hour', t: 60, e: { energy: -6, mood: -2, food: 8 }, k: { charm: 1.8 }, why: did('net') ? 'You have met everyone' : '', run: () => { mark('net'); return 'Eleven handshakes, four tiny quiches.'; } },
+    ...(S.job?.id === 'analyst' ? [{ id: 'emb', l: 'Move company money into your account', t: 30, crime: 'embezzle', rounds: 2, d2: 'up to $1,400', run: s => { const v = rint(500, 1400); S.bank += v; return commit('embezzle', s, v, 'office') ? 'Adaeze looks up from her spreadsheet. Then at you.' : (S.later.push({ d: day() + 2, x: 'Larkin & Dray cancel the staff bonus. The accounts don’t add up.' }), `${usd(v)} filed under “miscellaneous”.`); } }] : [])
+  ],
+  police: () => [
+    ...(S.fines ? [{ id: 'fine', l: 'Pay your court fine', t: 10, c: S.fines, main: 1, run: () => { S.fines = 0; return 'The desk officer looks almost disappointed.'; } }] : []),
+    ...(S.charges.length || S.cold.length ? [{ id: 'confess', l: 'Turn yourself in', t: 20, any: 1, d: 'Confessing earns a lighter sentence', run: () => { S.charges.push(...S.cold.map(c => ({ c: c.c, v: c.v }))); S.cold = []; next('court', { soft: .6 }); return 'You tell the desk officer everything.'; } }] : []),
+    ...workActs('police'),
+    { id: 'tour', l: 'Join a self-defence class', t: 60, e: { energy: -10, mood: 6 }, k: { fitness: 1.2, charm: .4 }, m: 'You learn to shout “No!” from the stomach.' },
+    { id: 'tyres', l: 'Let down a patrol car’s tyres', t: 10, crime: 'tyres', e: { mood: 10 }, run: s => commit('tyres', s) ? 'You did this outside a police station. They have windows.' : 'A long, satisfying hiss.' }
+  ],
+  hospital: () => [
+    ...workActs('hospital'),
+    { id: 'doc', l: 'See a doctor', t: 45, c: 60, e: { health: 50 }, m: 'You get a leaflet and feel better.' },
+    { id: 'ther', l: 'Talk to a therapist', t: 60, c: 45, e: { mood: 34 }, m: '“And how did that make you feel?” Better, annoyingly.' },
+    { id: 'blood', l: 'Give blood', t: 40, e: { energy: -10, health: -4, mood: 8 }, d2: 'people notice', why: S.did.blood > day() - 10 ? 'Too soon to give again' : S.st.health < 50 ? 'You are not well enough' : '', run: () => { mark('blood'); repute(6); return 'You get a biscuit and a sticker. The sticker is the best part.'; } }
+  ],
+  cinema: () => [
+    { id: 'film', l: 'Watch a film', t: 120, c: 14, e: { mood: 25 }, m: 'You cry at the wrong bit.' },
+    { id: 'karaoke', l: 'Sing karaoke', t: 60, c: 6, e: { mood: 11, energy: -8 }, k: { charm: 1.8 }, why: did('kara') ? 'They have hidden the microphone' : '', run: () => { mark('kara'); return 'The key change was a choice.'; } },
+    { id: 'drinks', l: 'Have drinks at the bar', t: 90, c: 18, e: { mood: 16, energy: -10, health: -3 }, k: { charm: 1 }, m: 'You make a friend whose name you will not remember.' },
+    { id: 'sneak', l: 'Sneak in through the fire exit', t: 120, crime: 'sneak', e: { mood: 22 }, run: s => commit('sneak', s, 14, 'cinema') ? 'You sit down next to the manager.' : 'Free film. You miss the first ten minutes and never understand it.' }
+  ],
+  garage: () => [
+    ...workActs('garage'),
+    ...(S.own.bike ? [] : [{ id: 'bike', l: 'Buy a bicycle', t: 20, c: 160, d2: 'half again as fast', run: () => { S.own.bike = 1; S.ride = 'bike'; return 'It has a bell. You use the bell.'; } }]),
+    ...(S.own.car ? [{ id: 'sellcar', l: S.own.hot ? 'Have the car looked at' : 'Sell your car', t: 30, d: S.own.hot ? 'He will recognise it' : usd(800), run: () => { if (S.own.hot) { wanted('hot', 0); return 'Theo walks round it once. “This is mine.”'; } S.own.car = 0; S.ride = 'walk'; S.cash += 800; return 'You pat the bonnet goodbye.'; } }]
+      : [{ id: 'car', l: 'Buy a used car', t: 60, c: 1400, d2: S.own.licence ? 'the fastest way around' : 'you have no licence', run: () => { S.own.car = 1; S.ride = 'car'; return 'One careful owner, two careless ones.'; } }]),
+    ...(S.own.car ? [] : [{ id: 'stealcar', l: 'Steal a car from the forecourt', t: 10, crime: 'car', rounds: 2, any: 1, d2: 'police recognise it', run: s => { S.own.car = 1; S.own.hot = 1; S.ride = 'car'; return commit('car', s, 700, 'garage') ? 'The engine starts. So does the shouting.' : 'You drive away at exactly the speed limit.'; } }])
+  ],
+  pawn: () => [
+    ...(S.own.guitar ? [] : [{ id: 'guitar', l: 'Buy a second-hand guitar', t: 15, c: 60, d2: 'busk with it in the park', run: () => { S.own.guitar = 1; return 'Five good strings and one with potential.'; } }]),
+    ...(S.own.bike ? [{ id: 'sellbike', l: 'Sell your bicycle', t: 10, d: '$70', run: () => { S.own.bike = 0; S.ride = 'walk'; S.cash += 70; return 'He rings the bell once and names a low price.'; } }] : []),
+    { id: 'browse', l: 'Browse other people’s treasures', t: 30, e: { mood: 5 }, m: 'A trombone, nine watches and a wedding dress. There’s a story in here.' },
+    ...hideActs('Wait in the alley behind the bins'),
+    ...(S.inv.stolen ? [{ id: 'fence', l: 'Sell your stolen goods', t: 15, crime: 'fence', d2: `about ${usd(S.inv.stolen * .55)}`, run: s => { const v = Math.round(S.inv.stolen * .55); S.inv.stolen = 0; S.cash += v; return commit('fence', s, v) ? 'The man behind the counter is wearing a wire.' : `${usd(v)}. He doesn’t ask, and you don’t say.`; } }] : [])
+  ],
+  elm: () => [
+    ...(S.home === 'house' ? homeActs() : []),
+    { id: 'mow', l: 'Mow lawns for the neighbours', t: 90, e: { energy: -14, hygiene: -14, mood: 3 }, d: '1 h 30 min · $24', why: did('mow') ? 'Every lawn is done' : isNight() ? 'Not at this hour' : S.rain ? 'Too wet today' : '', run: () => { mark('mow'); S.cash += 24; S.sum.earned += 24; learn({ fitness: .4 }); repute(1); return '$24 and a glass of lemonade.'; } },
+    ...(S.home === 'house' ? [] : [{ id: 'house', l: 'Buy number 12', t: 120, c: 8500, d: '$8,500 · no more rent', why: priors() > 2 ? 'The seller read about you in the paper' : '', run: () => { S.home = 'house'; S.owed = 0; S.evictOn = 0; S.rentDue = 1e9; fx({ mood: 40 }); hook.sfx('win'); return 'It’s yours. The gutters are also yours.'; } }]),
+    { id: 'burg', l: 'Break into a house', t: 40, crime: 'burgle', rounds: 2, d2: 'better after dark', run: s => { const v = rint(180, 520); loot(v); if (commit('burgle', s, v)) return 'A light comes on upstairs. Then every light.'; S.later.push({ d: day() + 1, x: 'June buys a second lock and stops leaving her porch light off.' }); return `Jewellery and a laptop, worth about ${usd(v)}. There were photos on the fridge.`; } }
+  ]
+};
+const JAIL = () => [
+  { id: 'j1', l: 'Work in the kitchen', d: '1 day · good behaviour, $5', run: () => { S.cash += 5; jailDay(1); return 'You peel four hundred potatoes.'; } },
+  { id: 'j2', l: 'Read in the library', d: '1 day · builds smarts', run: () => { learn({ smarts: 2.5 }); jailDay(.7); return 'You read the same detective novel. You know how it ends.'; } },
+  { id: 'j3', l: 'Train in the yard', d: '1 day · builds fitness', run: () => { learn({ fitness: 2.5 }); jailDay(.5); return 'Push-ups, then more push-ups.'; } },
+  { id: 'j4', l: 'Write letters home', d: '1 day · repairs friendships', run: () => { for (const p in S.rel) S.rel[p].v += 3; fx({ mood: 10 }); jailDay(.7); return 'Some of them write back.'; } },
+  { id: 'j5', l: 'Learn tricks from your cellmate', d: '1 day · builds stealth, no good behaviour', run: () => { learn({ stealth: 5 }); jailDay(0); return 'They are full of advice for someone in jail.'; } },
+  { id: 'j6', l: 'Try to escape', crime: 'flee', fixed: 1, d: `${pct(.08 + S.sk.stealth * .004)} chance · failing adds 4 days`, run: () => { if (roll(.08 + S.sk.stealth * .004)) { S.jail = null; hook.jump('elm'); wanted('flee', 0); return 'Over the wall. Every siren in town starts at once.'; } S.jail.left += 4; S.jail.n += 4; S.jail.good = 0; jailDay(0); return 'You get as far as the laundry room.'; } }
+];
+
+const personActs = p => {
+  const r = p.id ? rel(p.id) : null, w = { t: 10, crime: 'pick', id: 'pick', l: 'Pick their pocket', near: 1, run: s => {
+    const v = rint(8, 65); S.cash += v; const c = commit('pick', s, v); if (r) r.v -= c ? 45 : 0;
+    if (!c) S.later.push({ d: day() + 1, x: p.id === 'june' ? 'June cancels her train to see her sister. Her purse was stolen.' : p.id ? `${p.n} walks home. Someone took the bus money.` : 'A stranger puts up a poster asking for their wallet back.' });
+    return c ? `Your hand is in the pocket when they turn round. ${usd(v)} and a lot of shouting.` : `${usd(v)}. They haven’t noticed yet.`; } };
+  if (!r) return [{ id: 'hi', l: 'Say hello', t: 3, near: 1, e: { mood: 1 }, m: pick(['“Morning.” They keep walking.', '“Do I know you?”', '“Lovely weather for it.” For what?', 'They nod. You nod. It goes on slightly too long.']) }, w];
+  return [
+    { id: 'chat', l: `Chat with ${p.n}`, t: 15, near: 1, main: 1, d: '15 min · friendship and charm', why: r.v < -20 ? `${p.n} walks away from you` : did('chat-' + p.id) ? 'You talked today' : '', run: () => { mark('chat-' + p.id); r.last = day(); const bad = S.st.hygiene < 25; r.v = clamp(r.v + (bad ? 1 : 5) + S.sk.charm * .06, -50, 100); learn({ charm: .7 }); fx({ mood: 4 }); return bad ? `${p.n} takes one step back. You should shower.` : S.rep < -15 ? `${p.n}: “I read about you in the Post.”` : `${p.n}: “${pick(p.says)}”`; } },
+    { id: 'gift', l: 'Give them flowers', t: 5, near: 1, d2: `you have ${S.inv.flowers}`, why: S.inv.flowers ? '' : 'The market sells them', run: () => { S.inv.flowers--; r.last = day(); r.v = clamp(r.v + 12, -50, 100); return `${p.n} doesn’t know what to say, then says quite a lot.`; } },
+    ...(S.partner === p.id ? [
+      { id: 'date', l: 'Go on a date', t: 150, near: 1, c: 35, e: { mood: 24 }, why: did('date') ? 'You went out today' : '', run: () => { mark('date'); r.last = day(); r.v = clamp(r.v + 9, -50, 100); return `You and ${p.n} share a dessert and argue about the last bite.`; } },
+      ...(S.married ? [] : [{ id: 'marry', l: `Propose to ${p.n}`, t: 60, near: 1, c: 400, d2: 'the ring', why: r.v < 90 ? 'It’s too soon' : S.home === 'room' || !S.home ? 'You need a place of your own first' : '', run: () => { S.married = true; fx({ mood: 50 }); hook.sfx('win'); headline(`${S.name} and ${p.n} to marry`, 5); return `${p.n} says yes before you finish the sentence.`; } }])
+    ] : r.v >= 30 ? [{ id: 'askout', l: `Ask ${p.n} out`, t: 120, near: 1, c: 30, d: `$30 · ${pct(.1 + r.v * .008 + S.sk.charm * .003)} chance they say yes`, why: S.partner ? 'You are seeing someone' : did('askout') ? 'Give it a day' : '', run: () => { mark('askout'); r.last = day(); if (roll(.1 + r.v * .008 + S.sk.charm * .003) && S.st.hygiene > 25) { S.partner = p.id; r.v = clamp(r.v + 12, -50, 100); fx({ mood: 25 }); return `Dinner runs late. You and ${p.n} are seeing each other.`; } r.v -= 3; fx({ mood: -8 }); return `${p.n} says you’re a good friend. You pay for the coffee.`; } }] : []),
+    w
+  ];
+};
+
+const gigActs = at => S.gig?.to === at ? [{ id: 'deliver', l: 'Deliver your parcel', t: 5, any: 1, main: 1, d: `${usd(S.gig.pay)} · due by ${hhmm(S.gig.by)}`, run: () => { const late = S.t > S.gig.by, m = Math.round(S.gig.pay * (late ? .5 : 1)); S.gig = null; S.cash += m; S.wages += m; S.sum.earned += m; S.sum.gigs = (S.sum.gigs || 0) + 1; return late ? `Late, so only ${usd(m)}.` : `Signed for. ${usd(m)}.`; } }] : [];
+const gigCrime = () => S.gig ? [{ id: 'keep', l: 'Open the parcel and keep it', t: 10, any: 1, crime: 'parcel', run: s => { S.gig = null; const v = rint(40, 170); loot(v); return commit('parcel', s, v) ? 'The parcel had a tracker in it.' : `A watch worth about ${usd(v)}. Someone is waiting for this.`; } }] : [];
+const actsAt = id => {
+  if (S.jail) return JAIL();
+  const p = place(id), shut = !isOpen(p), ban = S.bans[id];
+  return [...gigActs(id), ...ACTS[id](), ...gigCrime()].map(a => {
+    const n = { ...a };
+    if (!n.why && !n.any && ban && !n.hidden) n.why = `Banned until day ${ban}`;
+    else if (!n.why && !n.any && shut && !(n.crime && id === 'elm')) n.why = `Closed until ${p.h[0]}:00`;
+    if (!n.why && n.c && !can(n.c)) n.why = `Costs ${usd(n.c)}. You have ${usd(S.cash + S.bank)}`;
+    return n;
+  });
+};
+const perform = (a, score = .5) => {
+  if (a.why) return a.why;
+  const spent = a.c || 0; if (spent) pay(spent);
+  if (a.e) fx(a.e); if (a.k) learn(a.k);
+  if (a.t) pass(a.t, { sleep: a.sleep, hidden: a.hidden });
+  const m = a.run ? a.run(score) : a.m;
+  if (m) log(m, a.crime && S.charges.length ? 'bad' : '');
+  if (!S.jail && !S.q.length && S.heat >= 2 && (a.t >= 60 || a.long) && !a.hidden && roll(.06 * S.heat * (a.inside ? .6 : 1))) { log('Someone recognised you and made a call.', 'bad'); next('arrest'); }
+  after(); return m;
+};
+const after = () => {
+  if (S.st.health <= 0 && !S.jail) { S.st.health = 45; S.st.food = 60; S.st.energy = 70; pass(600, { sleep: 1 }); hook.jump('hospital'); settle(260); info('You wake up in hospital', 'You collapsed on Main Street and someone called an ambulance. The bill is $260.\n\nEat, sleep and see a doctor before it gets this bad.', 1); }
+  if (S.st.energy <= 0 && !S.jail) { S.st.energy = 38; pass(360, { sleep: 1 }); fx({ health: -10, mood: -12 }); const l = Math.round(Math.min(S.cash * .3, 80)); S.cash -= l; info('You fell asleep where you stood', `Six hours later you wake up on the pavement${l ? `, ${usd(l)} short` : ''}. Beds exist for this.`, 1); }
+  for (const g of GOALS) if (!S.goals[g.id] && g.ok()) { S.goals[g.id] = day(); hook.sfx('win'); log(`Goal reached: ${g.n}.`, 'good'); }
+};
+const GOALS = [
+  { id: 'job', n: 'Earn your first wage', p: 'Work a shift at any job.', ok: () => S.sum.shifts > 0 },
+  { id: 'rent', n: 'Pay the rent on time', p: 'It is due every seven days.', ok: () => S.sum.rent > 0 },
+  { id: 'friend', n: 'Make three friends', p: 'Chat with people on the street.', ok: () => Object.values(S.rel).filter(r => r.v >= 30).length >= 3 },
+  { id: 'dog', n: 'Give a stray a home', p: 'Keep an eye out on the street.', ok: () => !!S.own.dog },
+  { id: 'grad', n: 'Graduate', p: 'Finish any course at the college. Fakes don’t count.', ok: () => Object.values(S.edu).includes('real') },
+  { id: 'promo', n: 'Get promoted twice', p: 'Do well on your shifts.', ok: () => S.sum.promos >= 2 },
+  { id: 'love', n: 'Find someone', p: 'Friends first, then ask.', ok: () => !!S.partner },
+  { id: 'marry', n: 'Get married', p: 'You will need a place of your own.', ok: () => S.married },
+  { id: 'rich', n: 'Save $5,000', p: 'In the bank, with no loan.', ok: () => S.bank >= 5000 && !S.loan },
+  { id: 'house', n: 'Own your home', p: 'Number 12, Elm Row, is $8,500.', ok: () => S.home === 'house' },
+  { id: 'back', n: 'Turn it around', p: 'After a conviction, get one cleared from your record.', ok: () => !!S.sum.cleared },
+  { id: 'model', n: 'Become a model citizen', p: 'Volunteer, donate and help people out.', ok: () => S.rep >= 70 },
+  { id: 'mayor', n: 'Be elected mayor', p: 'Run at the town hall.', ok: () => S.mayor }
+];
+
+/* Dialogs. Each returns a heading, a paragraph and options. */
+const DLG = {
+  info: d => ({ h: d.h, p: d.p, bad: d.bad, o: [{ l: 'Carry on', f() {} }] }),
+  arrest: () => {
+    const z = tally(), sev = z.sev, talk = sev <= 1 ? .18 + S.sk.charm * .006 : .02 + S.sk.charm * .002, br = 90 * Math.max(1, sev) * (1 + priors() * .3), bp = .34 + S.sk.charm * .003, rp = clamp(.24 + S.sk.fitness * .005 + (S.st.energy > 40 ? .14 : 0) + (S.ride === 'car' ? .18 : S.ride === 'bike' ? .08 : 0), .05, .85);
+    return { h: 'Stopped by the police', bad: 1, p: `An officer has you by the sleeve.\n“${chargeNames()}. Want to tell me about it?”`, o: [
+      { l: 'Go quietly', s: 'The court looks kindly on it', f: () => { next('court', { soft: .88 }); } },
+      { l: 'Talk your way out', s: `${pct(talk)} chance`, f: () => { if (roll(talk)) { S.heat = 0; S.charges = []; return 'You get a long lecture and a warning. They let you go.'; } next('court', { soft: 1 }); return '“Save it for the judge.”'; } },
+      { l: `Offer ${usd(br)}`, s: `${pct(bp)} chance. Bribery is another crime`, crime: 1, no: can(br) ? '' : 'You don’t have that much', f: () => { if (roll(bp)) { pay(br); S.heat = 0; S.charges = []; repute(-3); return 'The officer looks at the sky for a while. You walk away.'; } S.charges.push({ c: 'bribe', v: 0 }); next('court', { soft: 1.1 }); return '“Did you just offer me money?”'; } },
+      { l: 'Run for it', s: `${pct(rp)} chance`, crime: 1, f: () => { fx({ energy: -12 }); if (roll(rp)) { S.heat = Math.min(5, S.heat + 1); hook.escape(); return 'You twist free. Keep running and find somewhere to hide.'; } fx({ health: -8 }); S.charges.push({ c: 'resist', v: 0 }); next('court', { soft: 1.1 }); return 'You make it four steps.'; } }
+    ] };
+  },
+  court: d => {
+    const z = tally(), n = S.charges.length, show = m => `${usd(Math.round(z.fine * m / 10) * 10 + z.v)}${z.days ? ` and ${plural(Math.max(1, Math.round(z.days * m)), 'day')} in jail` : ''}`;
+    const free = clamp(.34 - z.sev * .03 - n * .03, .05, .5), law = clamp(.68 - z.sev * .05 - n * .03, .1, .8), win = p => { if (roll(p)) { S.charges = []; S.heat = 0; repute(-2); headline(`${S.name} walks free from court`, 3); return 'Not guilty. You breathe out for the first time today.'; } };
+    return { h: 'In court', bad: 1, p: `Charged with: ${chargeNames()}.${z.v ? `\nYou would also repay the ${usd(z.v)} you took.` : ''}${priors() ? `\nThe judge has read your record: ${plural(priors(), 'conviction')}.` : ''}${S.prob > day() ? '\nYou were on probation, which makes this worse.' : ''}`, o: [
+      { l: 'Plead guilty', s: `${show(.7 * d.soft)}`, f: () => { trial(120); convict(.7 * d.soft); } },
+      { l: 'Fight it with a public defender', s: `${pct(free)} chance you walk. Otherwise ${show(1.15 * d.soft)}`, f: () => { trial(240); return win(free) || void convict(1.15 * d.soft); } },
+      { l: 'Hire a lawyer for $450', s: `${pct(law)} chance you walk. Otherwise ${show(.85 * d.soft)}`, no: can(450) ? '' : 'You can’t afford one', f: () => { pay(450); trial(240); return win(law) || void convict(.85 * d.soft); } }
+    ] };
+  },
+  verdict: d => ({ h: 'Guilty', bad: 1, p: `${d.x}. It goes on your record, and tomorrow’s paper will carry it.`, o: d.days
+    ? [{ l: `Serve ${plural(d.days, 'day')}`, s: d.fine ? `And pay ${usd(d.fine)}` : '', f: () => { settle(d.fine); goJail(d.days); } }]
+    : [{ l: `Pay ${usd(d.fine)}`, s: can(d.fine) ? 'Settled today' : 'You are short, so the rest is due within 7 days', f: () => { settle(d.fine); return 'You pay and leave by the side door.'; } },
+      ...(d.first ? [{ l: 'Do 10 hours of community service', s: 'Offered for a first offence', f: () => { fx({ energy: -20 }); pass(600); repute(5); return 'You scrub the bandstand in an orange vest while people you know walk past.'; } }] : [])] }),
+  detective: d => { const p = clamp(.3 + S.sk.charm * .003 + S.sk.smarts * .003 - CRIMES[d.c.c].sev * .04 - (d.c.seen ? .12 : 0), .06, .8), add = () => S.charges.push({ c: d.c.c, v: d.c.v });
+    return { h: 'A detective would like a word', bad: 1, p: `“${CRIMES[d.c.c].n}, day ${d.c.d}. We’ve been going over it.”\nShe has a folder, and it has your name on it.`, o: [
+      { l: 'Admit it', s: 'A lighter sentence', f: () => { add(); next('court', { soft: .75 }); } },
+      { l: 'Deny everything', s: `${pct(p)} chance she believes you`, f: () => { if (roll(p)) return 'She closes the folder. “We’ll be in touch.” They never are.'; add(); next('court', { soft: 1.1 }); return 'She turns the folder round. There are photographs.'; } },
+      { l: 'Slip out the back', s: 'You become a wanted person', crime: 1, f: () => { add(); S.heat = Math.max(S.heat, 2.5); hook.sfx('siren'); return 'You hear her radio crackle as you run.'; } }
+    ] }; },
+  tax: d => { const due = Math.round(d.w * .1), low = Math.round(due * .25);
+    return { h: 'Tax return', p: `You earned ${usd(d.w)} since your last return. At 10%, that is ${usd(due)}.`, o: [
+      { l: `Declare it all and pay ${usd(due)}`, s: can(due) ? 'Done until next week' : 'You are short, so the rest becomes a fine', f: () => { settle(due); S.wages = 0; return 'You keep the receipt in a drawer with the other receipts.'; } },
+      { l: `Leave most of it out and pay ${usd(low)}`, s: 'Tax evasion. Audits come later', crime: 1, f: () => { settle(low); S.wages = 0; S.sum.crimes++; S.lastCrime = day(); S.cold.push({ c: 'tax', v: due - low, d: day() }); return 'You sign it. Your signature looks nervous.'; } }
+    ] }; },
+  wallet: () => { const v = rint(60, 160); return { h: 'A wallet on the pavement', p: 'There is cash in it, a library card and a photo of someone’s kids.', o: [
+    { l: 'Take it back to its owner', s: '20 min', f: () => { pass(20); repute(6); fx({ mood: 12 }); if (roll(.5)) { S.cash += 20; return 'They hug you, which you were not ready for, and insist you take $20.'; } return 'They check nothing is missing, then look embarrassed for checking.'; } },
+    { l: 'Keep the cash', s: 'Keeping lost property is a crime', crime: 1, f: () => { S.cash += v; return commit('found', .5, v) ? `${usd(v)}. The owner was across the street, watching.` : `${usd(v)}. You drop the photo in a bin and think about it all day.`; } },
+    { l: 'Leave it there', s: 'Not your problem', f: () => 'You step over it. So does everyone else.' }] }; },
+  change: () => ({ h: 'Too much change', p: 'You check your pocket. The market gave you change for a fifty when you paid with a ten.', o: [
+    { l: 'Give the $40 back', f: () => { repute(4); fx({ mood: 6 }); return 'The cashier goes pale, then thanks you three times.'; } },
+    { l: 'Say nothing', s: 'Not quite a crime. Not quite right, either', f: () => { S.cash += 40; repute(-1); fx({ mood: -3 }); S.later.push({ d: day() + 1, x: 'A cashier at the market makes up a $40 shortfall from their own pay.' }); return '$40 richer and avoiding the market.'; } }] }),
+  packet: () => ({ h: 'An offer', p: 'A man with a very clean car asks you to carry a sealed box to the other end of town. $220, no questions.', o: [
+    { l: 'Take the box', s: 'Smuggling. Up to 3 days in jail', crime: 1, f: () => { S.cash += 220; pass(60); return commit('smuggle', .5, 220) ? 'A dog at the crossing sits down next to you and looks at its handler.' : '$220 for an hour’s walk. You try not to wonder.'; } },
+    { l: 'Say no', f: () => { fx({ mood: 2 }); return 'He shrugs and asks the next person.'; } },
+    { l: 'Report him', s: '30 min', f: () => { pass(30); repute(6); headline('Tip-off leads to arrest near garage', 2); return 'You give the officer the number plate. They already had most of it.'; } }] }),
+  snatch: () => { const p = clamp(.3 + S.sk.fitness * .008, .1, .9); return { h: 'Stop, thief', p: 'Someone sprints past you with June’s handbag. June is already shouting.', o: [
+    { l: 'Chase them', s: `${pct(p)} chance you catch up`, f: () => { fx({ energy: -14 }); rel('june').last = day(); if (roll(p)) { repute(9); rel('june').v = clamp(rel('june').v + 25); headline(`${S.name} chases down bag thief`, 4); return 'You catch them at the crossing. June calls you “my dear” from now on.'; } rel('june').v = clamp(rel('june').v + 10); fx({ health: -6 }); return 'You lose them at the corner and pull something in your leg. June is grateful anyway.'; } },
+    { l: 'Give a description to the police', s: '20 min', f: () => { pass(20); repute(3); return '“Tall. Or fast. One of those.”'; } },
+    { l: 'Keep walking', f: () => { repute(-2); fx({ mood: -4 }); return 'You study a lamp post until it is over.'; } }] }; },
+  stray: () => ({ h: 'A small brown dog', p: 'It has no collar, one bent ear, and it has been following you since the last lamp post.', o: [
+    { l: 'Take it home', s: 'About $3 a day in food', no: S.home ? '' : 'You need a home first', f: () => { S.own.dog = 1; fx({ mood: 25 }); return 'You name it Biscuit. Biscuit accepts this.'; } },
+    { l: 'Walk it to the shelter', s: '40 min', f: () => { pass(40); repute(3); fx({ mood: 4 }); return 'It looks back once at the door.'; } },
+    { l: 'Shoo it away', f: () => { fx({ mood: -5 }); return 'It sits down exactly where you left it.'; } }] }),
+  scam: () => ({ h: 'Unknown number', p: '“This is your bank. We have noticed a problem and need your PIN to protect your savings.”', o: [
+    { l: 'Hang up', f: () => { learn({ smarts: .6 }); return 'Your bank would never ask for that. You feel quite clever.'; } },
+    { l: 'Read them your PIN', f: () => { const l = Math.round(S.bank * .3); S.bank -= l; fx({ mood: -15 }); return `They thank you warmly and take ${usd(l)}.`; } }] }),
+  carry: () => ({ h: 'Heavy bags', p: 'June is halfway home with four shopping bags and the wrong shoes.', o: [
+    { l: 'Carry them for her', s: '30 min', f: () => { pass(30); fx({ energy: -5, mood: 6 }); repute(3); const r = rel('june'); r.last = day(); r.v = clamp(r.v + 12); return 'She tells you which houses on Elm Row have damp.'; } },
+    { l: 'Wave', f: () => 'She waves back with her elbow.' }] }),
+  friend: () => { const p = PEOPLE.find(p => rel(p.id).v >= 20) || PEOPLE[7]; return { h: `${p.n} needs $60`, p: `“It’s only until Friday. I wouldn’t ask if it wasn’t important.”`, o: [
+    { l: 'Lend it', no: can(60) ? '' : 'You don’t have $60', f: () => { pay(60); const r = rel(p.id); r.last = day(); r.v = clamp(r.v + 14); repute(1); if (roll(.75)) { S.cash += 65; return `${p.n} pays you back before the day is out, with a bag of pastries and $5 extra.`; } return `Friday comes and goes. ${p.n} is very sorry.`; } },
+    { l: 'Say you can’t', f: () => { rel(p.id).v -= 3; return `“No, no, of course,” says ${p.n}, a bit too quickly.`; } }] }; }
+};
+const EVENTS = { wallet: () => 1, change: () => 1, packet: () => S.rep < 40, snatch: () => !isNight(), stray: () => !S.own.dog && day() > 1, scam: () => S.bank > 100, carry: () => !isNight(), friend: () => day() > 2 };
+const maybeEvent = () => {
+  if (S.t < S.evAt || S.q.length || S.jail || S.heat > 0) return;
+  S.evAt = S.t + rint(420, 900);
+  const k = pick(Object.keys(EVENTS).filter(k => k !== S.lastEv && EVENTS[k]()));
+  S.lastEv = k; ask(k);
+};
+const answer = i => { const o = view().o[i]; S.q.shift(); const m = o.f(); if (m) log(m, o.crime ? 'bad' : ''); after(); return m; };
+const view = () => { const q = S.q[0]; if (!q) return null; q.view ??= DLG[q.k](q.d); return q.view; };
+/* rules:end */
+
+/* ---------- Page ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const KEY = 'model-citizen-save-v1';
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }, set(v) { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch { /* storage is optional */ } } };
+const pack = () => ({ ...S, q: S.q.filter(q => q.k !== 'info' || q.d).map(({ k, d }) => ({ k, d })) });
+const save = () => { if (S && !making) store.set(JSON.stringify(pack())); };
+
+const LOOK = {
+  skin: ['Skin', ['#f3cfb3', '#e0a87e', '#b97a4e', '#8a5434', '#5b3826']],
+  hair: ['Hair', ['short', 'bob', 'curls', 'bun', 'long', 'bald']],
+  hc: ['Hair colour', ['#1c1512', '#5a3420', '#b5562c', '#e0b45c', '#cfcac6', '#d6568c']],
+  top: ['Coat', ['#e8583c', '#2a9d8f', '#f2c14e', '#7b5ea7', '#2f6db0', '#f4f0ea']]
+};
+let look = { skin: '#b97a4e', hair: 'short', hc: '#1c1512', top: '#e8583c', leg: '#2b3a52' };
+let making = true, muted = false;
+
+/* ---------- Drawing ---------- */
+const cv = $('cv'), g = cv.getContext('2d');
+let W = 0, H = 0, dpr = 1, sc = 1, cam = 0, viewT = 450;
+const GY = 330, FEET = 352;
+const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+const mix = (a, b, f) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * f).toString(16).padStart(2, '0')).join(''); };
+const SKY = [[0, '#0e1a3a', '#2b3a66'], [4.5, '#142147', '#44406e'], [6, '#5a6fb0', '#ffb39a'], [8, '#58aee4', '#d3ecf4'], [16, '#4fa5de', '#d9ecee'], [18.3, '#4c66b4', '#ffa07c'], [19.8, '#28316a', '#b55f83'], [21.5, '#0e1a3a', '#2b3a66'], [24, '#0e1a3a', '#2b3a66']];
+const skyAt = h => { let i = 0; while (i < SKY.length - 2 && SKY[i + 1][0] <= h) i++; const a = SKY[i], b = SKY[i + 1], f = (h - a[0]) / (b[0] - a[0]); return [mix(a[1], b[1], f), mix(a[2], b[2], f)]; };
+const nightAt = h => h < 5 ? 1 : h < 7 ? (7 - h) / 2 : h < 17.8 ? 0 : h < 20.3 ? (h - 17.8) / 2.5 : 1;
+const lin = (c, x0, y0, x1, y1, ...s) => { const q = c.createLinearGradient(x0, y0, x1, y1); s.forEach((k, i) => q.addColorStop(i / (s.length - 1), k)); return q; };
+
+const pen = (c, lit) => {
+  const P = {
+    lit,
+    box(x, y, w, h, f) { if (!lit) { c.fillStyle = f; c.fillRect(x, y, w, h); } },
+    rr(x, y, w, h, r, f) { if (!lit) { c.fillStyle = f; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); } },
+    poly(p, f) { if (!lit) { c.fillStyle = f; c.beginPath(); p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.fill(); } },
+    dot(x, y, r, f, ry = r) { if (!lit) { c.fillStyle = f; c.beginPath(); c.ellipse(x, y, r, ry, 0, 0, 7); c.fill(); } },
+    shade(x, y, w, h, a = .13) { P.box(x, y, w, h, `rgba(28,14,44,${a})`); },
+    front(x, w, h, f, plinth = 10) { P.box(x, -h, w, h, f); P.shade(x + w * .8, -h, w * .2, h, .1); P.box(x, -h, 4, h, 'rgba(255,255,255,.28)'); P.shade(x, -plinth, w, plinth, .22); },
+    cornice(x, w, y, f, t = 9) { P.box(x - 5, y - t, w + 10, t, f); P.shade(x, y, w, 5, .2); P.box(x - 5, y - t, w + 10, 2, 'rgba(255,255,255,.4)'); },
+    win(x, y, w, h, o = {}) {
+      const on = o.on ?? ((Math.round(x * 3.7 + y * 5.3 + w) % 7 + 7) % 7 < 4);
+      if (lit) { if (!on) return; c.fillStyle = 'rgba(255,214,140,.22)'; c.fillRect(x - 4, y - 4, w + 8, h + 8); c.fillStyle = lin(c, 0, y, 0, y + h, '#fff0c2', '#ffc36b'); c.fillRect(x, y, w, h); }
+      else { c.fillStyle = o.f || '#fff8f0'; c.fillRect(x - 3, y - 3, w + 6, h + 6); c.fillStyle = lin(c, x, y, x + w, y + h, '#bfe6f0', '#4c8ba6'); c.fillRect(x, y, w, h); c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.moveTo(x + w * .15, y + h); c.lineTo(x + w * .5, y); c.lineTo(x + w * .7, y); c.lineTo(x + w * .35, y + h); c.fill(); P.shade(x, y, w, Math.min(5, h * .2), .25); }
+      if (o.bars !== 0) { c.fillStyle = o.f || '#fff8f0'; if (lit) c.fillStyle = 'rgba(80,45,40,.55)'; c.fillRect(x + w / 2 - 1, y, 2, h); if (h > 26) c.fillRect(x, y + h * .45, w, 2); }
+    },
+    door(x, w, h, f) { P.box(x - 5, -h - 5, w + 10, h + 5, '#fff8f0'); P.box(x, -h, w, h, f); P.box(x + 5, -h + 6, w - 10, h * .42, 'rgba(190,230,240,.75)'); P.shade(x + w * .7, -h, w * .3, h, .16); P.dot(x + w - 7, -h * .42, 2.2, '#ffd98a'); P.box(x - 8, -4, w + 16, 4, '#d8cfc8'); if (lit) { c.fillStyle = 'rgba(255,214,140,.75)'; c.fillRect(x + 5, -h + 6, w - 10, h * .42); } },
+    text(s, x, y, size, f, o = {}) { if (lit && !o.glow) return; c.font = `${o.w || 900} ${size}px "Avenir Next", "Segoe UI", system-ui, sans-serif`; c.textAlign = o.a || 'center'; c.fillStyle = f; c.fillText(s, x, y); },
+    sign(s, x, y, w, h, bg, fg, size) { if (lit) { c.fillStyle = 'rgba(255,226,170,.2)'; c.fillRect(x - 5, y - 5, w + 10, h + 10); c.fillStyle = bg; c.fillRect(x, y, w, h); } else { P.shade(x + 3, y + 4, w, h, .25); P.box(x, y, w, h, bg); } P.text(s, x + w / 2, y + h / 2 + size * .33, size, fg, { glow: 1 }); },
+    awning(x, y, w, h, a, b) { const n = Math.round(w / 18), s = w / n; for (let i = 0; i < n; i++) { P.poly([[x + i * s, y], [x + (i + 1) * s, y], [x + (i + 1) * s * 1.0 + (i + 1 - n / 2) * .8, y + h], [x + i * s + (i - n / 2) * .8, y + h]], i % 2 ? a : b); P.dot(x + (i + .5) * s + (i + .5 - n / 2) * .8, y + h, s / 2, i % 2 ? a : b, 5); } P.shade(x, y + h + 4, w, 12, .16); },
+    tree(x, y, r, f = '#4b9458') { P.box(x - r * .1, y - r * .9, r * .2, r * .9, '#7a5238'); P.dot(x, y - r * 1.7, r, mix(f, '#1b3a3f', .28)); P.dot(x - r * .22, y - r * 1.85, r * .82, f); P.dot(x - r * .42, y - r * 2.1, r * .4, mix(f, '#fff2b0', .3)); }
+  };
+  return P;
+};
+
+const BUILD = {
+  park(P) {
+    P.dot(280, 0, 330, '#8cc276', 46); P.box(0, -8, 560, 8, '#7ab368');
+    for (const [x, r, f] of [[40, 34, '#3f8653'], [104, 46, '#4b9458'], [500, 50, '#458c55'], [548, 32, '#5aa364'], [396, 30, '#5aa364']]) P.tree(x, -6, r, f);
+    P.dot(210, -14, 88, '#5f9f5c', 13); P.dot(210, -15, 82, '#6cc0d6', 10); P.dot(190, -17, 46, '#b6e4ec', 4);
+    for (const [x, y] of [[170, -20], [206, -16], [246, -20]]) { P.dot(x, y, 7, '#fffaf0', 4); P.dot(x + 6, y - 5, 3.4, '#fffaf0'); P.poly([[x + 9, y - 6], [x + 14, y - 4], [x + 9, y - 3]], '#f0932b'); }
+    P.box(306, -16, 100, 16, '#d9c3b4'); P.shade(386, -16, 20, 16); for (const x of [312, 340, 366, 394]) P.box(x, -78, 5, 62, '#fff6ee');
+    P.poly([[298, -78], [414, -78], [356, -122]], '#c8402f'); P.poly([[356, -122], [414, -78], [376, -78]], '#9c2b20'); P.dot(356, -124, 4, '#ffd98a'); P.box(306, -40, 100, 3, '#fff6ee');
+    P.box(440, -22, 52, 5, '#8a5a3c'); P.box(440, -34, 52, 4, '#a06a47'); P.box(446, -20, 4, 20, '#4a3a36'); P.box(482, -20, 4, 20, '#4a3a36');
+    P.sign('Harbour Park', 4, -56, 104, 24, '#2f6b4a', '#fffaf0', 14); P.box(12, -32, 4, 32, '#4a3a36'); P.box(96, -32, 4, 32, '#4a3a36');
+  },
+  home(P) {
+    P.front(10, 280, 258, '#e07a5f'); P.cornice(10, 280, -258, '#fbe3d6', 11);
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++) { const x = 32 + i * 64, y = -240 + r * 58; P.win(x, y, 34, 36); if ((i + r) % 2) { P.box(x - 8, y + 34, 50, 5, '#fbe3d6'); for (let k = 0; k < 7; k++) P.box(x - 7 + k * 8, y + 22, 2, 14, '#7c3b30'); P.box(x - 8, y + 20, 50, 2.5, '#7c3b30'); } else { P.box(x - 5, y + 37, 44, 5, '#fbe3d6'); if (i === 2) { P.dot(x + 8, y + 34, 6, '#5aa364'); P.dot(x + 20, y + 33, 7, '#4b9458'); P.dot(x + 14, y + 29, 2.5, '#ffd1dc'); } } }
+    P.door(130, 40, 62, '#2f5d62'); P.sign('Harbour Flats', 92, -88, 116, 20, '#7c3b30', '#fff3ea', 14); P.win(36, -52, 60, 34); P.win(206, -52, 60, 34);
+  },
+  cafe(P) {
+    P.front(8, 254, 172, '#2a9d8f'); P.cornice(8, 254, -172, '#f7e7d3'); for (const x of [34, 92, 150, 208]) P.win(x, -156, 30, 34);
+    P.sign('Rosa’s', 24, -114, 222, 28, '#1c5f5a', '#ffe8cf', 21); P.win(26, -70, 138, 54, { on: 1, bars: 0 }); P.awning(18, -86, 156, 18, '#e8583c', '#fff6ee');
+    P.box(26, -28, 138, 3, '#1c5f5a'); for (const x of [52, 96, 140]) { P.box(x, -52, 1.5, 12, '#17383b'); P.dot(x + .5, -38, 6, '#ffcf6e'); }
+    P.door(198, 38, 66, '#a63d40'); P.dot(74, -16, 20, '#fff6ee', 3); P.box(73, -16, 3, 16, '#4a4a55'); P.box(44, -14, 14, 3, '#c8402f'); P.box(45, -26, 3, 26, '#c8402f'); P.box(92, -14, 14, 3, '#c8402f'); P.box(102, -26, 3, 26, '#c8402f'); P.rr(68, -23, 8, 7, 2, '#ffd3c6');
+  },
+  market(P) {
+    P.front(6, 358, 150, '#f2c14e'); P.box(6, -150, 358, 40, '#b23a2c'); P.cornice(6, 358, -150, '#fff0cf'); P.sign('Pantry & Co', 90, -143, 190, 28, '#b23a2c', '#fff6df', 24);
+    P.win(22, -98, 108, 78, { on: 1 }); P.win(246, -98, 100, 78, { on: 1 }); P.box(152, -92, 74, 92, '#fff8f0'); P.win(158, -86, 30, 86, { on: 1, bars: 0 }); P.win(192, -86, 30, 86, { on: 1, bars: 0 });
+    const f = ['#e8583c', '#f08a24', '#6fae4a', '#8a4f9e', '#ffd24a'];
+    for (let i = 0; i < 3; i++) { const x = 20 + i * 40; P.poly([[x, -26], [x + 36, -26], [x + 34, 0], [x + 2, 0]], '#a8744a'); P.shade(x + 26, -26, 9, 26); for (let k = 0; k < 8; k++) P.dot(x + 5 + (k % 4) * 9, -28 - Math.floor(k / 4) * 6, 5, f[i]); }
+    for (let i = 0; i < 2; i++) { const x = 256 + i * 44; P.poly([[x, -24], [x + 34, -24], [x + 30, 0], [x + 4, 0]], '#5c7f8a'); for (let k = 0; k < 6; k++) { P.box(x + 5 + k * 5, -40 + (k % 2) * 5, 1.5, 18, '#4b9458'); P.dot(x + 6 + k * 5, -42 + (k % 2) * 5, 4, i ? '#ffd1dc' : '#d6568c'); } }
+  },
+  gym(P) {
+    P.front(8, 274, 186, '#7a4b3a'); for (let y = -176; y < -10; y += 12) P.box(8, y, 274, 1, 'rgba(0,0,0,.12)'); P.cornice(8, 274, -186, '#2f2a2d', 12);
+    for (const x of [26, 108, 190]) { P.win(x, -128, 66, 62, { f: '#2f2a2d' }); P.box(x - 3, -134, 72, 6, '#2f2a2d'); }
+    P.sign('IRONWORKS', 40, -172, 210, 26, '#2f2a2d', '#ffb59a', 21); P.door(122, 44, 60, '#2f2a2d'); P.win(24, -50, 70, 34, { f: '#2f2a2d', on: 1 }); P.win(196, -50, 70, 34, { f: '#2f2a2d', on: 1 });
+    P.box(36, -33, 46, 3, '#2f2a2d'); for (const x of [36, 42, 72, 78]) P.box(x, -42, 4, 21, '#2f2a2d');
+  },
+  college(P) {
+    P.front(8, 384, 176, '#a63d40'); for (const x of [8, 292]) { P.poly([[x, -176], [x + 100, -176], [x + 50, -232]], '#a63d40'); P.poly([[x + 50, -232], [x + 100, -176], [x + 78, -176]], '#85292f'); P.poly([[x - 6, -174], [x + 50, -240], [x + 106, -174], [x + 98, -174], [x + 50, -230], [x + 2, -174]], '#f3dfc6'); P.dot(x + 50, -196, 11, '#f3dfc6'); P.dot(x + 50, -196, 8, '#6fa9bd'); }
+    P.cornice(108, 184, -176, '#f3dfc6'); for (const y of [-156, -96]) for (const x of [28, 70, 122, 246, 312, 352]) P.win(x, y, 26, 40, { f: '#f3dfc6' });
+    P.box(160, -156, 80, 156, '#f3dfc6'); P.shade(224, -156, 16, 156); P.dot(200, -74, 28, '#5c2327'); P.box(172, -74, 56, 74, '#5c2327'); P.box(199, -98, 2, 98, '#f3dfc6'); if (P.lit) P.win(176, -72, 48, 72, { on: 1 });
+    P.sign('Harbour College', 134, -138, 132, 22, '#5c2327', '#f9ead4', 15); for (let i = 0; i < 16; i++) P.dot(14 + (i * 7) % 26, -12 - i * 9, 9 - (i % 3), i % 2 ? '#4b8a52' : '#5da061');
+    P.box(150, -6, 100, 6, '#d8c4ae');
+  },
+  hall(P) {
+    P.box(174, -330, 72, 160, '#e3c49a'); P.shade(228, -330, 18, 160); P.poly([[166, -300], [254, -300], [210, -352]], '#4d7f7a'); P.poly([[210, -352], [254, -300], [226, -300]], '#38625f'); P.cornice(174, 72, -292, '#f7e6c9', 8);
+    P.front(8, 404, 164, '#e3c49a', 14); P.cornice(8, 404, -164, '#f7e6c9', 11); for (const x of [30, 78, 316, 364]) { P.win(x, -140, 28, 46); P.win(x, -72, 28, 44); }
+    P.poly([[118, -164], [302, -164], [210, -210]], '#f7e6c9'); P.poly([[140, -168], [280, -168], [210, -202]], '#d8b88c'); P.box(118, -164, 184, 12, '#f7e6c9');
+    P.box(126, -152, 168, 134, '#c9a676'); P.door(190, 40, 84, '#6b3f2a'); for (const x of [128, 162, 242, 276]) { P.box(x, -152, 17, 134, '#fbeed8'); P.shade(x + 11, -152, 6, 134, .16); P.box(x - 3, -152, 23, 6, '#fff6e6'); P.box(x - 3, -22, 23, 6, '#fff6e6'); }
+    P.box(112, -16, 196, 8, '#eedbbd'); P.box(102, -8, 216, 8, '#dcc6a4'); P.text('Town Hall', 210, -155, 11, '#6b4a2a');
+    P.box(68, -238, 3, 74, '#6d6a72'); P.poly([[71, -238], [112, -230], [71, -216]], '#c8402f');
+  },
+  bank(P) {
+    P.front(8, 304, 206, '#cfd5da', 14); P.cornice(8, 304, -206, '#eef1f2', 13); P.box(8, -186, 304, 32, '#e4e8ea'); P.text('FIRST HARBOUR BANK', 160, -164, 19, '#3c4b57');
+    P.box(26, -146, 268, 132, '#9fabb5'); for (const x of [30, 88, 212, 270]) { P.box(x, -148, 22, 134, '#f3f5f6'); P.shade(x + 14, -148, 8, 134, .15); P.box(x - 4, -152, 30, 7, '#fff'); P.box(x - 4, -20, 30, 7, '#fff'); }
+    P.win(58, -116, 24, 80, { f: '#e4e8ea' }); P.win(238, -116, 24, 80, { f: '#e4e8ea' }); P.dot(161, -60, 40, '#5f6d78'); P.dot(159, -62, 34, '#8d9aa5'); P.dot(159, -62, 25, '#b9c3cb'); P.dot(159, -62, 7, '#5f6d78'); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; P.dot(159 + Math.cos(a) * 17, -62 + Math.sin(a) * 17, 3, '#5f6d78'); }
+    P.box(118, -20, 86, 20, '#b4bec6'); P.box(16, -8, 288, 8, '#b9c1c8');
+  },
+  office(P) {
+    P.box(14, -380, 262, 380, '#2f6b91'); P.shade(214, -380, 62, 380, .22); P.box(14, -380, 5, 380, 'rgba(255,255,255,.35)');
+    for (let y = -372; y < -80; y += 30) for (let i = 0; i < 7; i++) P.win(24 + i * 35, y, 29, 22, { f: '#2f6b91', bars: 0 });
+    P.box(4, -74, 282, 74, '#e9eef0'); P.shade(230, -74, 56, 74); P.sign('Larkin & Dray', 60, -70, 170, 22, '#e9eef0', '#1f4a66', 18); P.win(18, -42, 80, 42, { on: 1, bars: 0 }); P.win(192, -42, 80, 42, { on: 1, bars: 0 }); P.win(116, -42, 26, 42, { on: 1, bars: 0 }); P.win(148, -42, 26, 42, { on: 1, bars: 0 });
+    for (const x of [2, 270]) { P.box(x, -16, 20, 16, '#6d5a50'); P.dot(x + 10, -24, 14, '#4b8a52'); }
+  },
+  police(P) {
+    P.front(8, 324, 166, '#46619b'); P.cornice(8, 324, -166, '#dfe6f3', 11); P.box(8, -112, 324, 26, '#2a3d6d'); P.text('POLICE', 170, -92, 22, '#fff', { glow: 1 });
+    for (const x of [28, 72, 236, 280]) P.win(x, -150, 28, 30); for (const x of [26, 74]) P.win(x, -72, 34, 36); P.win(262, -72, 48, 36, { on: 1 });
+    P.door(148, 46, 66, '#22335c'); for (const x of [136, 206]) { P.box(x - 1, -66, 3, 12, '#1c2745'); P.dot(x, -72, 7, '#7fb6ff'); }
+    if (P.lit) for (const x of [136, 206]) P.sign('', x - 6, -78, 12, 12, '#8fc2ff', '#fff', 1);
+  },
+  hospital(P) {
+    P.front(8, 374, 220, '#f4f6f5'); P.cornice(8, 374, -220, '#7cc4c0', 10); for (const y of [-200, -152, -104]) { P.box(8, y + 34, 374, 5, '#cfe5e3'); for (let i = 0; i < 8; i++) P.win(24 + i * 45, y, 30, 28, { f: '#dfeceb' }); }
+    P.box(120, -72, 150, 14, '#7cc4c0'); P.shade(120, -58, 150, 6); P.box(130, -58, 130, 58, '#e3eeec'); P.win(142, -52, 50, 52, { on: 1 }); P.win(198, -52, 50, 52, { on: 1 }); P.sign('Hospital', 276, -62, 96, 24, '#1f7f86', '#fff', 17); P.win(24, -56, 84, 34);
+    P.rr(170, -246, 50, 30, 4, '#1f7f86'); P.text('H', 195, -223, 24, '#fff', { glow: 1 }); P.box(8, -8, 374, 8, '#cad6d5');
+  },
+  cinema(P) {
+    P.front(10, 310, 206, '#d6568c'); P.box(122, -262, 86, 262, '#e77aa5'); P.shade(188, -262, 20, 262); P.box(136, -276, 58, 14, '#e77aa5'); for (const x of [134, 148, 162, 176, 190]) P.box(x, -258, 4, 96, '#f7b4cd');
+    P.box(10, -206, 112, 8, '#fbd0df'); P.box(208, -206, 112, 8, '#fbd0df'); for (const x of [30, 74, 226, 270]) P.win(x, -186, 28, 40, { f: '#fbd0df' });
+    'REGAL'.split('').forEach((s, i) => P.sign(s, 153, -254 + i * 20, 24, 19, '#7d1f4a', '#ffe3a8', 16)); P.sign('', 24, -128, 282, 42, '#fff6e2', '#222', 1); P.text('TONIGHT: THE GULL WHO KNEW', 165, -110, 13, '#7d1f4a', { glow: 1 }); P.text('LATE: BREAD 2', 165, -94, 13, '#7d1f4a', { glow: 1 });
+    for (let i = 0; i < 20; i++) { P.dot(28 + i * 14.4, -84, 3, '#ffd98a'); if (P.lit) P.sign('', 26 + i * 14.4, -87, 4, 4, '#fff0c2', '#fff', 1); }
+    P.win(36, -70, 52, 48, { on: 1 }); P.win(242, -70, 52, 48, { on: 1 }); P.door(118, 40, 64, '#7d1f4a'); P.door(172, 40, 64, '#7d1f4a');
+  },
+  garage(P) {
+    P.front(8, 250, 142, '#e09f3e'); P.box(8, -142, 250, 34, '#27434f'); P.sign('Theo’s Motors', 26, -138, 212, 26, '#27434f', '#ffd7a3', 21); P.box(0, -146, 266, 6, '#f6d6a0');
+    for (const x of [24, 124]) { P.box(x, -90, 88, 90, '#3a3f47'); for (let i = 0; i < 5; i++) P.box(x, -90 + i * 9, 88, 7, '#c9ced1'); if (P.lit) P.win(x + 2, -44, 84, 44, { on: 1, bars: 0 }); } P.box(40, -40, 56, 4, '#e8583c'); P.box(66, -40, 5, 40, '#6d737a');
+    P.win(222, -84, 26, 40, { on: 1 }); P.box(276, -120, 5, 120, '#6d737a'); P.sign('CARS', 268, -122, 60, 24, '#c8402f', '#fff', 16); P.box(268, -4, 112, 4, '#8f979c');
+  },
+  pawn(P) {
+    P.front(8, 212, 196, '#7b5ea7'); P.cornice(8, 212, -196, '#e7dcf3'); for (const x of [30, 94, 158]) P.win(x, -180, 32, 40, { f: '#e7dcf3' }); P.sign('Second Chance', 22, -126, 184, 28, '#432f63', '#ffdf9e', 20);
+    P.win(24, -84, 112, 58, { on: 1, bars: 0, f: '#432f63' }); P.dot(48, -42, 9, '#c98a3e'); P.box(46, -74, 4, 26, '#8a5a30'); P.dot(80, -38, 9, '#e8c15a'); P.dot(80, -38, 6, '#fffaf0'); P.box(100, -52, 26, 20, '#38424c'); P.box(103, -49, 20, 14, '#7fb0c4'); P.door(164, 38, 66, '#432f63');
+    P.box(214, -152, 12, 3, '#432f63'); for (const [x, y] of [[214, -142], [226, -142], [220, -131]]) P.dot(x, y, 6, '#e8b93f');
+    P.box(222, -120, 78, 120, '#51405f'); P.shade(222, -120, 78, 120, .3); P.box(238, -36, 26, 36, '#4f7a6a'); P.box(236, -40, 30, 6, '#3e6256'); P.box(270, -30, 24, 30, '#5f8a7a'); P.box(268, -34, 28, 6, '#4b7265'); P.dot(255, -2, 14, '#372c40', 7);
+  },
+  elm(P) {
+    const c = ['#7fb3a8', '#f0c987', '#c9839b'], r = ['#4a4f63', '#7b4236', '#4a4f63'], d = ['#a63d40', '#2f5d62', '#3b4a78'];
+    for (let i = 0; i < 3; i++) { const x = 8 + i * 146; P.front(x, 136, 124, c[i]); P.poly([[x - 8, -122], [x + 144, -122], [x + 112, -178], [x + 24, -178]], r[i]); P.poly([[x + 112, -178], [x + 144, -122], [x + 116, -122], [x + 92, -178]], 'rgba(20,10,40,.22)'); P.box(x + 96, -196, 16, 34, '#8f5a4a'); P.box(x + 93, -198, 22, 5, '#6b4036');
+      P.win(x + 18, -108, 32, 32); P.win(x + 86, -108, 32, 32); P.win(x + 14, -56, 46, 34); P.door(x + 84, 32, 58, d[i]); P.box(x + 76, -72, 48, 6, '#fff8f0'); P.text(String(10 + i * 2), x + 100, -61, 0.1, '#fff');
+      for (let k = 0; k < 7; k++) { P.box(x + 4 + k * 9, -16, 4, 16, '#fffaf2'); } P.box(x + 2, -12, 62, 3, '#fffaf2'); P.dot(x + 14, -18, 9, '#5da061'); P.dot(x + 34, -17, 10, '#4b9458'); P.dot(x + 54, -18, 8, '#5da061'); P.dot(x + 30, -24, 3, '#ffd1dc'); P.dot(x + 40, -21, 3, '#fff'); }
+    P.sign('12', 256, -76, 18, 13, '#2f5d62', '#fff', 10);
+  }
+};
+let cache = {};
+const sprite = (id, lit) => {
+  const k = id + lit; if (cache[k]) return cache[k];
+  const p = place(id), z = sc * dpr, c = document.createElement('canvas'); c.width = Math.ceil((p.w + 40) * z); c.height = Math.ceil(GY * z);
+  const q = c.getContext('2d'); q.setTransform(z, 0, 0, z, 20 * z, GY * z); BUILD[id](pen(q, lit)); return cache[k] = c;
+};
+
+const person = (c, x, y, k, o = {}) => {
+  const { dir = 1, ph = 0, mv = 0, run = 0 } = o, sw = Math.sin(ph) * mv * (run ? 1.35 : 1), bob = Math.abs(Math.cos(ph)) * mv * 1.6;
+  c.save(); c.translate(x, y); c.fillStyle = 'rgba(20,16,40,.24)'; c.beginPath(); c.ellipse(2, 1, 15, 3.6, 0, 0, 7); c.fill(); c.scale(dir, 1); c.translate(0, -bob); if (run) c.rotate(.1);
+  c.lineCap = c.lineJoin = 'round';
+  const limb = (x0, y0, a, b, l1, l2, w, col, end) => { const x1 = x0 + Math.sin(a) * l1, y1 = y0 + Math.cos(a) * l1, x2 = x1 + Math.sin(b) * l2, y2 = y1 + Math.cos(b) * l2; c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.lineTo(x2, y2); c.stroke(); if (end) { c.fillStyle = end; c.beginPath(); end === k.skin ? c.arc(x2, y2 + 1, 2.7, 0, 7) : c.roundRect(x2 - 3.6, y2 - 1, 11, 5.4, 2.5); c.fill(); } };
+  const dark = f => mix(f, '#1a1030', .3), sleeve = k.top, shoe = '#2a2230';
+  limb(-1, -47, -sw * .7, -sw * .7 + .35 * mv, 10, 9, 5.4, dark(sleeve), k.skin);
+  limb(-1, -26, -sw * .55, -sw * .55 - (sw > 0 ? .55 * mv : .1), 12, 11, 7, dark(k.leg), shoe);
+  limb(1, -26, sw * .55, sw * .55 - (sw < 0 ? .55 * mv : .1), 12, 11, 7, k.leg, shoe);
+  if (k.hair === 'long') { c.fillStyle = dark(k.hc); c.beginPath(); c.roundRect(-10, -66, 13, 27, 6); c.fill(); }
+  c.fillStyle = k.top; c.beginPath(); c.moveTo(-6, -51); c.quadraticCurveTo(0, -54, 6, -51); c.quadraticCurveTo(9, -38, 9, -23); c.lineTo(-9, -23); c.quadraticCurveTo(-9, -38, -6, -51); c.fill();
+  c.fillStyle = 'rgba(26,16,48,.17)'; c.beginPath(); c.moveTo(-6, -51); c.quadraticCurveTo(-9, -38, -9, -23); c.lineTo(-3, -23); c.quadraticCurveTo(-4, -40, -2, -52); c.fill();
+  if (k.cop) { c.fillStyle = '#ffd24a'; c.beginPath(); c.arc(4, -43, 2.2, 0, 7); c.fill(); c.fillStyle = '#10172c'; c.fillRect(-9, -28, 18, 3.4); }
+  c.fillStyle = k.skin; c.fillRect(-2.4, -56, 5, 6); c.beginPath(); c.arc(1, -61, 8.6, 0, 7); c.fill(); c.beginPath(); c.arc(9.4, -59.5, 1.8, 0, 7); c.fill();
+  c.fillStyle = 'rgba(232,88,60,.28)'; c.beginPath(); c.arc(5, -57.5, 2.1, 0, 7); c.fill();
+  c.fillStyle = '#201726'; c.beginPath(); c.ellipse(5.4, -61.8, 1.15, 1.6, 0, 0, 7); c.fill(); c.strokeStyle = '#201726'; c.lineWidth = 1; c.beginPath(); c.arc(5.2, -58, 2.4, .5, 1.6); c.stroke();
+  c.fillStyle = k.hc;
+  const cap = (a, b) => { c.beginPath(); c.arc(.4, -62.4, 9.4, a, b); c.fill(); };
+  if (k.beard) { c.beginPath(); c.arc(1.6, -58.6, 8.2, .25, 2.5); c.fill(); c.fillStyle = k.skin; c.beginPath(); c.arc(5.4, -58.4, 2.2, 0, 7); c.fill(); c.fillStyle = k.hc; }
+  if (k.cop) { c.fillStyle = '#1c2a52'; c.beginPath(); c.roundRect(-9.5, -72, 19, 7, 3); c.fill(); c.fillRect(2, -66.5, 12, 2.6); c.fillStyle = '#ffd24a'; c.fillRect(3, -71, 3, 3); }
+  else if (k.hair === 'short') { cap(2.75, 6.15); c.fillRect(-9, -63, 4, 6); }
+  else if (k.hair === 'bob') { cap(2.4, 6.1); c.beginPath(); c.roundRect(-10, -65, 9, 14, 4); c.fill(); }
+  else if (k.hair === 'long') { cap(2.4, 6.05); c.fillRect(-9, -64, 6, 9); }
+  else if (k.hair === 'bun') { cap(2.6, 6.1); c.fillRect(-9, -63, 4, 5); c.beginPath(); c.arc(-6, -72, 5, 0, 7); c.fill(); }
+  else if (k.hair === 'curls') for (const [a, b, r] of [[-7, -61, 5], [-7, -68, 5], [-1, -71, 5.4], [5, -70, 4.4]]) { c.beginPath(); c.arc(a, b, r, 0, 7); c.fill(); }
+  else if (k.hair === 'puff') { cap(2.7, 6.1); c.beginPath(); c.arc(-3, -71, 9.5, 0, 7); c.fill(); }
+  else if (k.hair === 'mop') { cap(2.4, 6.3); c.beginPath(); c.ellipse(3, -67.4, 8.4, 4.4, .25, 0, 7); c.fill(); }
+  if (k.glasses) { c.strokeStyle = '#3b3355'; c.lineWidth = 1.2; c.beginPath(); c.arc(5.4, -61.6, 3, 0, 7); c.moveTo(2.4, -62); c.lineTo(-5, -63); c.stroke(); }
+  limb(0, -47, sw * .7 + (run ? .3 : 0), sw * .7 + (run ? 1.4 : .35 * mv), 10, 9, 5.4, mix(sleeve, '#ffffff', .1), k.skin);
+  if (o.box) { c.fillStyle = '#c08a56'; c.fillRect(6, -42, 16, 13); c.fillStyle = '#f3dfc6'; c.fillRect(12, -42, 4, 13); }
+  c.restore();
+};
+const dog = (c, x, y, dir, ph, mv) => { c.save(); c.translate(x, y); c.fillStyle = 'rgba(20,16,40,.22)'; c.beginPath(); c.ellipse(0, 1, 14, 3, 0, 0, 7); c.fill(); c.scale(dir, 1); c.strokeStyle = '#8a5a35'; c.lineCap = 'round'; c.lineWidth = 3.4; for (const [a, s] of [[-7, 1], [-4, -1], [6, -1], [9, 1]]) { c.beginPath(); c.moveTo(a, -9); c.lineTo(a + Math.sin(ph) * 4 * s * mv, 0); c.stroke(); } c.lineWidth = 3; c.beginPath(); c.moveTo(-10, -13); c.quadraticCurveTo(-17, -18, -15 + Math.sin(ph * 1.6) * 3, -23); c.stroke(); c.fillStyle = '#a66f42'; c.beginPath(); c.roundRect(-12, -17, 25, 10, 5); c.fill(); c.beginPath(); c.arc(14, -20, 6, 0, 7); c.fill(); c.beginPath(); c.roundRect(15, -20, 9, 5, 2.5); c.fill(); c.fillStyle = '#6d4425'; c.beginPath(); c.moveTo(9, -25); c.lineTo(15, -25); c.lineTo(10, -16); c.fill(); c.fillStyle = '#201726'; c.beginPath(); c.arc(16, -21.5, 1.1, 0, 7); c.arc(23.6, -19, 1.5, 0, 7); c.fill(); c.restore(); };
+const auto = (c, x, y, col, dir, o = {}) => { c.save(); c.translate(x, y); c.fillStyle = 'rgba(15,12,30,.32)'; c.beginPath(); c.ellipse(0, 2, 60, 6, 0, 0, 7); c.fill(); c.scale(dir, 1);
+  c.fillStyle = mix(col, '#1a1030', .12); c.beginPath(); c.moveTo(-30, -26); c.quadraticCurveTo(-24, -45, -10, -45); c.lineTo(12, -45); c.quadraticCurveTo(24, -44, 34, -26); c.fill();
+  c.fillStyle = '#a9d9e6'; c.beginPath(); c.moveTo(-24, -27); c.quadraticCurveTo(-20, -40, -10, -40); c.lineTo(-1, -40); c.lineTo(-1, -27); c.fill(); c.beginPath(); c.moveTo(4, -40); c.lineTo(11, -40); c.quadraticCurveTo(20, -39, 26, -27); c.lineTo(4, -27); c.fill();
+  if (o.k) { c.fillStyle = o.k.skin; c.beginPath(); c.arc(9, -32, 5, 0, 7); c.fill(); c.fillStyle = o.k.hc; c.beginPath(); c.arc(8, -34, 5, 2.6, 6.2); c.fill(); }
+  c.fillStyle = col; c.beginPath(); c.roundRect(-56, -28, 112, 21, [9, 12, 5, 5]); c.fill(); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(-50, -27, 98, 2.5); c.fillStyle = 'rgba(20,12,40,.2)'; c.fillRect(-56, -13, 112, 6);
+  if (o.cop) { c.fillStyle = '#26407c'; c.fillRect(-52, -20, 104, 6); c.fillStyle = o.flash ? '#ff5a3c' : '#4c86ff'; c.fillRect(-6, -50, 8, 5); c.fillStyle = o.flash ? '#4c86ff' : '#ff5a3c'; c.fillRect(2, -50, 8, 5); }
+  c.fillStyle = '#ffe9a8'; c.fillRect(51, -23, 5, 6); c.fillStyle = '#e8432c'; c.fillRect(-56, -23, 4, 6);
+  for (const w of [-33, 34]) { c.fillStyle = '#231d2c'; c.beginPath(); c.arc(w, -8, 10.5, 0, 7); c.fill(); c.fillStyle = '#b9bdc4'; c.beginPath(); c.arc(w, -8, 5, 0, 7); c.fill(); }
+  if (o.night) { c.fillStyle = 'rgba(255,240,180,.22)'; c.beginPath(); c.moveTo(56, -22); c.lineTo(170, -34); c.lineTo(170, 4); c.fill(); } c.restore(); };
+const cycle = (c, x, y, dir, ph) => { c.save(); c.translate(x, y); c.scale(dir, 1); c.strokeStyle = '#2a2230'; c.lineWidth = 2.4; for (const w of [-17, 17]) { c.beginPath(); c.arc(w, -11, 11, 0, 7); c.stroke(); c.lineWidth = .8; for (let i = 0; i < 3; i++) { const a = ph + i * 1.05; c.beginPath(); c.moveTo(w - Math.cos(a) * 11, -11 - Math.sin(a) * 11); c.lineTo(w + Math.cos(a) * 11, -11 + Math.sin(a) * 11); c.stroke(); } c.lineWidth = 2.4; } c.strokeStyle = '#2f8f9d'; c.lineWidth = 3; c.beginPath(); c.moveTo(-17, -11); c.lineTo(-5, -27); c.lineTo(12, -27); c.lineTo(17, -11); c.moveTo(-5, -27); c.lineTo(0, -10); c.lineTo(12, -27); c.lineTo(11, -34); c.lineTo(16, -35); c.stroke(); c.restore(); };
+
+/* ---------- The street ---------- */
+const COP = [{ skin: '#e0a87e', hc: '#3a2418', top: '#26407c', leg: '#1c2a52', cop: 1 }, { skin: '#7b4a2e', hc: '#17110f', top: '#26407c', leg: '#1c2a52', cop: 1 }];
+const rand = (a, b) => a + Math.random() * (b - a), any = a => a[Math.floor(Math.random() * a.length)];
+const mkStranger = () => ({ n: 'A passer-by', r: 'On their way somewhere', k: { skin: any(LOOK.skin[1]), hair: any(['short', 'bob', 'curls', 'bun', 'long', 'mop', 'puff']), hc: any(LOOK.hc[1].slice(0, 5)), top: any(['#5d8aa8', '#c98a5e', '#6a994e', '#b56576', '#e0b45c', '#6d6875', '#dfe3e6']), leg: any(['#2d3142', '#4f5d75', '#5b4636']) } });
+const mob = (p, x) => ({ ...p, x, dir: Math.random() < .5 ? 1 : -1, v: rand(36, 58), ph: rand(0, 6), wait: 0, y: rand(-3, 7) });
+let peds = [], cops = [], cars = [], me = { dir: 1, ph: 0, mv: 0, go: null, inp: 0 }, pet = { x: 0, dir: 1, ph: 0, mv: 0 }, running = false, sel = null, busy = false, chased = false, holdMsg = 0, rideSeen = 0;
+const populate = () => {
+  peds = [...PEOPLE.map((p, i) => mob(p, 500 + i * WORLD / 9)), ...Array.from({ length: 9 }, (_, i) => mob(mkStranger(), 200 + i * WORLD / 9))];
+  cops = [mob({ k: COP[0], cop: 1 }, place('police').x + 100)]; cars = [[600, '#e8583c', 1], [2400, '#f4f0ea', -1], [3900, '#2a9d8f', 1]].map(([x, c, d]) => ({ x, c, d, v: rand(150, 210) }));
+};
+const about = p => { const h = hour(); return p.id ? h >= 7 && h < 22.5 : h >= 6 && h < 24 || Math.abs(p.x) % 3 < 1; };
+const near = r => peds.filter(p => about(p) && Math.abs(p.x - S.x) < r);
+hook.world = () => ({ eyes: near(170).filter(p => p !== sel).length, cop: cops.some(c => Math.abs(c.x - S.x) < 210) });
+hook.escape = () => { for (const c of cops) c.stun = 3.2; running = true; };
+hook.jump = id => { const p = place(id); S.x = p.x + p.w / 2; me.go = null; for (const c of cops) if (Math.abs(c.x - S.x) < 300) c.x += 700 * (c.x > WORLD / 2 ? -1 : 1); };
+hook.say = (x, k) => { const e = $('say'); e.textContent = k === 'good' && !e.hidden ? `${e.textContent} ${x}` : x; e.className = k === 'bad' ? 'bad' : ''; e.hidden = false; holdMsg = 7; };
+const speed = () => { const r = S.ride || 'walk'; return r === 'car' ? 430 : r === 'bike' ? 275 : running && S.st.energy > 4 ? 262 : 172; };
+
+const step = dt => {
+  for (const c of cars) { c.x += c.v * c.d * dt; if (c.x > WORLD + 500) c.x = -400; if (c.x < -500) c.x = WORLD + 400; }
+  if (making) return;
+  const paused = busy || !!S.q.length || S.jail;
+  viewT += (S.t - viewT) * Math.min(1, dt * 3.2); if (Math.abs(S.t - viewT) > DAY * 1.5) viewT = S.t - DAY * .8;
+  if (holdMsg > 0 && !paused && (holdMsg -= dt) <= 0) $('say').hidden = true;
+  if (S.jail) chased = false;
+  if (paused) { me.mv = 0; return; }
+  pass(dt * 1.1);
+  const v = speed(); let d = me.inp;
+  if (d) me.go = null; else if (me.go !== null) { if (Math.abs(me.go - S.x) < 5) me.go = null; else d = Math.sign(me.go - S.x); }
+  if (d) { S.x = clamp(S.x + d * v * dt, 20, WORLD - 20); me.dir = d; me.ph += dt * v / 21; me.mv = 1; if (running && (S.ride || 'walk') === 'walk') fx({ energy: -dt * .55 }); } else { me.mv = 0; me.ph = 0; }
+  const pd = S.x - me.dir * 34 - pet.x; pet.mv = Math.abs(pd) > 10 ? 1 : 0; if (pet.mv) { pet.dir = Math.sign(pd); pet.x += pet.dir * Math.min(Math.abs(pd), Math.max(v, 120) * dt * 1.05); } pet.ph += dt * (pet.mv ? 16 : 5); if (Math.abs(pd) > 500) pet.x = S.x - 40;
+  for (const p of peds) {
+    if (p === sel) { p.mv = 0; p.dir = Math.sign(S.x - p.x) || 1; continue; }
+    if (p.wait > 0) { p.wait -= dt; p.mv = 0; continue; }
+    p.x += p.dir * p.v * dt; p.ph += dt * p.v / 13; p.mv = .8; if (p.x < 60 || p.x > WORLD - 60) p.dir *= -1; if (Math.random() < dt * .05) p.wait = rand(1, 5); if (Math.random() < dt * .02) p.dir *= -1;
+  }
+  if (sel && Math.abs(sel.x - S.x) > 120 && me.go === null) { sel = null; paint(); }
+  const want = S.heat > 0 && S.charges.length ? Math.min(4, Math.ceil(S.heat)) : 1;
+  while (cops.length < want) { const s = cops.length % 2 ? 1 : -1; let x = S.x + s * (W / sc / 2 + rand(160, 360)); if (x < 0 || x > WORLD) x = S.x - s * (W / sc / 2 + rand(160, 360)); cops.push(mob({ k: COP[cops.length % 2], cop: 1 }, clamp(x, 20, WORLD - 20))); }
+  if (cops.length > want && !S.charges.length) cops.length = want;
+  chased = false;
+  for (const c of cops) {
+    const gap = S.x - c.x, dist = Math.abs(gap), sight = isNight() ? 210 : 300;
+    if (c.stun > 0) { c.stun -= dt; c.mv = 0; continue; }
+    if (S.heat > 0 && S.charges.length && dist < sight) { c.chase = 1; chased = true; c.dir = Math.sign(gap) || 1; const cv = 196 + S.heat * 9; c.x += c.dir * Math.min(dist, cv * dt); c.ph += dt * 11; c.mv = 1; if (dist < 24) { c.stun = 2; me.go = null; next('arrest'); } }
+    else { c.chase = 0; if (S.heat > 0 && S.charges.length && Math.random() < dt * .5) c.dir = Math.sign(gap); c.x += c.dir * (S.heat > 0 ? 95 : 46) * dt; c.ph += dt * 4.5; c.mv = .8; if (c.x < 40 || c.x > WORLD - 40) c.dir *= -1; if (Math.random() < dt * .03) c.dir *= -1; }
+    if (S.ride === 'car' && me.mv && dist < 120 && (S.own.hot || !S.own.licence) && S.t - rideSeen > 90) { rideSeen = S.t; const id = S.own.hot ? 'hot' : 'drive'; wanted(id, 0); log(S.own.hot ? 'An officer recognises the stolen car.' : 'An officer asks to see your licence. You don’t have one.', 'bad'); }
+  }
+  maybeEvent(); after();
+};
+
+const drops = Array.from({ length: 90 }, () => [Math.random(), Math.random(), .7 + Math.random() * .6]);
+const draw = now => {
+  const h = hour(viewT), n = nightAt(h), zoom = making ? 1.25 : 1, VW = W / sc / zoom, VH = H / sc / zoom, t = calm.matches ? 0 : now / 1000;
+  const X = S ? S.x : 760; cam = making ? X - VW / 2 : clamp(X - VW / 2, -30, Math.max(-30, WORLD - VW + 10));
+  g.setTransform(sc * dpr * zoom, 0, 0, sc * dpr * zoom, 0, making ? -(420 * zoom - 420) * sc * dpr : 0);
+  const [a, b] = skyAt(h), rain = S?.rain && !S.jail; g.fillStyle = lin(g, 0, 0, 0, 300, rain ? mix(a, '#66717f', .5) : a, rain ? mix(b, '#8b97a3', .5) : b); g.fillRect(0, 0, VW, 420);
+  if (S?.jail) return cell(VW, h, n);
+  if (n > .3) { g.fillStyle = `rgba(255,255,255,${(n - .3) * .9})`; for (let i = 0; i < 40; i++) g.fillRect((i * 197.3) % VW, (i * 53.7) % 190, i % 5 ? 1.3 : 2.2, i % 5 ? 1.3 : 2.2); }
+  const sun = (h - 5.5) / 14; if (sun > 0 && sun < 1 && !rain) { const x = VW * (.08 + sun * .84), y = 215 - Math.sin(sun * 3.14) * 170; g.fillStyle = 'rgba(255,240,190,.25)'; g.beginPath(); g.arc(x, y, 38, 0, 7); g.fill(); g.fillStyle = '#fff1bd'; g.beginPath(); g.arc(x, y, 22, 0, 7); g.fill(); }
+  if (n > .5 && !rain) { const m = ((h + 24 - 18) % 24) / 13, x = VW * (.1 + m * .8), y = 180 - Math.sin(m * 3.14) * 120; g.fillStyle = '#f4efdd'; g.beginPath(); g.arc(x, y, 17, 0, 7); g.fill(); g.fillStyle = '#d9d3c0'; g.beginPath(); g.arc(x + 5, y - 4, 4, 0, 7); g.arc(x - 5, y + 5, 2.6, 0, 7); g.fill(); }
+  g.fillStyle = mix('#ffffff', a, n * .75 + (rain ? .2 : 0)); for (let i = 0; i < 6; i++) { const x = ((i * 331 + t * (4 + i) - cam * .06) % (VW + 300) + VW + 300) % (VW + 300) - 150, y = 46 + (i * 37) % 96; g.beginPath(); g.ellipse(x, y, 48, 11, 0, 0, 7); g.ellipse(x - 14, y - 9, 22, 14, 0, 0, 7); g.ellipse(x + 14, y - 7, 18, 11, 0, 0, 7); g.fill(); }
+  const hill = (f, base, amp, k, par) => { g.fillStyle = f; g.beginPath(); g.moveTo(0, 340); for (let x = 0; x <= VW + 20; x += 20) { const w = (x + cam * par) * k; g.lineTo(x, base - Math.sin(w) * amp - Math.sin(w * 2.3 + 1) * amp * .4); } g.lineTo(VW + 20, 340); g.fill(); };
+  hill(mix(mix('#8fb9c4', b, .45), '#101a40', n * .5), 238, 26, .006, .12); hill(mix(mix('#6b9a93', b, .25), '#101a40', n * .55), 272, 18, .011, .25);
+  const roofs = mix(mix('#a98a94', b, .35), '#141d44', n * .6); for (let i = Math.floor(cam * .5 / 70) - 1; i < (cam * .5 + VW) / 70 + 1; i++) { const r = Math.abs(Math.sin(i * 12.9898) * 43758.5) % 1, x = i * 70 - cam * .5, y = 212 + r * 62; g.fillStyle = roofs; g.fillRect(x, y, 62, 340 - y); g.beginPath(); g.moveTo(x - 3, y); g.lineTo(x + 31, y - 20 - r * 14); g.lineTo(x + 65, y); g.fill(); if (n > .3) { g.fillStyle = `rgba(255,210,130,${n * .7})`; for (let k = 0; k < 4; k++) if ((i * 7 + k * 3) % 5 < 2) g.fillRect(x + 9 + (k % 2) * 28, y + 14 + Math.floor(k / 2) * 24, 9, 11); } }
+  g.fillStyle = '#6f9a68'; g.fillRect(0, 300, VW, 34);
+  const vis = PLACES.filter(p => p.x + p.w + 30 > cam && p.x - 30 < cam + VW);
+  for (const p of vis) g.drawImage(sprite(p.id, 0), p.x - cam - 20, 0, p.w + 40, GY);
+  { const p = place('garage'); if (vis.includes(p) && !(S?.own.hot)) auto(g, p.x + 324 - cam, GY - 1, '#5b8fd0', -1); const q = place('police'); if (vis.includes(q)) auto(g, q.x + 262 - cam, GY + 1, '#f4f6fb', 1, { cop: 1, flash: S?.heat > 0 && t * 3 % 1 < .5 }); }
+  g.fillStyle = '#d8cbc4'; g.fillRect(0, GY, VW, 34); g.fillStyle = '#c4b4ad'; for (let x = -(cam % 44); x < VW; x += 44) g.fillRect(x, GY, 1.5, 34); g.fillRect(0, GY + 15, VW, 1.2); g.fillStyle = '#efe5df'; g.fillRect(0, GY, VW, 2); g.fillStyle = '#a3948f'; g.fillRect(0, GY + 34, VW, 5); g.fillStyle = '#54525f'; g.fillRect(0, GY + 39, VW, 60); g.fillStyle = '#e9dfd2'; for (let x = -(cam % 90); x < VW; x += 90) g.fillRect(x, GY + 66, 44, 3);
+  if (rain) { g.fillStyle = 'rgba(160,200,225,.25)'; g.fillRect(0, GY, VW, 90); }
+  for (const p of PLACES) { const x = p.x + p.w + 23 - cam; if (x > -80 && x < VW + 80) { g.fillStyle = '#2f3b45'; g.fillRect(x - 2, GY - 104, 4, 106); g.fillRect(x - 6, GY - 3, 12, 5); g.fillRect(x - 13, GY - 106, 26, 4); g.fillStyle = '#ffe6ab'; g.fillRect(x - 12, GY - 102, 8, 9); g.fillRect(x + 4, GY - 102, 8, 9); } }
+  if (n > 0) {
+    g.fillStyle = `rgba(13,20,58,${.56 * n})`; g.fillRect(0, 190, VW, 240); g.fillStyle = lin(g, 0, 0, 0, 190, 'rgba(13,20,58,0)', `rgba(13,20,58,${.56 * n})`); g.fillRect(0, 0, VW, 190);
+    g.globalAlpha = clamp(n * 1.3, 0, 1); for (const p of vis) g.drawImage(sprite(p.id, 1), p.x - cam - 20, 0, p.w + 40, GY);
+    for (const p of PLACES) { const x = p.x + p.w + 23 - cam; if (x > -120 && x < VW + 120) { const q = g.createRadialGradient(x, GY - 96, 4, x, GY - 80, 130); q.addColorStop(0, 'rgba(255,222,150,.55)'); q.addColorStop(1, 'rgba(255,222,150,0)'); g.fillStyle = q; g.fillRect(x - 130, GY - 210, 260, 260); g.fillStyle = 'rgba(255,222,150,.2)'; g.beginPath(); g.ellipse(x, GY + 14, 62, 13, 0, 0, 7); g.fill(); } } g.globalAlpha = 1;
+  }
+  { const p = place('hall'), x = p.x + 210 - cam, y = GY - 270; if (x > -40 && x < VW + 40) { g.fillStyle = '#6b4a2a'; g.beginPath(); g.arc(x, y, 21, 0, 7); g.fill(); g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(x, y, 18, 0, 7); g.fill(); g.strokeStyle = '#2b1f1a'; g.lineCap = 'round'; for (const [u, l, w] of [[h / 12, 9, 3], [h % 1, 14, 2]]) { g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.sin(u * 6.283) * l, y - Math.cos(u * 6.283) * l); g.stroke(); } } }
+  const tag = (x, y, s, f = '#0f4c5c') => { g.font = '800 11px "Avenir Next", "Segoe UI", system-ui, sans-serif'; const w = g.measureText(s).width + 12; g.fillStyle = f; g.beginPath(); g.roundRect(x - w / 2, y - 11, w, 16, 4); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(s, x, y + 1); };
+  if (making) { person(g, X - cam, FEET, look, { ph: t * 4, mv: calm.matches ? 0 : .25 }); }
+  else {
+    const list = [...peds.filter(about), ...cops].sort((p, q) => p.y - q.y);
+    for (const p of list) { const x = p.x - cam; if (x < -30 || x > VW + 30) continue; person(g, x, FEET + p.y - 5, p.k, { dir: p.dir, ph: p.ph, mv: p.mv, run: p.chase }); if (p === sel) tag(x, FEET - 84, p.n); else if (p.id && Math.abs(p.x - S.x) < 260) tag(x, FEET - 84, p.n); if (p.chase) tag(x, FEET - 84, 'Stop!', '#b8240f'); }
+    const r = S.ride || 'walk';
+    if (S.own.dog && r !== 'car') dog(g, pet.x - cam, FEET + 6, pet.dir, pet.ph, pet.mv);
+    if (r === 'bike') cycle(g, X - cam, FEET + 5, me.dir, me.ph * .5);
+    if (r !== 'car') person(g, X - cam, FEET + 5 - (r === 'bike' ? 10 : 0), S.look, { dir: me.dir, ph: me.ph * (r === 'bike' ? .5 : 1), mv: me.mv * (r === 'bike' ? .6 : 1), run: running && me.mv && r === 'walk', box: !!S.gig });
+    if (r !== 'car') { g.fillStyle = '#ff5a3c'; g.beginPath(); g.moveTo(X - cam - 6, FEET - 82 + Math.sin(t * 4) * 2); g.lineTo(X - cam + 6, FEET - 82 + Math.sin(t * 4) * 2); g.lineTo(X - cam, FEET - 74 + Math.sin(t * 4) * 2); g.fill(); }
+    if (r === 'car') auto(g, X - cam, GY + 60, S.own.hot ? '#5b8fd0' : '#e8b93f', me.dir, { k: S.look, night: n > .5 });
+  }
+  for (const c of cars) if (c.x > cam - 90 && c.x < cam + VW + 90) auto(g, c.x - cam, GY + (c.d > 0 ? 88 : 72), c.c, c.d, { night: n > .5 });
+  if (rain) { g.strokeStyle = 'rgba(210,230,245,.55)'; g.lineWidth = 1; g.beginPath(); for (const [x, y, v] of drops) { const px = (x * VW + t * 40) % VW, py = (y * 420 + t * 520 * v) % 420; g.moveTo(px, py); g.lineTo(px - 3, py + 11); } g.stroke(); }
+  if (chased && !calm.matches) { const f = Math.sin(t * 9); g.fillStyle = f > 0 ? 'rgba(255,60,40,.09)' : 'rgba(60,110,255,.11)'; g.fillRect(0, 0, VW, 420); }
+};
+const cell = (VW, h, n) => {
+  g.fillStyle = '#7d8a90'; g.fillRect(0, 0, VW, 420); g.fillStyle = '#6f7c82'; for (let y = 0; y < 330; y += 34) { g.fillRect(0, y, VW, 2); for (let x = (y / 34 % 2) * 40; x < VW; x += 80) g.fillRect(x, y, 2, 34); }
+  const x = VW / 2, [a, b] = skyAt(h); g.fillStyle = '#4c575c'; g.fillRect(x - 58, 62, 116, 82); g.fillStyle = lin(g, 0, 68, 0, 138, a, b); g.fillRect(x - 52, 68, 104, 70); g.fillStyle = '#39434a'; for (let i = 0; i < 6; i++) g.fillRect(x - 46 + i * 18, 62, 5, 82);
+  g.fillStyle = `rgba(255,245,210,${.2 * (1 - n)})`; g.beginPath(); g.moveTo(x - 52, 138); g.lineTo(x + 52, 138); g.lineTo(x + 150, 372); g.lineTo(x - 10, 372); g.fill(); g.fillStyle = '#59646a'; g.fillRect(0, 330, VW, 90);
+  g.fillStyle = '#3b4650'; g.fillRect(x - 220, 288, 150, 8); g.fillRect(x - 214, 288, 6, 62); g.fillRect(x - 82, 288, 6, 62); g.fillStyle = '#d9cfc4'; g.fillRect(x - 220, 274, 150, 15); g.fillStyle = '#b4c3c9'; g.beginPath(); g.roundRect(x - 216, 264, 38, 13, 5); g.fill();
+  g.fillStyle = '#e8eef0'; for (let i = 0; i < S.jail.n - S.jail.left; i++) { const c = Math.floor(i / 5), k = i % 5; if (k < 4) g.fillRect(x + 92 + c * 38 + k * 6, 200, 2, 22); else { g.save(); g.translate(x + 90 + c * 38, 219); g.rotate(-.6); g.fillRect(0, 0, 30, 2); g.restore(); } }
+  person(g, x + 20, 366, { ...S.look, top: '#f08a3c', leg: '#e07a2c' }, { dir: 1 }); g.fillStyle = '#2f383f'; for (let i = 0; i < VW / 62 + 1; i++) { g.fillRect(i * 62 + 10, 0, 9, 420); g.fillStyle = '#4e5a63'; g.fillRect(i * 62 + 10, 0, 2.5, 420); g.fillStyle = '#2f383f'; } g.fillRect(0, 188, VW, 11);
+};
+const portraits = root => root.querySelectorAll('canvas[data-p]').forEach(c => { c.width = 104; c.height = 128; const q = c.getContext('2d'), p = c.dataset.p === 'sel' ? sel : PEOPLE.find(p => p.id === c.dataset.p); if (!p) return; q.scale(3, 3); person(q, 16, 80, p.k); });
+const size = () => { const r = $('scene').getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1); sc = H / 420; cv.width = W * dpr; cv.height = H * dpr; cache = {}; };
+
+/* ---------- Sound ---------- */
+let ac = null;
+hook.sfx = k => { if (muted || !ac) return; const seq = { click: [[520, .05]], win: [[523, .1], [659, .1], [784, .2]], siren: [[740, .18], [520, .18], [740, .18], [520, .2]], bad: [[220, .12], [160, .2]], door: [[90, .25]], good: [[660, .07], [880, .1]] }[k] || []; let t = ac.currentTime; for (const [f, d] of seq) { const o = ac.createOscillator(), v = ac.createGain(); o.type = k === 'door' ? 'square' : 'triangle'; o.frequency.value = f; v.gain.setValueAtTime(.07, t); v.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(v).connect(ac.destination); o.start(t); o.stop(t + d); t += d; } };
+const wake = () => { try { ac ??= new AudioContext(); if (ac.state === 'suspended') ac.resume(); } catch { ac = null; } };
+
+/* ---------- Panels ---------- */
+const NAMES = { health: 'Health', energy: 'Energy', food: 'Food', hygiene: 'Clean', mood: 'Mood', fitness: 'Fitness', smarts: 'Smarts', charm: 'Charm', stealth: 'Stealth' };
+const dur = m => { const h = Math.floor(m / 60), r = m % 60; return [h && h + ' h', r && r + ' min'].filter(Boolean).join(' '); };
+const terms = a => a.d ?? [a.t ? dur(a.t) : '', a.c ? usd(a.c) : '', ...Object.entries(a.e || {}).filter(([, v]) => v > 0).slice(0, 2).map(([k, v]) => `${NAMES[k].toLowerCase()} +${v}`), ...Object.keys(a.k || {}).slice(0, 1).map(k => `builds ${k}`), a.d2].filter(Boolean).join(' · ');
+const punish = id => { const c = CRIMES[id]; return c.days ? `up to ${plural(Math.round(c.days * 1.15 * (1 + .3 * Math.min(6, priors()))), 'day')} in jail` : `${usd(c.fine)} fine`; };
+let acts = [], html = {}, tab = 'life';
+const put = (id, h) => { if (html[id] === h) return false; html[id] = h; const e = $(id), f = e.contains(document.activeElement) ? document.activeElement.dataset.a || document.activeElement.dataset.go : null; e.innerHTML = h; if (f) e.querySelector(`[data-a="${CSS.escape(f)}"],[data-go="${CSS.escape(f)}"]`)?.focus({ preventScroll: true }); return true; };
+const btn = (a, i) => `<li><button type="button" data-a="${i}:${a.id}" class="${a.crime ? 'crime' : a.main && !a.why ? 'main' : ''}" ${a.why ? 'aria-disabled="true"' : ''}><b>${esc(a.l)}</b><span>${a.why ? esc(a.why) : a.crime && !a.fixed ? `<span data-risk="${a.crime}"></span>${esc([a.d2, punish(a.crime)].filter(Boolean).join(' · '))}` : esc(terms(a))}</span></button></li>`;
+const paintHere = () => {
+  const p = placeAt(S.x), here = actsAt(p.id), folk = sel && !S.jail ? personActs(sel).map(a => a.c && !can(a.c) && !a.why ? { ...a, why: `Costs ${usd(a.c)}` } : a) : [];
+  acts = [...folk, ...here]; const li = f => acts.map((a, i) => f(a, i) ? btn(a, i) : '').join('');
+  const n = folk.length, law = li((a, i) => a.crime && i >= n), r = sel?.id ? rel(sel.id) : null;
+  const who = n ? `<div class="who"><canvas data-p="sel" aria-hidden="true"></canvas><div><h2>${esc(sel.n)}</h2><p>${esc(sel.r)}${r ? ` · ${sel.id === S.partner ? (S.married ? 'Married to you' : 'Seeing you') : relName(r.v)}` : ''}</p></div><button type="button" data-bye>Goodbye</button></div><ul class="acts" style="margin-bottom:22px">${li((a, i) => i < n)}</ul>` : '';
+  const ban = S.bans[p.id], state = S.jail ? '' : ban ? `You are banned until day ${ban}.` : p.h[1] - p.h[0] >= 24 ? '' : isOpen(p) ? `Open until ${p.h[1] % 24 || 24}:00.` : `Closed. Opens at ${p.h[0]}:00.`;
+  if (put('here', S.jail ? `<header><h2>Harbour Jail</h2><p>${plural(S.jail.left, 'day')} left of ${S.jail.n}. Three good days take one off.</p></header><ul class="acts">${li(a => !a.crime)}</ul><div class="law"><h3>Against the law</h3><p>It has gone so well so far.</p><ul class="acts">${li(a => a.crime)}</ul></div>`
+    : `${who}<header><h2>${esc(p.n)}</h2><p>${esc(p.s)} ${state}</p></header><ul class="acts">${li((a, i) => !a.crime && i >= n)}</ul>${law ? `<div class="law"><h3>Against the law</h3><p id="eyes"></p><ul class="acts">${law}</ul></div>` : ''}`)) portraits($('here'));
+  risks();
+};
+const risks = () => {
+  const w = hook.world(); $('here').querySelectorAll('[data-risk]').forEach(e => { const r = riskOf(e.dataset.risk, w); e.textContent = `${pct(r)} risk of being seen · `; });
+  const e = $('eyes'); if (e) e.textContent = [w.cop ? 'An officer is close by.' : '', w.eyes ? `${w.eyes === 1 ? '1 person' : w.eyes + ' people'} could see you.` : w.cop ? '' : 'Nobody is around.', isNight() ? 'The dark helps.' : ''].filter(Boolean).join(' ');
+};
+const tick = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--good)"/><path d="M6.5 12.5l3.6 3.6 7.4-8" fill="none" stroke="var(--paper)" stroke-width="3"/></svg>', ring = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="var(--line)" stroke-width="2.5"/></svg>';
+const PANEL = {
+  life: () => { const j = S.job && JOBS[S.job.id]; const kv = [['Work', j ? `${j.n[S.job.lvl]}, ${usd(j.pay[S.job.lvl])} an hour` : 'No job yet'], ['Home', S.home ? HOMES[S.home].n : 'Nowhere. You sleep in the park'], ['Rent', !S.home || S.home === 'house' ? 'None' : `${usd(HOMES[S.home].rent)}, due day ${S.rentDue}${S.owed ? `. You owe ${usd(S.owed)}` : ''}`], ['Savings', usd(S.bank) + (S.loan ? `, and a loan of ${usd(S.loan)}` : '')], ['Studies', [...Object.keys(S.edu).map(k => COURSES[k].n + (S.edu[k] === 'fake' ? ' (fake)' : '')), S.course ? `${COURSES[S.course.id].n}, ${S.course.n} of ${COURSES[S.course.id].len}` : ''].filter(Boolean).join('. ') || 'None'], ['You have', [plural(S.inv.groceries, 'meal'), S.inv.flowers && plural(S.inv.flowers, 'bunch').replace('bunchs', 'bunches') + ' of flowers', S.own.licence && 'driving licence', S.own.bike && 'bicycle', S.own.car && (S.own.hot ? 'stolen car' : 'car'), S.own.guitar && 'guitar', S.own.dog && 'Biscuit the dog', S.inv.stolen && usd(S.inv.stolen) + ' of stolen goods'].filter(Boolean).join(', ')], ['Reputation', standing()]];
+    return `<dl class="kv">${kv.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl><h3>Skills</h3><ul class="bars">${Object.entries(S.sk).map(([k, v]) => `<li>${NAMES[k]}<i style="--v:${v.toFixed(1)}"></i><b>${Math.floor(v)}</b></li>`).join('')}</ul><h3>Criminal record</h3>${S.record.length ? `<ul class="log">${S.record.map(r => `<li><time>Day ${r.d}</time><span class="bad">${esc(r.x)}. ${usd(r.fine)}${r.days ? `, ${plural(r.days, 'day')} in jail` : ''}</span></li>`).join('')}</ul>` : '<p>Clean.</p>'}${S.fines ? `<p>You owe the court ${usd(S.fines)} by day ${S.fineBy}.</p>` : ''}${S.prob > day() ? `<p>On probation until day ${S.prob}.</p>` : ''}
+    <div class="foot"><button type="button" data-do="mute">${muted ? 'Turn sound on' : 'Turn sound off'}</button><button type="button" data-do="reset">Start a new life</button></div>`; },
+  folk: () => `<ul class="folk">${PEOPLE.map(p => { const v = S.rel[p.id]?.v ?? 0; return `<li><canvas data-p="${p.id}" aria-hidden="true"></canvas><div><b>${p.n}</b><p>${p.r}. ${p.id === S.partner ? (S.married ? 'Married to you' : 'Seeing you') : relName(v)}</p><i style="--v:${clamp(v)}"></i></div><button type="button" data-find="${p.id}" aria-label="Find ${p.n}">Find</button></li>`; }).join('')}</ul>`,
+  goals: () => `<ul class="goals">${GOALS.map(o => `<li class="${S.goals[o.id] ? 'done' : ''}">${S.goals[o.id] ? tick : ring}<div><b>${o.n}</b><p>${S.goals[o.id] ? `Done on day ${S.goals[o.id]}` : o.p}</p></div></li>`).join('')}</ul>`,
+  news: () => `<div class="news"><p>The Harbour Post, day ${day()}</p><h2>${esc(S.paper)}</h2></div><ul class="log">${S.log.map(l => `<li><time>Day ${day(l.t)}, ${hhmm(l.t)}</time><span class="${l.k}">${esc(l.x)}</span></li>`).join('')}</ul>`
+};
+const RIDE = { walk: 'On foot', bike: 'Cycling', car: 'Driving' };
+const hud = () => {
+  $('clock').firstChild.textContent = hhmm(viewT > S.t - 5 ? S.t : viewT); $('clock').lastChild.textContent = `${WEEK[(day() - 1) % 7]}, day ${day()}${S.rain ? ', rain' : ''}`;
+  $('money').firstChild.textContent = usd(S.cash); $('money').lastChild.textContent = S.bank >= 1 ? `${usd(S.bank)} saved` : 'cash';
+  const w = S.heat > 0 && S.charges.length ? Math.ceil(S.heat) : 0; $('wanted').hidden = !w; if (w) put('wanted', `Wanted<svg viewBox="0 0 100 20" role="img" aria-label="${w} of 5 stars">${[0, 1, 2, 3, 4].map(i => `<path transform="translate(${i * 20 + 10} 10)" d="M0-9 2.6-3.2 9-2.6 4.2 1.7 5.6 8 0 4.7-5.6 8-4.2 1.7-9-2.6-2.6-3.2Z" fill="${i < w ? '#fff' : 'rgba(255,255,255,.28)'}"/>`).join('')}</svg>`);
+  put('meters', Object.entries(S.st).map(([k, v]) => `<li class="${v < 25 ? 'low' : ''}" style="--v:${Math.round(v)}"><div><span>${NAMES[k]}</span><b>${Math.round(v)}</b></div><i></i></li>`).join(''));
+  const owns = ['walk', S.own.bike && 'bike', S.own.car && 'car'].filter(Boolean); $('ride').hidden = owns.length < 2; $('ride').textContent = RIDE[S.ride || 'walk']; $('run').hidden = (S.ride || 'walk') !== 'walk'; $('run').setAttribute('aria-pressed', running); $('talk').disabled = !!S.jail; $('pad').hidden = !!S.jail;
+  const here = placeAt(S.x).id; $('stops').querySelectorAll('button').forEach(b => { const id = b.dataset.go, c = (S.job && JOBS[S.job.id].at === id && !did('work') ? 'job' : '') + (S.gig?.to === id ? ' parcel' : ''); if (b.className !== c.trim()) b.className = c.trim(); id === here ? b.setAttribute('aria-current', 'location') : b.removeAttribute('aria-current'); });
+  pins();
+};
+const along = x => { const c = PLACES.map(p => p.x + p.w / 2); let i = c.findIndex(v => v > x); if (i < 0) i = c.length; const u = i === 0 ? 0 : i === c.length ? c.length - 1 : i - 1 + (x - c[i - 1]) / (c[i] - c[i - 1]); return (u + .5) / c.length * 100; };
+let scrolled = -1;
+const pins = () => {
+  const box = $('stops'), v = along(S.x); box.querySelector('.me').style.left = v + '%'; const cs = S.heat > 0 && S.charges.length ? cops : []; const el = [...box.querySelectorAll('.cop')];
+  while (el.length < cs.length) { const e = document.createElement('em'); e.className = 'cop'; box.append(e); el.push(e); } el.forEach((e, i) => { e.hidden = !cs[i]; if (cs[i]) e.style.left = along(cs[i].x) + '%'; });
+  const l = $('line'); if (l.scrollWidth > l.clientWidth && Math.abs(v - scrolled) > .4) { scrolled = v; l.scrollLeft = l.scrollWidth * v / 100 - l.clientWidth / 2; }
+};
+const paint = () => { if (making) return; hud(); paintHere(); if (put('panel', PANEL[tab]())) portraits($('panel')); showDialog(); save(); };
+
+/* ---------- Dialogs and mini-games ---------- */
+const dlg = $('dlg');
+dlg.addEventListener('cancel', e => e.preventDefault());
+const open = (h, body, bad) => { dlg.className = bad ? 'bad' : ''; dlg.innerHTML = `<h2 id="dh">${esc(h)}</h2><div class="dbody">${body}</div>`; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; };
+let shown = null;
+const showDialog = () => {
+  if (busy) return; const v = view(); if (!v) { if (dlg.open) dlg.close(); shown = null; return; } if (shown === v && dlg.open) return; shown = v; me.inp = 0;
+  open(v.h, `<p>${esc(v.p)}</p><div class="opts">${v.o.map((o, i) => `<button type="button" data-o="${i}" class="${o.crime ? 'crime' : ''}" ${o.no ? 'disabled' : ''}><b>${esc(o.l)}</b>${o.no || o.s ? `<span>${esc(o.no || o.s)}</span>` : ''}</button>`).join('')}</div>`, v.bad); if (v.bad) hook.sfx('bad');
+};
+dlg.addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (!b || busy) return; hook.sfx('click'); shown = null; answer(+b.dataset.o); paint(); });
+
+const SORT = {
+  clerk: ['Stock the shelves', 'Fridge', 'Shelf', [['Milk', 0], ['Rice', 1], ['Butter', 0], ['Fresh salmon', 0], ['Tinned tomatoes', 1], ['Yoghurt', 0], ['Flour', 1], ['Dish soap', 1], ['Cream', 0], ['Dried pasta', 1], ['Prawns', 0], ['Tea bags', 1]]],
+  analyst: ['Approve expenses. Meals up to $50, travel up to $200, nothing personal', 'Approve', 'Reject', [['Team lunch, $42', 0], ['Client dinner, $95', 1], ['Train to client, $180', 0], ['Golf clubs, $120', 1], ['Airport taxi, $38', 0], ['Flight, $640', 1], ['Working breakfast, $12', 0], ['Own birthday cake, $30', 1], ['Bus pass for site visits, $60', 0], ['Solo lunch, $51', 1], ['Coffee with client, $9', 0], ['Home television, $199', 1]]],
+  nurse: ['Decide who is seen first', 'Urgent', 'Can wait', [['Chest pain', 0], ['Repeat prescription', 1], ['Struggling to breathe', 0], ['Paper cut', 1], ['Heavy bleeding', 0], ['Mild cold', 1], ['Sudden slurred speech', 0], ['Itchy elbow', 1], ['Swelling throat after a sting', 0], ['Booking a flu jab', 1], ['Unconscious', 0], ['Hiccups', 1]]],
+  officer: ['Read the reports. Is it a crime?', 'Crime', 'Not a crime', [['Took a bike without asking', 0], ['Socks with sandals', 1], ['Sold fake concert tickets', 0], ['Singing badly on a bus', 1], ['Smashed a shop window for fun', 0], ['Late library book', 1], ['Driving without a licence', 0], ['Crying at a film', 1], ['Kept a wallet they found', 0], ['Walking too slowly', 1], ['Drew on a train', 0], ['Pineapple on pizza', 1]]],
+  licence: ['Theory test. You need 70%', 'True', 'False', [['Stop at a red light', 0], ['You may text while waiting at lights', 1], ['Give way to people on a crossing', 0], ['Speed limits are suggestions', 1], ['Use headlights after dark', 0], ['One drink improves your driving', 1], ['Leave more space in the rain', 0], ['Seat belts are optional in town', 1], ['Pull over for an ambulance', 0], ['You can park on a crossing briefly', 1], ['Check mirrors before turning', 0], ['Hazard lights make parking legal', 1]]]
+};
+const DRINKS = { Latte: ['Espresso', 'Milk', 'Foam'], Mocha: ['Cocoa', 'Espresso', 'Milk'], Cappuccino: ['Espresso', 'Foam', 'Cocoa'], 'Iced vanilla': ['Ice', 'Espresso', 'Syrup'], 'Hot chocolate': ['Cocoa', 'Milk', 'Foam'], 'Iced mocha': ['Ice', 'Cocoa', 'Espresso', 'Milk'], 'Vanilla latte': ['Syrup', 'Espresso', 'Milk', 'Foam'] };
+const TIMED = { gym: ['Lift weights', 'Stop the marker in the green to hold your form.', 'Lift'], mechanic: ['Tighten the bolts', 'Stop the marker in the green. The dark centre is best.', 'Turn'], crime: ['Hold your nerve', 'Stop the marker in the green to lower the chance of being seen.', 'Now'] };
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const game = (kind, set, rounds = 3) => new Promise(done => {
+  busy = true; me.inp = 0; let over = false, left = 0, clock = null, raf = 0, key = null;
+  const end = v => { if (over) return; over = true; clearInterval(clock); cancelAnimationFrame(raf); dlg.onclick = null; removeEventListener('keydown', key, true); busy = false; dlg.close(); done(clamp(v, 0, 1)); };
+  const timer = s => { left = s; clock = setInterval(() => { if (document.hidden) return; left--; const e = $('left'); if (e) e.textContent = left + ' s'; if (left <= 0) end(finish()); }, 1000); };
+  const skip = `<button type="button" class="skip" data-skip>${set === 'crime' ? 'Leave it to luck' : set === 'licence' ? 'Guess the lot' : 'Coast through it'}</button>`;
+  let finish = () => .5;
+  if (kind === 'time') {
+    const [h, p, go] = TIMED[set]; let r = 0, sum = 0, pos = 0, z = 0, zw = 0, t0 = performance.now(), lock = false;
+    open(h, `<p>${p}</p><div class="mg"><span id="rd"></span><span id="res"></span></div><div class="track"><i id="zn"><i></i></i><b id="mk"></b></div><div class="tiles" style="grid-template-columns:1fr"><button type="button" data-hit>${go}</button></div>${skip}`, set === 'crime');
+    const setUp = () => { zw = 26 - r * 4; z = 8 + Math.random() * (84 - zw); $('zn').style.cssText = `left:${z}%;width:${zw}%`; $('rd').textContent = `${r + 1} of ${rounds}`; t0 = performance.now(); lock = false; };
+    const loop = n => { if (!lock) { const u = ((n - t0) / (calm.matches ? 2600 : 1500 - r * 170)) % 2; pos = Math.max(0, u < 1 ? u : 2 - u) * 100; $('mk').style.left = pos + '%'; } raf = requestAnimationFrame(loop); };
+    const hit = () => { if (lock) return; lock = true; const off = Math.abs(pos - z - zw / 2) / (zw / 2), v = off < .34 ? 1 : off < 1 ? .75 : off < 1.7 ? .3 : 0; sum += v; $('res').textContent = v === 1 ? 'Perfect' : v ? v > .5 ? 'Good' : 'Close' : 'Missed'; hook.sfx(v > .5 ? 'good' : 'bad'); r++; setTimeout(() => { if (over) return; r >= rounds ? end(sum / rounds) : setUp(); }, 480); };
+    setUp(); raf = requestAnimationFrame(loop); dlg.onclick = e => { if (e.target.closest('[data-hit]')) hit(); if (e.target.closest('[data-skip]')) end(.4); };
+    key = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest?.('[data-skip]')) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) hit(); } };
+    dlg.querySelector('[data-hit]').focus();
+  } else if (kind === 'orders') {
+    const q = shuffle(Object.keys(DRINKS)).slice(0, 5); let i = 0, k = 0, bad = 0, good = 0; const total = q.reduce((n, d) => n + DRINKS[d].length, 0);
+    open('Morning rush', `<p>Tap the ingredients in order.</p><div class="mg"><span id="rd"></span><span id="left"></span></div><div class="ticket" id="tk"></div><div class="tiles">${['Espresso', 'Milk', 'Foam', 'Cocoa', 'Ice', 'Syrup'].map(x => `<button type="button" data-i="${x}">${x}</button>`).join('')}</div>${skip}`);
+    const show = () => { $('rd').textContent = `Order ${i + 1} of ${q.length}`; $('tk').innerHTML = `<h3>${q[i]}</h3><ol>${DRINKS[q[i]].map((x, n) => `<li class="${n < k ? 'ok' : ''}">${x}</li>`).join('')}</ol>`; };
+    finish = () => (good - bad * .7) / total; show(); timer(32); $('left').textContent = '32 s';
+    dlg.onclick = e => { const b = e.target.closest('[data-i]'); if (e.target.closest('[data-skip]')) return end(.5); if (!b) return; if (b.dataset.i === DRINKS[q[i]][k]) { good++; k++; hook.sfx('click'); if (k >= DRINKS[q[i]].length) { k = 0; i++; hook.sfx('good'); if (i >= q.length) return end(finish()); } show(); } else { bad++; hook.sfx('bad'); } };
+  } else {
+    const [h, a, b, items] = SORT[set], q = shuffle(items).slice(0, 10); let i = 0, right = 0;
+    open(h, `<div class="mg"><span id="rd"></span><span id="left">26 s</span></div><div class="ticket"><h3 id="it"></h3><span id="res" role="status"></span></div><div class="tiles two"><button type="button" data-s="0">${a}</button><button type="button" data-s="1">${b}</button></div>${skip}`);
+    const show = () => { $('rd').textContent = `${i + 1} of ${q.length}`; $('it').textContent = q[i][0]; }; finish = () => right / q.length; show(); timer(26);
+    const go = s => { const ok = q[i][1] === s; if (ok) right++; $('res').textContent = ok ? 'Right' : `${q[i][0]}: ${s ? a : b}`; hook.sfx(ok ? 'good' : 'bad'); if (++i >= q.length) return end(finish()); show(); };
+    dlg.onclick = e => { const t = e.target.closest('[data-s]'); if (e.target.closest('[data-skip]')) return end(.5); if (t) go(+t.dataset.s); };
+    key = e => { if (e.key === 'ArrowLeft') { e.preventDefault(); go(0); } if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } };
+  }
+  if (key) addEventListener('keydown', key, true);
+});
+
+/* ---------- Input ---------- */
+const doAct = async i => {
+  const a = acts[i]; if (!a || busy) return;
+  if (a.why) { hook.say(a.why + '.', ''); hook.sfx('bad'); return; }
+  if (chased && !a.crime && a.id !== 'confess') { hook.say(a.hidden ? 'They can see you. Lose them first, then hide.' : 'Not with the police right behind you. Run.', 'bad'); return; }
+  me.go = null; hook.sfx('click'); let s = .5;
+  if (a.crime && !a.fixed) s = await game('time', 'crime', a.rounds || 1); else if (a.game) s = await game(a.game, a.set, 3);
+  const c0 = S.cash + S.bank; perform(a, s); if (S.cash + S.bank > c0) hook.sfx('good'); if (a.near && a.t >= 60 && sel) sel.x = S.x + 40; if (a.crime === 'pick') { if (sel) { sel.wait = 0; sel.dir = Math.sign(sel.x - S.x) || 1; } sel = null; }
+  holdMsg = 7; paint();
+};
+$('here').addEventListener('click', e => { if (e.target.closest('[data-bye]')) { sel = null; paint(); return; } const b = e.target.closest('[data-a]'); if (b) doAct(parseInt(b.dataset.a, 10)); });
+const setTab = t => { $('deck').dataset.v = t; if (t !== 'here') tab = t; $('tabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === (narrow.matches ? $('deck').dataset.v : tab))); if (!making) { html.panel = ''; paint(); } };
+const narrow = matchMedia('(max-width:760px)'); narrow.addEventListener('change', () => setTab(narrow.matches ? 'here' : tab));
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
+$('tabs').addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], all = [...$('tabs').querySelectorAll('button')].filter(b => narrow.matches || b.dataset.tab !== 'here'), i = all.indexOf(e.target); if (!d || i < 0) return; e.preventDefault(); const b = all[(i + d + all.length) % all.length]; b.focus(); setTab(b.dataset.tab); });
+let sure = 0;
+$('panel').addEventListener('click', e => {
+  const f = e.target.closest('[data-find]'), d = e.target.closest('[data-do]');
+  if (f) { const p = peds.find(p => p.id === f.dataset.find); if (S.jail) return hook.say('They are out there. You are in here.'); if (!about(p)) return hook.say(`${p.n} is at home. Try between 07:00 and 22:30.`); meet(p); if (narrow.matches) setTab('here'); }
+  if (d?.dataset.do === 'mute') { muted = !muted; html.panel = ''; paint(); }
+  if (d?.dataset.do === 'reset') { if (Date.now() - sure < 3500) { store.set(null); S = null; begin(null); } else { sure = Date.now(); d.textContent = 'Press again to erase this life'; } }
+});
+const meet = p => { sel = p; me.go = clamp(p.x - Math.sign(p.x - S.x || 1) * 36, 20, WORLD - 20); paint(); };
+const go = id => { if (S.jail) return; const p = place(id); sel = null; me.go = p.x + p.w / 2; if (narrow.matches) setTab('here'); };
+$('stops').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+cv.addEventListener('click', e => { if (making || S.jail || busy) return; wake(); const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / sc + cam, y = (e.clientY - r.top) / sc; const p = y > 262 && peds.filter(about).filter(p => Math.abs(p.x - x) < 24).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0]; if (p) return meet(p); if (sel) { sel = null; paint(); } me.go = clamp(x, 20, WORLD - 20); });
+const talk = () => { if (S.jail) return; const p = near(200).sort((a, b) => Math.abs(a.x - S.x) - Math.abs(b.x - S.x))[0]; if (p) { meet(p); if (narrow.matches) setTab('here'); } else hook.say('Nobody is close enough to talk to.'); };
+$('talk').onclick = talk; $('run').onclick = () => { running = !running; hud(); };
+$('ride').onclick = () => { const o = ['walk', S.own.bike && 'bike', S.own.car && 'car'].filter(Boolean); S.ride = o[(o.indexOf(S.ride || 'walk') + 1) % o.length]; if (S.ride === 'car' && !S.own.licence) hook.say('You have no licence. Keep away from officers.', 'bad'); hud(); };
+const held = new Set(), DIR = { ArrowLeft: -1, a: -1, ArrowRight: 1, d: 1 };
+addEventListener('keydown', e => { if (making || dlg.open || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input,[role=tablist]')) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (DIR[k]) { e.preventDefault(); held.add(k); me.inp = DIR[k]; } if (k === 'Shift') running = true; if (k === 'e') talk(); });
+addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; held.delete(k); if (DIR[k]) me.inp = held.size ? DIR[[...held].at(-1)] : 0; if (k === 'Shift') running = false; });
+addEventListener('blur', () => { held.clear(); me.inp = 0; });
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); }); addEventListener('pagehide', save);
+
+/* ---------- Start ---------- */
+$('stops').innerHTML = PLACES.map(p => `<button type="button" data-go="${p.id}" style="--c:${p.c}">${p.m}</button>`).join('') + '<em class="me"></em>';
+$('looks').innerHTML = Object.entries(LOOK).map(([k, [n, o]]) => `<fieldset><legend>${n}</legend><div class="sw">${o.map((v, i) => `<label><input type="radio" name="${k}" value="${v}" ${look[k] === v ? 'checked' : ''} aria-label="${n} ${k === 'hair' ? v : i + 1}"><span ${v[0] === '#' ? `style="--c:${v}"` : ''}>${v[0] === '#' ? '' : v[0].toUpperCase() + v.slice(1)}</span></label>`).join('')}</div></fieldset>`).join('');
+$('looks').addEventListener('change', e => { look = { ...look, [e.target.name]: e.target.value }; });
+$('maker').addEventListener('submit', e => { e.preventDefault(); wake(); S = fresh({ name: $('name').value.trim() || 'Alex', look: { ...look } }); begin(S); log(`Welcome to Main Street, ${S.name}. You need a job. The café and the market are both hiring.`); paint(); });
+const begin = s => {
+  making = !s; S = s; sel = null; me.go = null; html = {}; shown = null; running = false; if (dlg.open) dlg.close();
+  for (const id of ['clock', 'money', 'band', 'deck']) $(id).hidden = making; $('pad').hidden = making; $('start').hidden = !making; $('say').hidden = true; $('wanted').hidden = true;
+  populate(); if (s) { viewT = s.t; pet.x = s.x - 40; setTab(narrow.matches ? 'here' : tab); } else viewT = 9.5 * 60; size();
+};
+new ResizeObserver(size).observe($('scene'));
+let last = 0, lap = 0, hudLap = 0;
+const frame = now => {
+  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  if (S || making) { step(dt); draw(now); if (!making) { hudLap += dt; lap += dt; if (hudLap > .1) { hudLap = 0; hud(); } if (lap > .3) { lap = 0; paint(); } } }
+  requestAnimationFrame(frame);
+};
+const boot = () => { const s = store.get(); begin(s?.v === 1 ? { ...fresh(), ...s } : null); requestAnimationFrame(frame); };
+boot();
+</script>
+<script>
+if (location.origin === 'https://games.tylerpeek.com' &&
+    window === window.top && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1') {
+  const pixel = new Image()
+  pixel.fetchPriority = 'low'
+  pixel.referrerPolicy = 'no-referrer'
+  pixel.src = 'https://tpeek-games.goatcounter.com/count?p=/model-citizen.html&rnd=' + Math.random()
+}
+</script>
+</body>
+</html>

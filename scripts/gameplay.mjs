@@ -13,7 +13,7 @@ try {
   // Use the real files on one secure origin without accessing anyone's live saves.
   const serve = route => {
     const file = new URL(route.request().url()).pathname.slice(1)
-    return ['index.html', 'black-box.html', 'harvest.html', 'blinkthrough.html', 'taking-shape.html'].includes(file)
+    return ['index.html', 'black-box.html', 'harvest.html', 'blinkthrough.html', 'taking-shape.html', 'model-citizen.html'].includes(file)
       ? route.fulfill({ path: file, contentType: 'text/html; charset=utf-8' })
       : route.abort()
   }
@@ -90,6 +90,24 @@ try {
     const pixels = () => page.locator('#cv').evaluate(c => c.getContext('2d')
       .getImageData(0, 0, 100, 100).data.filter((v, i) => i % 4 === 3 && v === 255).length)
     assert.equal(await pixels(), 9998)
+    // A long score must stay on one line beside or below the header buttons.
+    const viewport = page.viewportSize()
+    for (const width of [320, 421, 561, 640]) {
+      await page.setViewportSize({ width, height: 800 })
+      const lines = await page.evaluate(() => {
+        const { points } = state
+        state.points = 1234567890123
+        render()
+        const range = document.createRange()
+        range.selectNodeContents(document.querySelector('#points'))
+        const count = range.getClientRects().length
+        state.points = points
+        render()
+        return count
+      })
+      assert.equal(lines, 1, 'Points wrap at ' + width)
+    }
+    await page.setViewportSize(viewport)
     // Seed only the funding and near-completion states. Buy through the UI.
     await page.evaluate(() => { state.points = 100; render() })
     for (const button of await page.locator('.up').all()) await button.click()
@@ -147,7 +165,7 @@ try {
     await click('#harvestAll')
     assert.equal(await score(), before + 843)
     for (let i = 4; i < 8; i++) await panel.nth(i).click()
-    assert.deepEqual((await saved(gardenKey)).levels, { speed: 1, value: 1, lucky: 1 })
+    assert.deepEqual((await saved(gardenKey)).levels, { speed: 1, value: 1, lucky: 1, autoHarvest: 0, autoPlant: 0 })
     for (let i = 5; i < 16; i++) await panel.nth(4).click()
     assert.ok(await panel.nth(4).isDisabled())
     // At the lucky cap every payout must double, independent of randomness.
@@ -164,10 +182,68 @@ try {
     await page.waitForFunction(() => document.querySelectorAll('.ready').length === 16)
     await click('#harvestAll')
     assert.equal(await score(), planted + 16 * 840 * 2)
+    // A long balance must stay on one line beside or below the header buttons.
+    const size = page.viewportSize()
+    for (const width of [320, 421, 561, 640]) {
+      await page.setViewportSize({ width, height: 800 })
+      const lines = await page.evaluate(() => {
+        const { coins } = state
+        state.coins = 1234567890123
+        renderPanel()
+        const range = document.createRange()
+        range.selectNodeContents(document.querySelector('#coins'))
+        const count = range.getClientRects().length
+        state.coins = coins
+        renderPanel()
+        return count
+      })
+      assert.equal(lines, 1, 'Coins wrap at ' + width)
+    }
+    await page.setViewportSize(size)
+    // Both auto perks must run a full carrot cycle with no clicks on the garden.
+    await panel.nth(0).click()
+    await panel.nth(8).click()
+    await panel.nth(9).click()
+    const growing = () => page.evaluate(() => state.plots.filter(Boolean).map(p => p.crop))
+    await page.clock.runFor(10000)
+    assert.deepEqual(await growing(), [])
+    assert.equal(await score(), planted + 16 * 840 * 2 - 3000 - 1 + 8)
+    // The next planting waits 25 seconds after the first.
+    await page.clock.runFor(17000)
+    assert.deepEqual(await growing(), ['sprout'])
+    assert.equal(await score(), planted + 16 * 840 * 2 - 3000 - 2 + 8)
     await reset()
     assert.equal(await score(), 3)
     assert.equal(await page.locator('.plot').count(), 4)
     console.log('Pixel Garden crops, offline growth, plots and upgrades passed')
+
+    // Start a life by keyboard, get hired, work a shift, then reload into the same save.
+    await page.goto(origin + 'index.html')
+    await navigate('[href="model-citizen.html"]', 'model-citizen.html')
+    await page.fill('#name', 'Robin')
+    await page.keyboard.press('Enter')
+    await page.waitForSelector('#deck:visible')
+    await page.evaluate(() => { S.evAt = 1e9 })
+    const startX = await page.evaluate(() => S.x)
+    await page.keyboard.down('ArrowRight')
+    await page.waitForFunction(x => S.x > x + 20, startX)
+    await page.keyboard.up('ArrowRight')
+    await click('[data-go=cafe]')
+    await page.waitForFunction(() => document.querySelector('#here h2').textContent === 'Rosa’s Café' && me.go === null)
+    await page.locator('[data-a$=":apply"]').press('Enter')
+    await page.locator('[data-a$=":work"]').press('Enter')
+    for (let i = 0; i < 24 && await page.evaluate(() => busy); i++) {
+      const next = await page.locator('#tk li:not(.ok)').first().textContent()
+      await click('[data-i="' + next + '"]')
+    }
+    assert.ok(await page.evaluate(() => S.cash) > 270)
+    await page.evaluate(() => save())
+    await page.reload()
+    await page.waitForSelector('#deck:visible')
+    assert.deepEqual(await page.evaluate(() => [S.name, S.job.id, S.sum.shifts]), ['Robin', 'barista', 1])
+    assert.ok(await page.locator('#cv').evaluate(c => c.getContext('2d').getImageData(0, 0, c.width, 40).data.some(v => v !== 0)))
+    await navigate('[href="index.html"]', 'index.html')
+    console.log('Model Citizen walking, work and saves passed')
 
     const touch = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } })
     activePage = touch
@@ -183,6 +259,13 @@ try {
       await touch.locator('.back').tap()
       await touch.setViewportSize({ width: 390, height: 844 })
     }
+    await touch.waitForURL(origin + 'index.html')
+    await touch.locator('[href="model-citizen.html"]').tap()
+    await touch.locator('.go').tap()
+    await touch.locator('#cv').tap({ position: { x: 190, y: 90 } })
+    assert.ok(await touch.evaluate(() => me.go !== null))
+    await touch.locator('[data-tab=goals]').tap()
+    assert.ok(await touch.locator('#panel').isVisible())
     // Storage can be disabled by privacy settings. Both games must remain playable.
     await touch.addInitScript(() => {
       Object.defineProperty(window, 'localStorage', { get() { throw new Error('Storage disabled') } })

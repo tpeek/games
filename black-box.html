@@ -138,7 +138,7 @@
   #boxes { text-align: right; }
   header { display:grid; grid-template-columns:1fr minmax(0,auto) 1fr; align-items:center; gap:6px; }
   .score { grid-column:2; display:grid; grid-template-columns:50px max-content 50px; align-items:baseline; justify-self:center; text-align:center; }
-  .score output { grid-column:2; max-width:calc(100vw - 344px); overflow-wrap:anywhere; font-size:clamp(20px,min(6vw,5vh),36px); line-height:1; font-weight:700; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+  .score output { grid-column:2; --room:calc(100vw - 344px); white-space:nowrap; font-size:min(36px, max(20px,min(6vw,5vh)), var(--room) / (var(--len,1) * .6)); line-height:1; font-weight:700; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
   .score span { grid-column:3; justify-self:start; margin-left:8px; font-size:13px; color:var(--muted); }
   #reset {
     justify-self: end; padding: 4px 10px; font: inherit; font-size: 0.8rem; font-weight: 600;
@@ -202,9 +202,9 @@
     #reset, .back { padding:5px; }
     .score span { font-size:12px; }
   }
-  @media (max-width:420px) {
+  @media (max-width:560px) {
     .score { grid-row:2; grid-column:1 / -1; }
-    .score output { max-width:calc(100vw - 128px); }
+    .score output { --room:calc(100vw - 128px); }
     .tools { grid-column:3; }
   }
   @media (max-height:560px), (max-width:480px) and (max-height:700px) {
@@ -351,6 +351,7 @@ for (const k in UPGRADES) {
 
 function render() {
   $("points").textContent = fmt(state.points);
+  $("points").style.setProperty("--len", $("points").textContent.length); // long scores shrink to fit
   $("left").textContent = `${fmt(count)} pixels left`;
   $("boxes").textContent = `boxes cleared: ${state.boxes}`;
   for (const k in UPGRADES) {
