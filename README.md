@@ -26,6 +26,17 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Visit [localhost:8000](http://localhost:8000). Press Ctrl+C in the terminal to stop the server.
 
+## Unfinished games
+
+On localhost, the homepage switches between **Finished** and **Unfinished**. The published site shows only finished games. This public repository includes the unfinished ones, but [_config.yml](_config.yml) tells GitHub Pages to leave them out.
+
+| Game | How to play |
+| --- | --- |
+| [Static Cling](static-cling.html) | 3D tag where the tagger is a monster that rips knitted monkeys in half, with cartoon purple blood. Hold either mouse button to grab whatever you aim at, then let go to fling yourself. WASD runs and Space jumps. On a phone, use the stick and the Grab and Jump buttons. Rounds and buttons found in the yard pay for outfits. Up to eight people can play online with a room code. |
+| [Model Citizen 3D](model-citizen-3d.html) | The same life in a 3D town you can walk, cycle or drive around. Move with the arrow keys, the on-screen stick or a tap, and drag to look around. Police chase what they can see, so break their line of sight to escape. |
+
+To add an unfinished game, put its card in [unfinished.html](unfinished.html), link its Games button to `index.html?view=unfinished`, and list the game and its preview in `_config.yml`. To finish one, move the card to `index.html`, link its Games button to `index.html`, remove it from `_config.yml` and add its URL to `sitemap.xml`. The tests check that these lists agree.
+
 Each game saves progress separately in browser local storage. Use the same browser profile and address to continue a game. Switching between a local file and a server can give you a separate save. Click **Reset** twice within three seconds to clear the current game's progress.
 
 ## Add a game
@@ -48,7 +59,9 @@ With Node 22, run `npm ci --ignore-scripts` once, then `npm test`. No browser or
 
 The [test harness](tests/game.mjs) loads each game's inline JavaScript into a fresh Node VM context. It controls time, random rolls and storage so tests can simulate an offline crop or a paused tab instantly. The browser suite covers the real DOM, focus and layout.
 
-Model Citizen builds its own HTML, so its tests use a [small DOM](tests/dom.mjs) made from the real page. One test plays random lives and fails if the game crashes, runs out of options or stops the clock.
+Both Model Citizen games build their own HTML, so their tests use a [small DOM](tests/dom.mjs) made from the real page. One test plays random lives and fails if the game crashes, runs out of options or stops the clock. The 3D tests also travel to every place on foot, by bike and by car, and replace WebGL with a stand-in that accepts every call. The browser suite compiles the real shaders.
+
+The Static Cling tests use the same stand-in. They check that bots can reach and leave every spot on the route map, and play whole rounds to confirm nobody leaves the yard. The online tests join several copies of the game through a stand-in broker and stand-in connections, so they never use the internet.
 
 [Game rules and coverage](.github/workflows/unit-tests.yml) runs separately from the browser and security checks. Run `npm ci --ignore-scripts` and `npm run coverage` to reproduce the CI check. Open `reports/coverage/index.html` for line-by-line results or download the unit-coverage artifact within 30 days.
 
@@ -116,8 +129,22 @@ Use the Node version in `.nvmrc`, run `npm ci --ignore-scripts`, then
 This runs linting, coverage, dependency audit, page budgets, keyboard tests,
 axe in both themes at 320 and 1280 pixels, and Chromium gameplay.
 Each offline page must load in one request. The limit is 32 KiB including inline scripts and CSS, with 64 KiB for Taking Shape to accommodate its embedded bird illustrations and 160 KiB for Model Citizen, which draws a whole street and holds all of its rules and writing.
+Model Citizen 3D has 208 KiB because it adds a renderer, a town and driving with no
+libraries. Without WebGL 2 it plays on a map instead.
+Static Cling has 160 KiB for its renderer, physics, bots, wardrobe and online rooms. It needs WebGL 2 and says so when it is missing.
 CI also exercises Firefox, WebKit, Chrome and Edge. Pages publishes the root
 of main. Keep the existing game URLs stable for bookmarks and saved progress.
+
+## Online play
+
+Static Cling goes online only after someone makes or joins a room. There is no game server.
+
+- **Finding each other:** three free public MQTT brokers (EMQX, HiveMQ and Mosquitto) pass on the first hello. It is encrypted with a key made from the room code. Any one of them is enough, but they are shared test services with no uptime promise.
+- **Playing:** browsers then connect directly to the host with WebRTC, using Cloudflare and Google STUN servers to find a route. The host's browser runs the round, so the room closes when the host leaves.
+- **Limits:** there is no relay server, so some school, work and mobile networks can't connect. Online play needs HTTPS or localhost.
+- **Privacy:** people in a room could find out each other's internet address. There is no public room list and no chat. Names are limited to 12 letters, numbers and simple marks.
+
+To try it on one computer, start the local server above and open the game in two windows.
 
 ## Traffic
 

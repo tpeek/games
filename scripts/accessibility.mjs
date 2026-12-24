@@ -2,6 +2,7 @@ import { chromium } from 'playwright'
 import { createRequire } from 'node:module'
 import { mkdir, writeFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
+import { stayHome } from './broker.mjs'
 
 const axe = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
 const results = []
@@ -13,7 +14,7 @@ try {
     page.on('pageerror', error => { console.error(error); process.exitCode = 1 })
 
     async function open(file) {
-      await page.goto(new URL('../' + file, import.meta.url).href)
+      await page.goto(new URL(file, new URL('../', import.meta.url)).href)
       await page.addScriptTag({ path: axe })
       assert.equal(await page.locator('html[data-dark]').count(), Number(theme === 'dark'))
     }
@@ -41,23 +42,63 @@ try {
     await scan('taking-shape')
     await page.locator('#answers button').first().click()
     await scan('taking-shape-answered')
-    await open('model-citizen.html')
-    await scan('model-citizen-start')
-    await page.click('.go')
-    await scan('model-citizen')
-    for (const tab of ['folk', 'goals', 'news']) {
-      await page.click('[data-tab=' + tab + ']')
-      await scan('model-citizen-' + tab)
+    for (const [life, tabs] of [['model-citizen', ['folk', 'goals', 'news']], ['model-citizen-3d', ['map', 'life', 'folk', 'goals', 'news']]]) {
+      await open(life + '.html')
+      await scan(life + '-start')
+      await page.click('.go')
+      await scan(life)
+      for (const tab of tabs) {
+        await page.click('[data-tab=' + tab + ']')
+        await scan(life + '-' + tab)
+      }
+      await page.evaluate(() => { wanted('rob', 900); next('arrest'); paint() })
+      await page.waitForSelector('#dlg[open]')
+      await scan(life + '-arrest')
+      await page.evaluate(() => { S.q = []; S.charges = []; S.heat = 0; goJail(3); paint(); if (narrow.matches) setTab('here') })
+      await scan(life + '-jail')
+      await page.evaluate(() => { S.jail = null; game('time', 'crime', 1) })
+      await scan(life + '-timing')
     }
-    await page.evaluate(() => { wanted('rob', 900); next('arrest'); paint() })
-    await page.waitForSelector('#dlg[open]')
-    await scan('model-citizen-arrest')
-    await page.evaluate(() => { S.q = []; S.charges = []; S.heat = 0; goJail(3); paint(); if (narrow.matches) setTab('here') })
-    await scan('model-citizen-jail')
-    await page.evaluate(() => { S.jail = null; game('time', 'crime', 1) })
-    await scan('model-citizen-timing')
+    await open('static-cling.html')
+    await scan('static-cling-menu')
+    await page.click('#dress')
+    await scan('static-cling-wardrobe')
+    await page.evaluate(() => { S.coins = 500 })
+    await page.locator('#items button').first().click()
+    await scan('static-cling-trying')
+    await page.click('#done')
+    await page.click('#play')
+    await page.waitForFunction(() => G.phase === 'play', null, { timeout: 60000 })
+    await scan('static-cling-playing')
+    await page.keyboard.press('p')
+    await scan('static-cling-paused')
+    await page.click('#resume')
+    await page.evaluate(() => { finish(); G.wait = 0 })
+    await page.waitForSelector('#result:visible')
+    await scan('static-cling-result')
+    await page.click('#quit')
+    await stayHome(page.context())
+    await open('static-cling.html')
+    await page.click('#friends')
+    await scan('static-cling-online')
+    await page.click('#knock [type=submit]')
+    await scan('static-cling-wrong-code')
+    await page.click('#make')
+    await page.waitForFunction(() => room?.open, null, { timeout: 30000 })
+    await scan('static-cling-room')
+    await page.click('#begin')
+    await page.waitForFunction(() => G.phase === 'play', null, { timeout: 60000 })
+    await page.keyboard.press('p')
+    await scan('static-cling-online-menu')
     await open('index.html')
     await scan('home')
+    // The unfinished list needs a localhost address, so hand it the real files.
+    await page.route('http://localhost/**', route => route.fulfill({ path: new URL(route.request().url()).pathname.slice(1) }))
+    await open('http://localhost/index.html')
+    await scan('home-localhost')
+    await open('http://localhost/index.html?view=unfinished')
+    await page.waitForSelector('#games a')
+    await scan('home-unfinished')
     for (const [game, file] of [['box', 'black-box.html'], ['garden', 'harvest.html']]) {
       await open(file)
       await scan(game)

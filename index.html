@@ -68,7 +68,7 @@ footer .coffee{min-width:44px;text-decoration:none}
 header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 h1{font-size:clamp(48px,8vw,84px);letter-spacing:-.065em;line-height:1;margin:0}
 h1:after{content:"";display:inline-block;width:.17em;height:.17em;margin-left:.08em;background:#2f4bff}
-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:30px 22px}
+#games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:30px 22px}
 a{color:inherit;text-decoration:none;display:block}
 .preview{aspect-ratio:1.8;display:grid;place-items:center;background:#b8c6ff;border:2px solid}
 .garden{background:#c2e3b6}
@@ -96,13 +96,19 @@ a:focus-visible{outline:3px solid;outline-offset:6px}
 .blink svg{width:80%}
 .birds svg{width:100%;display:block}
 .new{display:inline-block;vertical-align:middle;margin:-4px 0 0 4px;padding:4px 7px;background:#2543dc;color:#fff;font:700 12px/1 system-ui;letter-spacing:.06em;text-transform:uppercase}
+.status{display:flex;width:fit-content;margin-bottom:28px;border:2px solid}
+.status[hidden]{display:none}
+.status a{padding:11px 16px}
+.status [aria-current]{background:#16181b;color:#e4e7ea;outline-color:#2543dc}
+:root[data-dark] .status [aria-current]{background:#eef1f6;color:#15181e;outline-color:#9eb3ff}
 </style>
 </head>
 <body>
 <main>
 <header><h1>Games</h1><button type="button" id="theme" aria-label="Change theme">◐</button></header>
 <p class="intro">Free browser games by Tyler Peek. Play instantly and pick up where you left off in this browser.</p>
-<nav aria-label="Games">
+<nav id="status" class="status" hidden aria-label="Game status"><a href="index.html">Finished</a><a href="index.html?view=unfinished">Unfinished</a></nav>
+<nav id="games" aria-label="Games">
 <!-- Newest first. Move the New tag to the latest release. -->
 <a href="model-citizen.html">
 <div class="preview birds"><svg aria-hidden="true" viewBox="0 0 720 400"><path fill="#7cc3e8" d="M0 0h720v400H0z"/><path fill="#a9c3cf" d="M0 220l70-40 70 40 60-50 80 50 90-46 80 46 100-54 90 54 80-40v130H0z"/><path fill="#6f9a68" d="M0 296h720v30H0z"/><path fill="#e07a5f" d="M60 40h250v280H60z"/><path fill="#c9654d" d="M260 40h50v280h-50z"/><path fill="#fbe3d6" d="M52 30h266v14H52zM84 68h40v46H84zM144 68h40v46h-40zM204 68h40v46h-40zM84 142h40v46H84zM144 142h40v46h-40zM204 142h40v46h-40z"/><path fill="#4c8ba6" d="M88 72h32v38H88zM148 72h32v38h-32zM208 72h32v38h-32zM88 146h32v38H88zM208 146h32v38h-32z"/><path fill="#ffd98a" d="M148 146h32v38h-32z"/><path fill="#2f5d62" d="M156 236h52v84h-52z"/><path fill="#2a9d8f" d="M400 128h260v192H400z"/><path fill="#1f7f74" d="M608 128h52v192h-52z"/><path fill="#1c5f5a" d="M414 156h232v34H414z"/><path fill="#4c8ba6" d="M424 220h136v70H424z"/><path fill="#a63d40" d="M588 226h44v94h-44z"/><path fill="#fff6ee" d="M416 198h152l8 26H408z"/><path fill="#e8583c" d="M416 198h25l-4 26h-29zM466 198h26v26h-28zM517 198h25l5 26h-28z"/><path fill="#d8cbc4" d="M0 320h720v40H0z"/><path fill="#54525f" d="M0 360h720v40H0z"/><path fill="#e9dfd2" d="M30 378h70v5H30zM170 378h70v5h-70zM310 378h70v5h-70zM450 378h70v5h-70zM590 378h70v5h-70z"/><path fill="#2b3a52" d="M334 286h14l-4 54h-14zM350 286h14l8 54h-14z"/><path fill="#e8583c" d="M336 226q14-8 28 0l6 66h-40z"/><circle cx="351" cy="204" r="19" fill="#b97a4e"/><path fill="#1c1512" d="M332 208a20 20 0 0 1 36-14l-24 4z"/><path fill="#26407c" d="M242 234q14-8 28 0l6 60h-40z"/><path fill="#1c2a52" d="M240 288h14l-10 52h-14zM258 288h14l10 48-13 4zM236 188h40v12h-40z"/><circle cx="257" cy="212" r="19" fill="#e0a87e"/><path fill="#1c2a52" d="M237 190h42v14h-42zM268 200h24v5h-24z"/></svg></div>
@@ -155,6 +161,17 @@ rows.forEach((row,y)=>[...row].forEach((pixel,x)=>{
     flower.fillRect(x,y,1,1)
   }
 }))
+// Unfinished games show on localhost only. The published site leaves out their files as well (see _config.yml).
+if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+  const status = document.querySelector('#status'), games = document.querySelector('#games')
+  const unfinished = location.search === '?view=unfinished'
+  status.hidden = false
+  status.children[unfinished ? 1 : 0].setAttribute('aria-current', 'page')
+  if (unfinished) {
+    games.innerHTML = ''
+    fetch('unfinished.html').then(reply => reply.text()).then(cards => { games.innerHTML = cards })
+  }
+}
 </script>
 <script>
 if (location.origin === 'https://games.tylerpeek.com' &&

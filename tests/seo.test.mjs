@@ -4,7 +4,10 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { parse } from 'parse5'
 
 const base = 'https://games.tylerpeek.com/'
-const files = readdirSync('.').filter(file => file.endsWith('.html'))
+// unfinished.html only holds homepage cards. The rest of the list in _config.yml is games and their previews.
+const files = readdirSync('.').filter(file => file.endsWith('.html') && file !== 'unfinished.html')
+const unpublished = Array.from(readFileSync('_config.yml', 'utf8').matchAll(/^ {2}- (\S+)$/gm), match => match[1])
+const unfinished = files.filter(file => unpublished.includes(file)), published = files.filter(file => !unfinished.includes(file))
 const canonical = file => file === 'index.html' ? base : base + file
 
 function* elements(node) {
@@ -12,10 +15,20 @@ function* elements(node) {
   for (const child of node.childNodes ?? []) yield* elements(child)
 }
 
-test('sitemap lists each canonical page exactly once', () => {
+test('sitemap lists each published page exactly once', () => {
   const xml = readFileSync('sitemap.xml', 'utf8')
   const urls = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1])
-  assert.deepEqual(urls.sort(), files.map(canonical).sort())
+  assert.deepEqual(urls.sort(), published.map(canonical).sort())
+})
+
+test('finished games are on the homepage and unfinished ones stay off the published site', () => {
+  const links = html => Array.from(html.matchAll(/^<a href="([^"]+)">$/gm), match => match[1]).sort()
+  const home = readFileSync('index.html', 'utf8')
+  assert.deepEqual(links(home), published.filter(file => file !== 'index.html').sort())
+  assert.deepEqual(links(readFileSync('unfinished.html', 'utf8')), unfinished.toSorted())
+  assert.deepEqual(unpublished.toSorted(), ['unfinished.html', ...unfinished, ...unfinished.map(file => 'previews/' + file.replace('.html', '.png'))].sort())
+  assert.match(home, /<nav id="status" class="status" hidden /)
+  for (const file of published) for (const game of unfinished) assert.ok(!readFileSync(file, 'utf8').includes(game), file + ' mentions ' + game)
 })
 
 test('search and social metadata match the published pages and preview files', () => {

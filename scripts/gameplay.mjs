@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { engine, launch } from './browser.mjs'
+import { stayHome } from './broker.mjs'
 
 const browser = await launch()
 const origin = 'https://games.test/'
@@ -13,7 +14,7 @@ try {
   // Use the real files on one secure origin without accessing anyone's live saves.
   const serve = route => {
     const file = new URL(route.request().url()).pathname.slice(1)
-    return ['index.html', 'black-box.html', 'harvest.html', 'blinkthrough.html', 'taking-shape.html', 'model-citizen.html'].includes(file)
+    return ['index.html', 'black-box.html', 'harvest.html', 'blinkthrough.html', 'taking-shape.html', 'model-citizen.html', 'model-citizen-3d.html', 'static-cling.html', 'unfinished.html'].includes(file)
       ? route.fulfill({ path: file, contentType: 'text/html; charset=utf-8' })
       : route.abort()
   }
@@ -22,9 +23,9 @@ try {
   const click = selector => page.locator(selector).click()
   const score = () => page.locator('output').evaluate(el => Number(el.textContent.replace(/\D/g, '')))
   const dark = () => page.locator('html[data-dark]').count()
-  const navigate = async (selector, file) => {
+  const navigate = async (selector, file, base = origin) => {
     await click(selector)
-    await page.waitForURL(origin + file)
+    await page.waitForURL(base + file)
   }
   const reset = async () => {
     await click('#reset')
@@ -245,6 +246,131 @@ try {
     await navigate('[href="index.html"]', 'index.html')
     console.log('Model Citizen walking, work and saves passed')
 
+    // Unfinished games can be reached from the homepage in development, and nowhere else.
+    const drafts = 'index.html?view=unfinished', local = 'http://localhost/'
+    const cards = () => page.locator('#games h2').allTextContents()
+    await page.goto(origin + drafts)
+    assert.equal((await cards()).length, 5)
+    assert.ok(await page.locator('#status').isHidden())
+    await page.goto(local + 'index.html')
+    assert.equal((await cards()).length, 5)
+    assert.equal(await page.textContent('#status [aria-current]'), 'Finished')
+    await navigate('#status [href="' + drafts + '"]', drafts, local)
+    await page.waitForSelector('#games a')
+    assert.deepEqual(await cards(), ['Static Cling', 'Model Citizen 3D'])
+    assert.equal(await page.textContent('#status [aria-current]'), 'Unfinished')
+    await navigate('#status [href="index.html"]', 'index.html', local)
+    assert.equal((await cards()).length, 5)
+    await page.goBack()
+    console.log('Finished and unfinished lists passed')
+
+    // The 3D games compile shaders before they respond, which takes several seconds on a busy computer.
+    page.setDefaultTimeout(30000)
+    // The 3D town must compile its real shaders and draw, or fall back to the map.
+    await navigate('[href="model-citizen-3d.html"]', 'model-citizen-3d.html', local)
+    await page.fill('#name', 'Robin')
+    await page.keyboard.press('Enter')
+    await page.waitForSelector('#deck:visible')
+    await page.evaluate(() => { S.evAt = 1e9 })
+    const drawn = await page.evaluate(() => {
+      if (!gl) return 'map'
+      scene(performance.now(), 0)
+      const { width, height } = document.getElementById('cv'), pixels = new Uint8Array(width * height * 4)
+      gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels)
+      const colours = new Set()
+      for (let i = 0; i < pixels.length; i += 404) colours.add(pixels.slice(i, i + 3).join())
+      return gl.getProgramParameter(main.p, gl.LINK_STATUS) && !gl.getError() && colours.size
+    })
+    console.log('Model Citizen 3D drew', drawn, typeof drawn === 'number' ? 'colours' : '')
+    assert.ok(drawn === 'map' || drawn > 50)
+    const from = await page.evaluate(() => S.x)
+    await page.keyboard.down('ArrowUp')
+    await page.waitForFunction(x => S.x > x + 2, from, { timeout: 30000 })
+    await page.keyboard.up('ArrowUp')
+    await click('[data-tab=map]')
+    await click('#panel [data-go=home]')
+    await page.waitForFunction(() => here === 'home' && me.go === null, null, { timeout: 30000 })
+    await page.locator('[data-a$=":shower"]').press('Enter')
+    assert.ok(await page.evaluate(() => S.st.hygiene) > 90)
+    await page.evaluate(() => save())
+    await page.reload()
+    await page.waitForSelector('#deck:visible')
+    assert.equal(await page.evaluate(() => S.name), 'Robin')
+    await navigate('[href="' + drafts + '"]', drafts, local)
+    console.log('Model Citizen 3D drawing, walking and saves passed')
+
+    // Static Cling must compile its shaders, swing from real input and keep what you buy.
+    await navigate('[href="static-cling.html"]', 'static-cling.html', local)
+    const cling = await page.evaluate(() => {
+      if (!gl) return 'none'
+      const { width, height } = document.getElementById('cv'), pixels = new Uint8Array(width * height * 4)
+      scene(1, 0.05)
+      gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels)
+      const colours = new Set()
+      for (let i = 0; i < pixels.length; i += 404) colours.add(pixels.slice(i, i + 3).join())
+      return !gl.getError() && colours.size
+    })
+    console.log('Static Cling drew', cling, typeof cling === 'number' ? 'colours' : '')
+    if (cling === 'none') assert.ok(await page.locator('#nogl').isVisible())
+    else {
+      assert.ok(cling > 50)
+      await page.locator('#modes input[value=free]').check({ force: true })
+      await click('#play')
+      await page.waitForFunction(() => G.phase === 'play', null, { timeout: 60000 })
+      await page.evaluate(() => { me.p = [-20, 0, 9]; me.v = [0, 0, 0]; look.yaw = 0; look.pitch = 0.8 })
+      await page.waitForFunction(() => eyeNow.view.f[1] > 0.6, null, { timeout: 30000 })
+      await page.keyboard.down('q')
+      await page.waitForFunction(() => me.hands[0].on && me.p[1] > 1.5, null, { timeout: 30000 })
+      await page.keyboard.up('q')
+      assert.equal(await page.evaluate(() => me.hands[0].on), false)
+      await page.keyboard.press('p')
+      await click('#leave')
+      await page.evaluate(() => { S.coins = 60 })
+      await click('#dress')
+      await page.locator('#items button').first().click()
+      await click('#buy')
+      await click('#done')
+      await page.reload()
+      assert.deepEqual(await page.evaluate(() => [S.look.hat, S.look.shoe, S.coins, S.mode]), ['bobble', 'wellies', 15, 'free'])
+    }
+    await navigate('[href="' + drafts + '"]', drafts, local)
+    console.log('Static Cling drawing, swinging and wardrobe passed')
+
+    // Two players meet through a stand-in broker and play over a real connection.
+    // Other engines are left out because their Linux test builds may lack WebRTC.
+    if (typeof cling === 'number' && ['chromium', 'chrome', 'msedge'].includes(engine)) {
+      const club = await browser.newContext({ viewport: { width: 640, height: 480 } })
+      await club.route('**/*', serve)
+      await stayHome(club)
+      const players = []
+      for (const name of ['Ada', 'Ben']) {
+        const one = await club.newPage()
+        one.on('pageerror', error => errors.push(error.message))
+        await one.goto(origin + 'static-cling.html')
+        await one.click('#friends')
+        await one.fill('#nick', name)
+        players.push(one)
+      }
+      const [ada, ben] = players
+      activePage = ada
+      await ada.click('#make')
+      await ada.waitForFunction(() => room?.open, null, { timeout: 30000 })
+      await ben.fill('#code', await ada.textContent('#key'))
+      await ben.keyboard.press('Enter')
+      await ben.waitForFunction(() => room?.open, null, { timeout: 30000 })
+      await ada.click('#begin')
+      await ben.waitForFunction(() => G.phase === 'play', null, { timeout: 60000 })
+      assert.equal(await ben.evaluate(() => G.monkeys.length), 8)
+      await ben.evaluate(() => { me.p = [12, 0, 10]; me.v = [0, 0, 0] })
+      await ada.waitForFunction(() => { const s = G.monkeys.find(b => b.link); return s && Math.abs(s.p[0] - 12) < 1 && Math.abs(s.p[2] - 10) < 1 }, null, { timeout: 30000 })
+      await ada.close({ runBeforeUnload: false })
+      await ben.waitForFunction(() => room === null && panel === 'online', null, { timeout: 30000 })
+      assert.match(await ben.textContent('#status'), /host closed the room/)
+      await club.close()
+      activePage = page
+      console.log('Static Cling online room, shared round and goodbye passed')
+    }
+
     const touch = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } })
     activePage = touch
     await touch.context().route('**/*', serve)
@@ -264,6 +390,13 @@ try {
     await touch.locator('.go').tap()
     await touch.locator('#cv').tap({ position: { x: 190, y: 90 } })
     assert.ok(await touch.evaluate(() => me.go !== null))
+    await touch.locator('[data-tab=goals]').tap()
+    assert.ok(await touch.locator('#panel').isVisible())
+    await touch.goto(origin + 'model-citizen-3d.html')
+    await touch.locator('.go').tap()
+    const stood = await touch.evaluate(() => S.x)
+    await touch.locator('#cv').tap({ position: { x: 190, y: 250 } })
+    await touch.waitForFunction(x => S.x > x + 1, stood)
     await touch.locator('[data-tab=goals]').tap()
     assert.ok(await touch.locator('#panel').isVisible())
     // Storage can be disabled by privacy settings. Both games must remain playable.
