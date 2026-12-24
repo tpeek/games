@@ -394,9 +394,10 @@ try {
     assert.ok(await touch.locator('#panel').isVisible())
     await touch.goto(origin + 'model-citizen-3d.html')
     await touch.locator('.go').tap()
-    const stood = await touch.evaluate(() => S.x)
+    // Without WebGL 2 the tap lands on the map, so the walk can go in any direction.
+    const stood = await touch.evaluate(() => [S.x, S.z])
     await touch.locator('#cv').tap({ position: { x: 190, y: 250 } })
-    await touch.waitForFunction(x => S.x > x + 1, stood)
+    await touch.waitForFunction(([x, z]) => Math.hypot(S.x - x, S.z - z) > 1, stood)
     await touch.locator('[data-tab=goals]').tap()
     assert.ok(await touch.locator('#panel').isVisible())
     // Storage can be disabled by privacy settings. Both games must remain playable.
