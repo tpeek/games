@@ -9,7 +9,7 @@ export default [
         ...globals.node,
         ...globals.browser,
         ...Object.fromEntries(
-          'removePixels state render count gain renderPanel'
+          'removePixels state render count gain renderPanel S me busy save paint wanted next goJail game narrow setTab'
             .split(' ')
             .map((name) => [name, 'readonly']),
         ),

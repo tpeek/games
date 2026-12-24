@@ -41,6 +41,21 @@ try {
     await scan('taking-shape')
     await page.locator('#answers button').first().click()
     await scan('taking-shape-answered')
+    await open('model-citizen.html')
+    await scan('model-citizen-start')
+    await page.click('.go')
+    await scan('model-citizen')
+    for (const tab of ['folk', 'goals', 'news']) {
+      await page.click('[data-tab=' + tab + ']')
+      await scan('model-citizen-' + tab)
+    }
+    await page.evaluate(() => { wanted('rob', 900); next('arrest'); paint() })
+    await page.waitForSelector('#dlg[open]')
+    await scan('model-citizen-arrest')
+    await page.evaluate(() => { S.q = []; S.charges = []; S.heat = 0; goJail(3); paint(); if (narrow.matches) setTab('here') })
+    await scan('model-citizen-jail')
+    await page.evaluate(() => { S.jail = null; game('time', 'crime', 1) })
+    await scan('model-citizen-timing')
     await open('index.html')
     await scan('home')
     for (const [game, file] of [['box', 'black-box.html'], ['garden', 'harvest.html']]) {
