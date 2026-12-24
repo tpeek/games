@@ -394,8 +394,11 @@ try {
     assert.ok(await touch.locator('#panel').isVisible())
     await touch.goto(origin + 'model-citizen-3d.html')
     await touch.locator('.go').tap()
+    // The game ignores taps until the town is drawn, which takes many seconds without a graphics card.
+    await touch.waitForFunction(() => !gl || shot, null, { timeout: 60000 })
+    // Tapping a passer-by meets them instead of walking, so clear the street first.
     // Without WebGL 2 the tap lands on the map, so the walk can go in any direction.
-    const stood = await touch.evaluate(() => [S.x, S.z])
+    const stood = await touch.evaluate(() => { peds.length = 0; return [S.x, S.z] })
     await touch.locator('#cv').tap({ position: { x: 190, y: 250 } })
     await touch.waitForFunction(([x, z]) => Math.hypot(S.x - x, S.z - z) > 1, stood)
     await touch.locator('[data-tab=goals]').tap()
