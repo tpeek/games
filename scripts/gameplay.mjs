@@ -90,6 +90,24 @@ try {
     const pixels = () => page.locator('#cv').evaluate(c => c.getContext('2d')
       .getImageData(0, 0, 100, 100).data.filter((v, i) => i % 4 === 3 && v === 255).length)
     assert.equal(await pixels(), 9998)
+    // A long score must stay on one line beside or below the header buttons.
+    const viewport = page.viewportSize()
+    for (const width of [320, 421, 561, 640]) {
+      await page.setViewportSize({ width, height: 800 })
+      const lines = await page.evaluate(() => {
+        const { points } = state
+        state.points = 1234567890123
+        render()
+        const range = document.createRange()
+        range.selectNodeContents(document.querySelector('#points'))
+        const count = range.getClientRects().length
+        state.points = points
+        render()
+        return count
+      })
+      assert.equal(lines, 1, 'Points wrap at ' + width)
+    }
+    await page.setViewportSize(viewport)
     // Seed only the funding and near-completion states. Buy through the UI.
     await page.evaluate(() => { state.points = 100; render() })
     for (const button of await page.locator('.up').all()) await button.click()
@@ -147,7 +165,7 @@ try {
     await click('#harvestAll')
     assert.equal(await score(), before + 843)
     for (let i = 4; i < 8; i++) await panel.nth(i).click()
-    assert.deepEqual((await saved(gardenKey)).levels, { speed: 1, value: 1, lucky: 1 })
+    assert.deepEqual((await saved(gardenKey)).levels, { speed: 1, value: 1, lucky: 1, autoHarvest: 0, autoPlant: 0 })
     for (let i = 5; i < 16; i++) await panel.nth(4).click()
     assert.ok(await panel.nth(4).isDisabled())
     // At the lucky cap every payout must double, independent of randomness.
@@ -164,6 +182,36 @@ try {
     await page.waitForFunction(() => document.querySelectorAll('.ready').length === 16)
     await click('#harvestAll')
     assert.equal(await score(), planted + 16 * 840 * 2)
+    // A long balance must stay on one line beside or below the header buttons.
+    const size = page.viewportSize()
+    for (const width of [320, 421, 561, 640]) {
+      await page.setViewportSize({ width, height: 800 })
+      const lines = await page.evaluate(() => {
+        const { coins } = state
+        state.coins = 1234567890123
+        renderPanel()
+        const range = document.createRange()
+        range.selectNodeContents(document.querySelector('#coins'))
+        const count = range.getClientRects().length
+        state.coins = coins
+        renderPanel()
+        return count
+      })
+      assert.equal(lines, 1, 'Coins wrap at ' + width)
+    }
+    await page.setViewportSize(size)
+    // Both auto perks must run a full carrot cycle with no clicks on the garden.
+    await panel.nth(0).click()
+    await panel.nth(8).click()
+    await panel.nth(9).click()
+    const growing = () => page.evaluate(() => state.plots.filter(Boolean).map(p => p.crop))
+    await page.clock.runFor(10000)
+    assert.deepEqual(await growing(), [])
+    assert.equal(await score(), planted + 16 * 840 * 2 - 3000 - 1 + 8)
+    // The next planting waits 25 seconds after the first.
+    await page.clock.runFor(17000)
+    assert.deepEqual(await growing(), ['sprout'])
+    assert.equal(await score(), planted + 16 * 840 * 2 - 3000 - 2 + 8)
     await reset()
     assert.equal(await score(), 3)
     assert.equal(await page.locator('.plot').count(), 4)
