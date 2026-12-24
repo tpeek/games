@@ -67,7 +67,7 @@
   }
   header { display:grid; grid-template-columns:1fr minmax(0,auto) 1fr; align-items:center; gap:6px; }
   .score { grid-column:2; display:grid; grid-template-columns:50px max-content 50px; align-items:baseline; justify-self:center; text-align:center; }
-  .score output { grid-column:2; max-width:calc(100vw - 344px); overflow-wrap:anywhere; font-size:clamp(20px,min(6vw,5vh),36px); line-height:1; font-weight:700; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+  .score output { grid-column:2; --room:calc(100vw - 344px); white-space:nowrap; font-size:min(36px, max(20px,min(6vw,5vh)), var(--room) / (var(--len,1) * .6)); line-height:1; font-weight:700; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
   .score span { grid-column:3; justify-self:start; margin-left:8px; font-size:13px; color:var(--muted); }
   #reset { margin-left: auto; }
   button { font: inherit; color: inherit; border-radius: 0; cursor: pointer; }
@@ -81,21 +81,23 @@
   @media (orientation: landscape) { .game { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) clamp(240px, 30vw, 340px); } }
 
   .garden { min-height: 0; min-width: 0; container-type: size; display: grid; place-items: center; }
-  .stack { width: min(100cqw, calc(100cqh - 52px)); }
+  .stack { width: min(100cqw, calc(100cqh - 78px)); container-type: inline-size; }
   .grid { display: grid; gap: 6px; aspect-ratio: 1; grid-template-columns: repeat(var(--cols, 2), 1fr); grid-template-rows: repeat(var(--cols, 2), 1fr); }
   .plot { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; padding: 0; background: rgba(0,0,0,0.07); border: 2px solid var(--ink); overflow: hidden; touch-action: manipulation; user-select: none; -webkit-tap-highlight-color: transparent; }
   .plot:active { background: rgba(0,0,0,0.14); }
   .spr { display: none; width: 100%; height: 100%; min-height: 0; padding: 4px 4px 2px; object-fit: contain; image-rendering: pixelated; }
   .plot.ready { border-color: var(--accent); }
   .plot.ready .t { background: var(--accent); color: #fff; }
-  .t { padding: 3px 2px; font-size: clamp(0.7rem, 2.6vmin, 0.9rem); font-weight: 600; line-height: 1.2; text-align: center; color: var(--bg); background: var(--ink); font-variant-numeric: tabular-nums; }
+  .t { padding: 3px 0; font-size: min(clamp(0.7rem, 2.6vmin, 0.9rem), 20cqw / var(--cols, 2)); white-space: nowrap; font-weight: 600; line-height: 1.2; text-align: center; color: var(--bg); background: var(--ink); font-variant-numeric: tabular-nums; }
   .t.plus { position: absolute; inset: 0; display: grid; place-items: center; padding: 0; background: none; font-size: 1.75rem; font-weight: 300; color: var(--muted); }
   .plot.poor .t.plus { opacity: 0.35; }
+  .total { display: grid; justify-content: center; height: 18px; margin: 8px 0 0; font-size: 0.8125rem; line-height: 18px; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .actions { display: flex; gap: 8px; margin-top: 8px; height: 44px; }
-  .actions button { flex: 1; font-size: 0.9rem; }
+  .actions button { flex: 1; padding-inline: 4px; font-size: min(0.9rem, 7cqw); white-space: nowrap; }
 
   .panel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; min-height: 0; }
   @media (orientation: landscape) { .panel { align-content: center; } }
+  @media (orientation: portrait) { .panel { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); } }
   .b { display: grid; gap: 2px; min-width: 0; padding: clamp(6px, 1.2vh, 12px) clamp(8px, 2vw, 12px); text-align: left; background: transparent; border: 2px solid var(--ink); font-size: clamp(0.8rem, 2vh, 0.95rem); }
   .b:hover:not(:disabled):not(.sel) { background: var(--ink); color: var(--bg); }
   .b.sel { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -125,12 +127,12 @@
     #reset, .back { padding:5px; }
     .score span { font-size:12px; }
   }
-  @media (max-width:420px) {
+  @media (max-width:560px) {
     .score { grid-row:2; grid-column:1 / -1; }
-    .score output { max-width:calc(100vw - 128px); }
+    .score output { --room:calc(100vw - 128px); }
     .tools { grid-column:3; }
   }
-  @media (max-height:560px), (max-width:480px) and (max-height:700px) {
+  @media (max-height:560px), (max-width:560px) {
     body { overflow:auto; }
     main { height:auto; min-height:100dvh; grid-template-rows:auto auto; align-content:start; }
     .game { grid-template-columns:1fr; grid-template-rows:auto auto; }
@@ -158,6 +160,7 @@
     <section class="garden">
       <div class="stack">
         <div class="grid" id="grid"></div>
+        <p class="total" id="total"></p>
         <div class="actions">
           <button type="button" class="small" id="harvestAll">Harvest all</button>
           <button type="button" class="small" id="plantAll">Plant all</button>
@@ -172,9 +175,9 @@
 const SAVE_KEY = "dotgarden-save-v1", MAX_PLOTS = 16;
 const CROPS = [
   { id: "sprout", name: "Carrot",    plant: 1,   time: 5,   pay: 3,   unlock: 0 },
-  { id: "bud",    name: "Tomato",    plant: 6,   time: 20,  pay: 20,  unlock: 40 },
-  { id: "bloom",  name: "Sunflower", plant: 30,  time: 60,  pay: 120, unlock: 250 },
-  { id: "giant",  name: "Pumpkin",   plant: 150, time: 180, pay: 700, unlock: 1500 },
+  { id: "bud",    name: "Tomato",    plant: 5,   time: 20,  pay: 20,  unlock: 40 },
+  { id: "bloom",  name: "Sunflower", plant: 25,  time: 60,  pay: 120, unlock: 250 },
+  { id: "giant",  name: "Pumpkin",   plant: 125, time: 180, pay: 700, unlock: 1500 },
 ];
 
 // SPRITES START
@@ -220,6 +223,12 @@ const ICON_ART = {
   lucky: [ // four-leaf clover
     "..GG....GG..", ".GGGG..GGGG.", ".GGGGGGGGGG.", "..GGGggGGG..", "..GGGggGGG..", ".GGGGGGGGGG.",
     ".GGGG..GGGG.", "..GG.gg.GG..", ".....gg.....", "......g.....", ".....g......", E],
+  autoHarvest: [ // full basket
+    "....TTTT....", "..TT....TT..", ".T...GG...T.", ".T.rrGooG.T.", ".TrrrroooyT.", ".rrrroooyyy.",
+    "TTTTTTTTTTTT", "tTttTttTttTt", ".tTttTttTtt.", ".TttTttTttT.", "..tTttTttT..", "..TTTTTTTT.."],
+  autoPlant: [ // seedling between two seeds
+    E, "..GG....GG..", ".GGGG..GGGG.", "..GGGggGGG..", "....gggg....", ".tt..gg..tt.",
+    ".tT..gg..tT.", ".....gg.....", ".SssSssSssS.", "ssSssSssSssS", "sSssSssSssSs", E],
 };
 // SPRITES END
 
@@ -246,7 +255,7 @@ function drawSprite(canvas, id, stage) {
   x.drawImage(SPRITES[id][stage], 0, 0);
 }
 const crop = id => CROPS.find(c => c.id === id);
-const newState = () => ({ coins: 3, plots: [null, null, null, null], unlocked: { sprout: true }, selected: "sprout", levels: { speed: 0, value: 0, lucky: 0 } });
+const newState = () => ({ coins: 3, plots: [null, null, null, null], unlocked: { sprout: true }, selected: "sprout", levels: { speed: 0, value: 0, lucky: 0, autoHarvest: 0, autoPlant: 0 } });
 let state = newState();
 
 const pct = l => Math.round(100 * Math.pow(0.9, l));            // grow time %
@@ -254,6 +263,13 @@ const duration = c => Math.max(1000, Math.round(c.time * 1000 * Math.pow(0.9, st
 const payout = c => Math.round(c.pay * (100 + 20 * state.levels.value) / 100);
 const plotCost = n => Math.ceil(15 * Math.pow(1.8, n - 4));
 const upCost = (base, growth, l) => Math.ceil(base * Math.pow(growth, l));
+// Auto perks handle one plot as soon as they can, then wait: seconds to wait at each level
+const AUTO_SECONDS = [25, 20, 15, 10, 7, 5, 3, 2, 1, 0.5];
+const AUTO = {
+  autoHarvest: { name: "Auto harvest", verb: "Harvests a plot", from: ripeAt, run: autoHarvest },
+  autoPlant: { name: "Auto plant", verb: "Plants selected seed", from: plantableAt, run: autoPlant },
+};
+const autoCost = l => upCost(1500, 2, l);
 const fmt = n => Math.floor(n).toLocaleString();
 const fmtT = ms => { const s = Math.max(1, Math.ceil(ms / 1000)); return s < 60 ? s + "s" : Math.floor(s / 60) + "m" + (s % 60 ? " " + (s % 60) + "s" : ""); };
 const $ = id => document.getElementById(id);
@@ -279,10 +295,15 @@ function info(key) {
     const cost = upCost(60, 2, L.lucky), maxed = L.lucky >= 10;
     return { name: "Lucky harvests", desc: maxed ? "Every harvest pays double" : `Double pay chance ${L.lucky * 10}% → ${(L.lucky + 1) * 10}%`, cost: maxed ? "Maxed" : fmt(cost), disabled: maxed || state.coins < cost };
   }
+  if (AUTO[key]) {
+    const l = L[key], cost = autoCost(l), maxed = l >= AUTO_SECONDS.length;
+    const speeds = AUTO_SECONDS.slice(Math.max(0, l - 1), l + 1).map(s => s + "s").join(" → ");
+    return { name: AUTO[key].name, desc: AUTO[key].verb + " every " + speeds, cost: maxed ? "Maxed" : fmt(cost), disabled: maxed || state.coins < cost };
+  }
   const cost = upCost(40, 2.2, L.value);
   return { name: "Better harvests", desc: `Pay ${100 + 20 * L.value}% → ${100 + 20 * (L.value + 1)}%`, cost: fmt(cost), disabled: state.coins < cost };
 }
-const KEYS = [...CROPS.map(c => "crop:" + c.id), "plot", "speed", "value", "lucky"];
+const KEYS = [...CROPS.map(c => "crop:" + c.id), "plot", "speed", "value", "lucky", "autoHarvest", "autoPlant"];
 function setIcon(icon, art) {
   icon.hidden = !art;
   if (art) icon.src = art.toDataURL();
@@ -300,6 +321,9 @@ for (const k of KEYS) {
 }
 function renderPanel() {
   $("coins").textContent = fmt(state.coins);
+  $("coins").style.setProperty("--len", $("coins").textContent.length); // long balances shrink to fit
+  const c = crop(state.selected), n = state.plots.length;
+  $("total").textContent = `${c.name} × ${n} plots: costs ${fmt(c.plant * n)} · pays ${fmt(payout(c) * n)}`;
   for (const k of KEYS) {
     const i = info(k), b = btns[k];
     b.querySelector(".nm").textContent = i.name;
@@ -326,6 +350,8 @@ function act(key) {
     state.coins -= upCost(30, 2, state.levels.speed); state.levels.speed++;
   } else if (key === "lucky") {
     state.coins -= upCost(60, 2, state.levels.lucky); state.levels.lucky++;
+  } else if (AUTO[key]) {
+    state.coins -= autoCost(state.levels[key]); state.levels[key]++;
   } else {
     state.coins -= upCost(40, 2.2, state.levels.value); state.levels.value++;
   }
@@ -363,17 +389,16 @@ $("grid").addEventListener("click", e => {
   if (!p) plant(i); else harvest(i);
   refresh(); save();
 });
-function plant(i) {
+function plant(i, now = Date.now()) {
   const c = crop(state.selected);
   if (state.plots[i] || state.coins < c.plant) return false;
-  const now = Date.now();
   state.coins -= c.plant;
   state.plots[i] = { crop: c.id, start: now, readyAt: now + duration(c) };
   return true;
 }
-function harvest(i) {
+function harvest(i, now = Date.now()) {
   const p = state.plots[i];
-  if (!p || Date.now() < p.readyAt) return;
+  if (!p || now < p.readyAt) return;
   const lucky = Math.random() * 100 < state.levels.lucky * 10;
   state.coins += payout(crop(p.crop)) * (lucky ? 2 : 1);
   state.plots[i] = null;
@@ -391,6 +416,33 @@ $("harvestAll").onclick = () => applyAll($("harvestAll"), harvest);
 $("plantAll").onclick = () => applyAll($("plantAll"), plant);
 
 let previousReady = 0;
+// Auto perks run while the page is open. Browsers slow timers in background tabs,
+// so each run replays what was missed in order, up to two minutes.
+const AUTO_CATCHUP = 120000;
+const autoAt = { autoHarvest: -Infinity, autoPlant: -Infinity }; // when each perk last acted
+let autoClock = Date.now();
+const ripest = () => state.plots.filter(Boolean).sort((a, b) => a.readyAt - b.readyAt)[0];
+// The earliest time each perk has something to do, or Infinity
+function ripeAt() { return ripest()?.readyAt ?? Infinity; }
+function plantableAt() { return state.plots.includes(null) && state.coins >= crop(state.selected).plant ? 0 : Infinity; }
+function autoHarvest(now) {
+  harvest(state.plots.indexOf(ripest()), now);
+  previousReady = 0; // only announce harvests the player makes
+}
+function autoPlant(now) { plant(state.plots.indexOf(null), now); }
+function runAuto() {
+  const now = Date.now();
+  let at = Math.min(now, Math.max(autoClock, now - AUTO_CATCHUP)), acted = false, next;
+  autoClock = now;
+  for (const k in AUTO) autoAt[k] = state.levels[k] ? Math.min(now, autoAt[k]) : -Infinity;
+  const due = k => Math.max(at, autoAt[k] + AUTO_SECONDS[state.levels[k] - 1] * 1000, AUTO[k].from());
+  while ((next = Object.keys(AUTO).filter(k => due(k) <= now).sort((a, b) => due(a) - due(b))[0])) {
+    at = autoAt[next] = due(next);
+    AUTO[next].run(at);
+    acted = true;
+  }
+  if (acted) renderPanel();
+}
 function updatePlots() {
   const now = Date.now(), sel = crop(state.selected);
   let ready = 0, empty = 0;
@@ -418,7 +470,8 @@ function updatePlots() {
   // Never get stuck with no coins and nothing growing
   if (state.coins < 1 && ready === 0 && empty === state.plots.length) { state.coins = 1; renderPanel(); }
   if (ready > previousReady) {
-    $("feedback").textContent = ready + (ready === 1 ? " plot ready to harvest." : " plots ready to harvest.");
+    // Auto harvest would turn this into a constant stream of announcements
+    if (!state.levels.autoHarvest) $("feedback").textContent = ready + (ready === 1 ? " plot ready to harvest." : " plots ready to harvest.");
   } else if (!ready && previousReady) {
     $("feedback").textContent = "Harvest complete.";
   }
@@ -435,7 +488,7 @@ function load() {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY));
     if (!s) return;
     state = Object.assign(newState(), s);
-    state.levels = Object.assign({ speed: 0, value: 0, lucky: 0 }, s.levels);
+    state.levels = Object.assign(newState().levels, s.levels);
     state.plots = (s.plots || []).slice(0, MAX_PLOTS).map(p => p && crop(p.crop) ? p : null);
     while (state.plots.length < 4) state.plots.push(null);
     if (!crop(state.selected) || !state.unlocked[state.selected]) state.selected = "sprout";
@@ -457,7 +510,7 @@ reset.addEventListener("click", () => {
 load();
 buildGrid();
 refresh();
-setInterval(updatePlots, 200);
+setInterval(() => { runAuto(); updatePlots(); }, 200);
 setInterval(save, 5000);
 window.addEventListener("beforeunload", save);
 </script>
