@@ -53,7 +53,7 @@ try {
         'taking-shape.html': 64,
         'model-citizen.html': 160,
         'model-citizen-3d.html': 208,
-        'static-cling.html': 160,
+        'static-cling.html': 192,
       }[basename(file)] ?? 32
     assert.ok(bytes <= limit * 1024, basename(file) + ' exceeds ' + limit + ' KiB')
     await page.close()

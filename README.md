@@ -6,10 +6,11 @@
 
 [Roadmap and game ideas](ROADMAP.md)
 
-Five small browser games built with HTML, CSS, and vanilla JavaScript. Each game lives in a single file and runs without downloads, dependencies, or a build step.
+Six small browser games built with HTML, CSS, and vanilla JavaScript. Each game lives in a single file and runs without downloads, dependencies, or a build step.
 
 | Game | How to play |
 | --- | --- |
+| [Static Cling](static-cling.html) | 3D tag in a giant laundry yard, bathroom or cardboard city. The tagger is a gorilla soaked in red blood that rips knitted monkeys in half. They bleed cartoon purple, and have longer arms than gorillas. Hold either mouse button to grab whatever you aim at, then let go to fling yourself. WASD runs and Space jumps. On a phone, use the stick and the Grab and Jump buttons. Rounds and buttons found on the map pay for outfits. Up to eight people can play online with a room code. |
 | [Model Citizen](model-citizen.html) | Live on one main street. Walk with the arrow keys or tap, get a job, study, make friends and pay rent every seven days. Crimes show their odds first and can end in a chase, court, fines or jail. |
 | [Taking Shape](taking-shape.html) | Identify 50 birds as their shapes appear. Guess early for up to 100 points per bird. |
 | [Blinkthrough](blinkthrough.html) | Hold Space or touch the field to phase through walls. Release to recharge. Press P to pause and R to retry after a crash. |
@@ -32,7 +33,6 @@ On localhost, the homepage switches between **Finished** and **Unfinished**. The
 
 | Game | How to play |
 | --- | --- |
-| [Static Cling](static-cling.html) | 3D tag where the tagger is a monster that rips knitted monkeys in half, with cartoon purple blood. Hold either mouse button to grab whatever you aim at, then let go to fling yourself. WASD runs and Space jumps. On a phone, use the stick and the Grab and Jump buttons. Rounds and buttons found in the yard pay for outfits. Up to eight people can play online with a room code. |
 | [Model Citizen 3D](model-citizen-3d.html) | The same life in a 3D town you can walk, cycle or drive around. Move with the arrow keys, the on-screen stick or a tap, and drag to look around. Police chase what they can see, so break their line of sight to escape. |
 
 To add an unfinished game, put its card in [unfinished.html](unfinished.html), link its Games button to `index.html?view=unfinished`, and list the game and its preview in `_config.yml`. To finish one, move the card to `index.html`, link its Games button to `index.html`, remove it from `_config.yml` and add its URL to `sitemap.xml`. The tests check that these lists agree.
@@ -61,7 +61,7 @@ The [test harness](tests/game.mjs) loads each game's inline JavaScript into a fr
 
 Both Model Citizen games build their own HTML, so their tests use a [small DOM](tests/dom.mjs) made from the real page. One test plays random lives and fails if the game crashes, runs out of options or stops the clock. The 3D tests also travel to every place on foot, by bike and by car, and replace WebGL with a stand-in that accepts every call. The browser suite compiles the real shaders.
 
-The Static Cling tests use the same stand-in. They check that bots can reach and leave every spot on the route map, and play whole rounds to confirm nobody leaves the yard. The online tests join several copies of the game through a stand-in broker and stand-in connections, so they never use the internet.
+The Static Cling tests use the same stand-in. They check that bots can reach and leave every spot on the route map, and play whole rounds on all three maps to confirm nobody leaves them. The online tests join several copies of the game through a stand-in broker and stand-in connections, so they never use the internet.
 
 [Game rules and coverage](.github/workflows/unit-tests.yml) runs separately from the browser and security checks. Run `npm ci --ignore-scripts` and `npm run coverage` to reproduce the CI check. Open `reports/coverage/index.html` for line-by-line results or download the unit-coverage artifact within 30 days.
 
@@ -131,7 +131,7 @@ axe in both themes at 320 and 1280 pixels, and Chromium gameplay.
 Each offline page must load in one request. The limit is 32 KiB including inline scripts and CSS, with 64 KiB for Taking Shape to accommodate its embedded bird illustrations and 160 KiB for Model Citizen, which draws a whole street and holds all of its rules and writing.
 Model Citizen 3D has 208 KiB because it adds a renderer, a town and driving with no
 libraries. Without WebGL 2 it plays on a map instead.
-Static Cling has 160 KiB for its renderer, physics, bots, wardrobe and online rooms. It needs WebGL 2 and says so when it is missing.
+Static Cling has 192 KiB for its renderer, three maps, physics, bots, wardrobe and online rooms. It needs WebGL 2 and says so when it is missing.
 CI also exercises Firefox, WebKit, Chrome and Edge. Pages publishes the root
 of main. Keep the existing game URLs stable for bookmarks and saved progress.
 

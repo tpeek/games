@@ -6,12 +6,12 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Static Cling | 3D Monkey Tag Game by Tyler Peek</title>
-<meta name="description" content="Static Cling is a 3D game of tag for monkeys with stretchy arms. Swing around a giant laundry yard, escape lint monsters and play online with friends.">
+<meta name="description" content="Static Cling is a 3D game of tag for monkeys with stretchy arms. Swing around three giant maps, escape bloody gorillas and play online with friends.">
 <link rel="canonical" href="https://games.tylerpeek.com/static-cling.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Games by Tyler Peek">
 <meta property="og:title" content="Static Cling | 3D Monkey Tag Game by Tyler Peek">
-<meta property="og:description" content="Static Cling is a 3D game of tag for monkeys with stretchy arms. Swing around a giant laundry yard, escape lint monsters and play online with friends.">
+<meta property="og:description" content="Static Cling is a 3D game of tag for monkeys with stretchy arms. Swing around three giant maps, escape bloody gorillas and play online with friends.">
 <meta property="og:url" content="https://games.tylerpeek.com/static-cling.html">
 <meta property="og:image" content="https://games.tylerpeek.com/previews/static-cling.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="Knitted monkeys in costumes playing tag among giant washing lines and laundry">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Static Cling | 3D Monkey Tag Game by Tyler Peek">
-<meta name="twitter:description" content="Static Cling is a 3D game of tag for monkeys with stretchy arms. Swing around a giant laundry yard, escape lint monsters and play online with friends.">
+<meta name="twitter:description" content="Static Cling is a 3D game of tag for monkeys with stretchy arms. Swing around three giant maps, escape bloody gorillas and play online with friends.">
 <meta name="twitter:image" content="https://games.tylerpeek.com/previews/static-cling.png">
 <meta name="twitter:image:alt" content="Knitted monkeys in costumes playing tag among giant washing lines and laundry">
 <script>
@@ -119,11 +119,11 @@ legend{font-weight:700;padding:0;margin-bottom:6px}
 #clock{top:12px;left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:5px;background:#1b2150;border-radius:12px;padding:9px 16px 8px;outline:2px dashed #8f9bf5;outline-offset:-5px}
 #timer{font-size:30px;font-variant-numeric:tabular-nums}
 #pips{display:flex;gap:3px}#pips svg{width:17px;height:20px}
-#pips .z{color:#cf9bff}#pips .f{color:#7fe8cd}#pips .me{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
+#pips .z{color:#ff9d94}#pips .f{color:#7fe8cd}#pips .me{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
 #purse{top:12px;right:12px;background:#1b2150;border-radius:10px;padding:8px 12px;font-size:18px}
 #stop{top:12px;left:12px;pointer-events:auto;background:#1b2150;border-color:#fff}
 #state{width:max-content;left:50%;bottom:22px;transform:translateX(-50%);background:#0b5d50;border-radius:10px;padding:9px 16px;font-weight:800;text-align:center;max-width:calc(100vw - 24px)}
-#state.z{background:#6420b8}
+#state.z{background:#a3101c}
 #shout{left:50%;top:27%;transform:translate(-50%,-50%);font-size:clamp(40px,9vw,88px);text-align:center;text-shadow:0 3px 0 #1b2150,0 0 18px #1b2150;width:min(90vw,900px)}
 #feed{left:12px;bottom:22px;display:grid;gap:4px;font-size:14px;font-weight:700}
 #feed li{background:rgba(27,33,80,.86);border-radius:7px;padding:4px 9px;width:max-content;max-width:46vw}
@@ -131,12 +131,12 @@ legend{font-weight:700;padding:0;margin-bottom:6px}
 #dot.on{border:5px solid #fff;box-shadow:0 0 0 2px #1b2150}
 #dot.prey{border:5px solid var(--zap);box-shadow:0 0 0 2px #1b2150}
 #compass{left:50%;top:50%;width:0;height:0}
-#compass i{position:absolute;left:-11px;top:-86px;border:11px solid transparent;border-bottom:20px solid #b44dff;border-top:0;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #1b2150)}
+#compass i{position:absolute;left:-11px;top:-86px;border:11px solid transparent;border-bottom:20px solid #ff4a3d;border-top:0;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #1b2150)}
 #compass.f i{border-bottom-color:#7fe8cd}
 #tags{inset:0;overflow:hidden}
 #tags span{position:absolute;left:0;top:0;font-size:14px;font-weight:800;line-height:1;padding:4px 7px;border-radius:6px;background:#1b2150;color:#fff;white-space:nowrap}
-#tags .z{background:#6420b8}#tags .real{outline:2px solid #fff}
-#near{inset:0;box-shadow:inset 0 0 100px 26px #5a14b0;opacity:0}
+#tags .z{background:#a3101c}#tags .real{outline:2px solid #fff}
+#near{inset:0;box-shadow:inset 0 0 100px 26px #8f0d18;opacity:0}
 /* Blood on the glass: splashes and drips round the edges, so the middle stays playable. */
 #gore{inset:0;opacity:0;width:100%;height:100%}
 #touch{inset:0}
@@ -159,7 +159,7 @@ legend{font-weight:700;padding:0;margin-bottom:6px}
 @media (max-width:760px){
   .label,#closet{top:auto;bottom:10px;left:10px;transform:none;padding:20px;max-height:66dvh}
   #closet{height:58dvh}.keys{display:none}.note{min-height:0}.top{margin-bottom:10px}
-  #online{max-height:calc(100dvh - 20px)}#shout{top:34%}#purse{font-size:16px}
+  #home{max-height:73dvh}#online{max-height:calc(100dvh - 20px)}#shout{top:34%}#purse{font-size:16px}
 }
 @media (max-height:560px){.label,#closet{max-height:calc(100dvh - 20px);height:auto}#closet{height:calc(100dvh - 20px)}}
 </style>
@@ -188,13 +188,14 @@ legend{font-weight:700;padding:0;margin-bottom:6px}
 </div>
 
 <section id="home" class="label" aria-labelledby="title">
-  <div class="top"><a href="index.html?view=unfinished">← Games</a>
+  <div class="top"><a href="index.html">← Games</a>
     <button type="button" id="sound" class="icon" aria-label="Sound" aria-pressed="true"></button>
     <button type="button" id="theme" class="icon" aria-label="Change theme">◐</button></div>
   <h1 id="title">Static Cling</h1>
-  <p class="lead">You’re a knitted monkey with very stretchy arms. Grab, swing and fling yourself around the yard before a monster rips you in half.</p>
+  <p class="lead">You’re a knitted monkey with very stretchy arms. Grab, swing and fling yourself about before a gorilla rips you in half.</p>
   <p id="nogl" class="lead" hidden><b>This game needs WebGL 2 to draw in 3D.</b> Turn on hardware acceleration in your browser settings, or try another browser.</p>
   <form id="setup">
+    <fieldset><legend>Map</legend><div class="seg" id="maps"></div></fieldset>
     <fieldset><legend>Game</legend><div class="seg" id="modes"></div></fieldset>
     <p class="note" id="about"></p>
     <fieldset><legend>Other monkeys</legend><div class="seg" id="cycles"></div></fieldset>
@@ -214,7 +215,7 @@ legend{font-weight:700;padding:0;margin-bottom:6px}
 <section id="online" class="label" aria-labelledby="online-h" hidden>
   <h2 id="online-h">Play online</h2>
   <form id="knock"><div id="door">
-    <p class="lead">Up to eight monkeys can share a yard. Make a room and send friends the code, or type in theirs.</p>
+    <p class="lead">Up to eight monkeys can play together. Make a room and send friends the code, or type in theirs.</p>
     <label class="box">Your name<input type="text" id="nick" maxlength="12" autocomplete="off"></label>
     <div class="row"><button type="button" id="make" class="main">Make a room</button></div>
     <div class="row pair"><label class="box">Room code<input type="text" id="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button type="submit" class="side">Join</button></div>
@@ -224,6 +225,7 @@ legend{font-weight:700;padding:0;margin-bottom:6px}
     <div class="row pair"><p class="box">Room code<b id="key" class="big"></b></p><button type="button" id="invite" class="side"></button></div>
     <ul id="crew" aria-label="In this room"></ul>
     <div id="rules">
+      <fieldset><legend>Map</legend><div class="seg" id="maps2"></div></fieldset>
       <fieldset><legend>Game</legend><div class="seg" id="modes2"></div></fieldset>
       <fieldset><legend>Computer monkeys</legend><div class="seg" id="cycles2"></div></fieldset>
       <label class="tick"><input type="checkbox" id="fill" name="fill">Fill empty places with computer monkeys</label>
@@ -281,8 +283,8 @@ const rgb = hex => colours[hex] ??= [1, 3, 5].map(i => (parseInt(hex.slice(i, i 
 /* ---------- Instances. Everything drawn is one of a few shapes, placed, stretched and coloured. ---------- */
 const KINDS = ['box', 'pill', 'ball', 'cyl', 'cone', 'cup', 'dome', 'ring', 'sock', 'torso', 'tube', 'cloth', 'blade', 'star'], STRIDE = 20;
 const batch = () => Object.fromEntries(KINDS.map(k => [k, { n: 0, d: new Float32Array(STRIDE * 64) }]));
-const SMOOTH = 0, KNIT = 1, WEAVE = 2, WOOD = 3, LAWN = 4, BOARDS = 5, WICKER = 6, GLOW = 7, YARN = 8, MATTE = 9, SOCK = 10, GLASS = 11, BODY = 12;
-const PLAIN = 0, STRIPE = 1, CHECK = 2, SPOT = 3, ARGYLE = 4, ZIGZAG = 5, STARS = 6;
+const SMOOTH = 0, KNIT = 1, WEAVE = 2, WOOD = 3, LAWN = 4, BOARDS = 5, WICKER = 6, GLOW = 7, YARN = 8, MATTE = 9, SOCK = 10, GLASS = 11, BODY = 12, TILE = 13;
+const PLAIN = 0, STRIPE = 1, CHECK = 2, SPOT = 3, ARGYLE = 4, ZIGZAG = 5, STARS = 6, SOAK = 7, AIRY = 8;
 const fixed = batch(), live = batch(), glass = batch();
 let out = fixed;
 function emit(kind, p, q, s, r, a, mat = SMOOTH, b = a, pat = PLAIN, x = 0) {
@@ -357,10 +359,10 @@ function rope(a, b, drop, r = .07, col = WHITE, o = {}) {
 }
 const PEGS = [];
 const pegOn = p => { for (const s of [-1, 1]) ghost('box', add(p, [0, .05, s * .09]), [.11, .5, .07], PEG, { mat: WOOD, r: .03, turn: [s * .08] }); PEGS.push(p); };
-function sheet(x, top, z, w, h, a, b, pat) {
+function sheet(x, top, z, w, h, a, b, pat, turn = 0) {
   const at = [x, top - h, z];
-  emit('cloth', at, FLAT, [w, h, 1], 0, a, WEAVE, b, pat, .35); solid('box', at, [w, h, .09], { top: false });
-  for (const s of [-1, 0, 1]) pegOn([x + s * (w - .4), top, z]);
+  emit('cloth', at, yawed(turn), [w, h, 1], 0, a, WEAVE, b, pat, .35); solid('box', at, [w, h, .09], turn ? { top: false, turn: [0, turn] } : { top: false });
+  for (const s of [-1, 0, 1]) pegOn([x + s * (w - .4) * cos(turn), top, z - s * (w - .4) * sin(turn)]);
 }
 function shirt(x, top, z, a, b, pat) {
   sheet(x, top, z, 2.1, 2.6, a, b, pat);
@@ -416,6 +418,13 @@ function sunflower(x, z, h) {
   for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; emit('pill', add(top, [sin(a) * 1.15, cos(a) * 1.15, lean * .5]), euler(0, 0, -a), [.27, .62, .1], .1, SUN, MATTE); }
   emit('ball', add(top, [0, 0, lean * .5]), FLAT, [.8, .8, .32], 0, BARK, WICKER);
 }
+function basket(x0, z0) {
+  for (const [x, z, w, d] of [[0, 4, 5.8, .3], [0, -4, 5.8, .3], [5.5, 0, .3, 4], [-5.5, 0, .3, 4]]) { block('box', [x0 + x, 2.2, z0 + z], [w, 2.2, d], '#c98f52', { mat: WICKER, r: .15 }); ghost('box', [x0 + x, 4.35, z0 + z], [w + .1, .22, d + .12], BARK, { mat: WICKER, r: .15 }); }
+  for (const [x, z, r, c, p] of [[-2.6, 1, 2.3, SKY, STRIPE], [1.2, -1, 2.7, RED, SPOT], [3.2, 1.6, 1.9, SUN, PLAIN], [-2.4, -2, 1.9, MINT, CHECK], [.4, 2, 2, PLUM, STARS]]) block('ball', [x0 + x, r * .9, z0 + z], [r], c, { mat: WEAVE, b: WHITE, pat: p, bounce: 14 });
+}
+function jug(x, z, col, lid) {
+  block('cyl', [x, 2.6, z], [2, 2.6], col, { r: .4, top: false }); ghost('dome', [x, 5.1, z], [1.95, 1], col); block('cyl', [x, 6.3, z], [1, .7], lid, { r: .15 }); ghost('cyl', [x, 2.6, z], [2.03, 1.3], WHITE, { mat: MATTE }); ghost('ring', [x - 2.1, 3.3, z], [1.15, .1, 1.15], col, { r: .3, turn: [PI / 2] }); for (const [y, r] of [[2.9, .75], [2.1, .45], [3.5, .35]]) ghost('ball', [x + (y - 2.9), y, z + 1.75], [r], SKY, { mat: MATTE });
+}
 function buildYard() {
   emit('box', [0, -1, 0], FLAT, [190, 1, 190], 0, '#6fb04a', LAWN, '#4f9140');
   for (let i = 0; i < 9000; i++) {
@@ -461,9 +470,7 @@ function buildYard() {
   // Tub of suds
   block('cyl', [TUB[0], 1.1, TUB[1]], [4.4, 1.1], TIN, { r: .1, top: false }); solid('cyl', [TUB[0], 1.45, TUB[1]], [4.2, 1.45], { bounce: 15 }); ghost('ring', [TUB[0], 2.15, TUB[1]], [4.55, .1, 4.55], TIN, { r: .16 }); ghost('ring', [TUB[0], .9, TUB[1]], [4.5, .1, 4.5], TIN, { r: .09 });
   for (let i = 0; i < 46; i++) { const a = i * 2.4, r = sqrt(i / 46) * 3.7; ghost('ball', [TUB[0] + sin(a) * r, 2.1, TUB[1] + cos(a) * r], [.42 + rnd() * .36], '#fbfdff', { mat: MATTE }); }
-  // Laundry basket
-  for (const [x, z, w, d] of [[0, 4, 5.8, .3], [0, -4, 5.8, .3], [5.5, 0, .3, 4], [-5.5, 0, .3, 4]]) { block('box', [-25 + x, 2.2, -8 + z], [w, 2.2, d], '#c98f52', { mat: WICKER, r: .15 }); ghost('box', [-25 + x, 4.35, -8 + z], [w + .1, .22, d + .12], BARK, { mat: WICKER, r: .15 }); }
-  for (const [x, z, r, c, p] of [[-2.6, 1, 2.3, SKY, STRIPE], [1.2, -1, 2.7, RED, SPOT], [3.2, 1.6, 1.9, SUN, PLAIN], [-2.4, -2, 1.9, MINT, CHECK], [.4, 2, 2, PLUM, STARS]]) block('ball', [-25 + x, r * .9, -8 + z], [r], c, { mat: WEAVE, b: WHITE, pat: p, bounce: 14 });
+  basket(-25, -8);
   // Folded towels make bouncy steps.
   [[27.6, -13, 4.2, RED], [27.8, -13.2, 3.9, WHITE], [27.4, -13.3, 3.7, SKY], [27.9, -13.5, 3.4, SUN], [27.7, -13.4, 3.1, MINT]].forEach(([x, z, w, c], i) => block('box', [x, .55 + i * 1.1, z], [w, .54, w * .72], c, { mat: KNIT, r: .5, turn: [0, i * .06 - .1], bounce: i === 4 ? 16 : 0, b: WHITE, pat: i % 2 ? PLAIN : STRIPE }));
   [[31.4, 5, PINK], [31.2, 5.1, NAVY]].forEach(([x, z, c], i) => block('box', [x, .55 + i * 1.1, z], [2.8, .54, 2.1], c, { mat: KNIT, r: .5, turn: [0, .2 * i], bounce: i * 14 }));
@@ -474,7 +481,7 @@ function buildYard() {
   block('box', on([-4.4, 1.25, 0]), [2, .5, 1.15], TIN, { r: .25, turn: [0, tilt] }); block('box', on([-4.6, 2, 0]), [1.55, .5, .85], RED, { r: .35, turn: [0, tilt] }); { const a = on([-5.8, 2.4, 0]), b = on([-3.2, 2.4, 0]); tube(a, add(on([-4.6, 2.4, 0]), [0, 2, 0]), b, .24, RED); }
   // Soap, bottles, pegs, yarn, spools and pots
   carton(7.4, -10, [2.2, 3.1, 1.3], NAVY, SUN, .3); carton(11.4, -11.6, [1.7, 2.1, 1.2], RED, WHITE, -.25); carton(4.4, -6.6, [2.3, 1.1, 1.5], MINT, WHITE, .95, true);
-  block('cyl', [-10.6, 2.6, -9], [2, 2.6], TEAL, { r: .4, top: false }); ghost('dome', [-10.6, 5.1, -9], [1.95, 1], TEAL); block('cyl', [-10.6, 6.3, -9], [1, .7], SUN, { r: .15 }); ghost('cyl', [-10.6, 2.6, -9], [2.03, 1.3], WHITE, { mat: MATTE }); ghost('ring', [-12.7, 3.3, -9], [1.15, .1, 1.15], TEAL, { r: .3, turn: [PI / 2] }); for (const [y, r] of [[2.9, .75], [2.1, .45], [3.5, .35]]) ghost('ball', [-10.6 + (y - 2.9), y, -7.25], [r], SKY, { mat: MATTE });
+  jug(-10.6, -9, TEAL, SUN);
   standingPeg(-4.6, 9.6, 2.5, .5); standingPeg(5.6, 11.4, 3.3, -.4); standingPeg(-19.6, 2.2, 3, 1.1); standingPeg(25.8, 4.6, 2.3, 0); standingPeg(-8.8, -3.4, 1.8, .9);
   yarnBall(-13.4, 5.2, 2.6, RED); yarnBall(-17.2, 8.2, 1.5, SUN); yarnBall(12, 6.4, 2.1, PLUM); yarnBall(-32.6, 5.6, 2.2, TEAL);
   spool(24.4, -20.4, 2.1, 5.6, PINK); spool(-31, 21.6, 2.1, 7.2, NAVY); spool(-25.6, 22.6, 1.7, 3.4, MINT); spool(14.6, 22, 1.9, 4.2, RED); spool(20, 21, 1.5, 2.2, SUN);
@@ -487,8 +494,137 @@ function buildYard() {
   for (const [x, z, r, h, c] of [[-70, 70, 40, 15, '#7dbb5b'], [0, 96, 56, 20, '#8cc86a'], [74, 66, 42, 17, '#74b255'], [96, -10, 36, 13, '#86c263'], [-98, 0, 38, 15, '#86c263'], [-80, -70, 40, 16, '#74b255'], [84, -74, 40, 15, '#7dbb5b']]) emit('ball', [x, -2, z], FLAT, [r, h, r], 0, c, LAWN, '#4f9140');
   for (let i = 0; i < 44; i++) { const a = i / 44 * TAU, r = 48 + (i * 37 % 13), z = cos(a) * r; if (z > -30) emit('ball', [sin(a) * r * 1.1, 1.5, z], FLAT, [3 + i % 4, 3.4 + i % 3, 3 + i % 4], 0, ['#4f9140', '#5fa84c', '#47833c'][i % 3], LAWN, '#6fb04a'); }
   for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + .3, d = 105 + i % 3 * 14, y = 40 + i * 17 % 22; for (let j = -2; j < 3; j++) emit('ball', [sin(a) * d + cos(a) * j * 7, y - abs(j) * 1.4, cos(a) * d - sin(a) * j * 7], FLAT, [7 - abs(j) * 1.2, 4.6 - abs(j), 6 - abs(j)], 0, '#ffffff', MATTE, '#ffffff', PLAIN, .35); }
+  return { vent: VENT, tub: [TUB[0], 2, TUB[1]], stage: { p: [14.5, 0, 1.5], yaw: .55 }, live: rotary };
 }
-buildYard();
+/* ---------- Bath time ---------- */
+// A tiled wall. The airy pattern keeps walls from putting the whole room in shadow.
+const tiled = (at, size, a, b, o = {}) => block('box', at, size, a, { mat: TILE, b, pat: AIRY, r: 0, top: false, ...o });
+function stool(x, z, h, col) {
+  block('cyl', [x, h - .3, z], [2.7, .3], col, { mat: WOOD, r: .14 });
+  for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + .4, top = [x + sin(a) * 1.5, h - .5, z + cos(a) * 1.5], foot = [x + sin(a) * 2.3, .1, z + cos(a) * 2.3]; tube(top, blend(top, foot, .5), foot, .26, col, WOOD); solid('rope', top, .26, { end: foot }); }
+}
+const roll = (x, y, z) => { block('cyl', [x, y, z], [1.75, 1.4], WHITE, { mat: YARN, r: .12 }); ghost('cyl', [x, y + 1.38, z], [.62, .05], '#b98d62', { mat: MATTE }); };
+function duck(x, y, z, k, turn) {
+  const q = yawed(turn), at = v => add([x, y, z], qrot(q, mul(v, k)));
+  block('ball', at([0, .82, 0]), [k], SUN, { mat: SMOOTH, bounce: 13 }); block('ball', at([0, 2.1, .5]), [k * .62], SUN, { mat: SMOOTH });
+  emit('ball', at([0, 1.2, -.85]), qmul(q, euler(.7)), mul([.5, .22, .6], k), 0, SUN); emit('ball', at([0, 2, 1.12]), q, mul([.36, .12, .34], k), 0, '#ff8b2b');
+  for (const s of [-1, 1]) { emit('ball', at([s * .85, .95, -.1]), qmul(q, euler(.2, s * .2)), mul([.22, .42, .6], k), 0, '#f2b61d'); emit('ball', at([s * .26, 2.32, .98]), q, mul([.1, .13, .07], k), 0, '#1b2150'); }
+}
+function buildBath() {
+  emit('box', [0, -1, 0], FLAT, [38, 1, 28], 0, '#f1f5f4', TILE, '#8fb3bd');
+  for (const s of [-1, 1]) {
+    tiled([s * 36.8, 13, 0], [.4, 13, 27.2], '#ffc98f', '#ffc98f', { mat: MATTE }); tiled([0, 13, s * 26.8], [37.2, 13, .4], '#ffc98f', '#ffc98f', { mat: MATTE });
+    tiled([s * 36.38, 4.6, 0], [.06, 4.6, 26.4], '#8fd6cb', '#e8faf6', { ghost: true }); tiled([0, 4.6, s * 26.38], [36.4, 4.6, .06], '#8fd6cb', '#e8faf6', { ghost: true });
+    tiled([s * 36.3, 9.3, 0], [.14, .2, 26.4], TEAL, TEAL, { ghost: true, mat: SMOOTH }); tiled([0, 9.3, s * 26.3], [36.4, .2, .14], TEAL, TEAL, { ghost: true, mat: SMOOTH });
+  }
+  // The bath: four sides, a floor of foam to bounce on, gold feet and big taps.
+  for (const z of [-24, -12.3]) block('box', [-12, 4.5, z], [13.2, 3.7, .7], WHITE, { r: .5 }); for (const x of [-24.5, .5]) block('box', [x, 4.5, -18.1], [.7, 3.7, 6], WHITE, { r: .5 });
+  ghost('box', [-12, 1.3, -18.1], [12.6, .6, 6], WHITE, { r: .4 }); solid('box', [-12, 3.5, -18.1], [12, 2.5, 5.4], { bounce: 14 }); ghost('box', [-12, 3.3, -18.1], [12.2, 2.4, 5.5], '#8fd4ee');
+  for (let i = 0; i < 90; i++) { const x = (i * .618 % 1) * 23 - 11.5, z = (i * .381 + rnd() * .05) % 1 * 10 - 5; ghost('ball', [-12 + x, 5.6, -18.1 + z], [.7 + rnd() * .55], '#fbfdff', { mat: MATTE }); }
+  for (const x of [-23, -1]) for (const z of [-22.8, -13.4]) block('ball', [x, .75, z], [.85], '#f2b61d');
+  block('cyl', [2.9, 5.6, -18], [.75, 5.6], TIN, { r: .1 }); { const way = [[2.9, 10.8, -18], [2.6, 14.6, -18], [-1.6, 14.4, -18], [-2.4, 12.4, -18]]; for (let i = 0; i < 3; i++) { tube(way[i], blend(way[i], way[i + 1], .5), way[i + 1], .62, TIN); solid('rope', way[i], .62, { end: way[i + 1] }); ghost('ball', way[i + 1], [.62], TIN); } }
+  for (const [z, c] of [[-21.4, RED], [-14.8, SKY]]) { block('cyl', [2.7, 4.6, z], [.42, 4.6], TIN); for (const t of [0, PI / 2]) ghost('pill', [2.7, 9.3, z], [1.5, .3, .3], TIN, { r: .3, turn: [0, t] }); ghost('ball', [2.7, 9.6, z], [.5], c); }
+  // Curtain rail, held up at both ends
+  for (const x of [-26.2, 2.4]) block('cyl', [x, 8.6, -11.6], [.26, 8.6], TIN, { top: false }); tube([-26.2, 17.1, -11.6], [-12, 17.1, -11.6], [2.4, 17.1, -11.6], .2, TIN); solid('rope', [-26.2, 17.1, -11.6], .2, { end: [2.4, 17.1, -11.6] });
+  sheet(-20.6, 16.9, -11.6, 4.6, 3.9, WHITE, PINK, SPOT); sheet(-2.4, 16.9, -11.6, 3.8, 3.9, WHITE, PINK, SPOT);
+  duck(-17.6, 5.8, -18.4, 2.3, .9); duck(-5.6, 5.7, -20, 1.1, -.5);
+  // Steps up to the bath: a stool, soap and a sponge
+  stool(-18, -7.6, 4, '#e8a87c'); block('box', [-10.8, 1, -9], [2.5, 1, 1.6], PINK, { r: .85, turn: [0, .3] }); block('box', [-26.6, 1.3, -6.4], [3, 1.3, 2.1], SUN, { mat: WICKER, r: .35, turn: [0, -.3], bounce: 15 });
+  // Basin, mirror and toothbrushes
+  block('cyl', [15, 3.6, -21.6], [1.9, 3.6], WHITE, { r: .3, top: false }); ghost('cyl', [15, .4, -21.6], [2.7, .4], WHITE, { r: .2 }); block('box', [15, 8.3, -21.8], [6.6, 1.3, 4.3], WHITE, { r: .8 }); ghost('ball', [14.6, 9.62, -21.2], [3.1], '#a9dcf0'); ghost('ring', [14.6, 9.62, -21.2], [3.3, .1, 3.3], '#dfe9ee', { r: .22 });
+  block('cyl', [14.6, 11, -25], [.4, 1.5], TIN); tube([14.6, 12.4, -25], [14.6, 13.4, -23.6], [14.6, 12, -22.4], .36, TIN);
+  ghost('box', [15, 18.8, -26.3], [6.4, 4.7, .16], HONEY, { mat: WOOD, r: .1 }); ghost('box', [15, 18.8, -26.14], [5.9, 4.2, .08], '#a9d8ef'); for (const s of [-1, 1]) ghost('box', [15 + s * 1.2, 18.8 + s, -26.04], [.22, 2.6, .02], '#f4fbff', { mat: MATTE, turn: [0, 0, -.6] }); block('box', [15, 13.4, -25.3], [6.6, .22, 1.2], HONEY, { mat: WOOD, r: .06 });
+  block('cup', [20, 11, -23], [1.15, 1.5], TEAL); for (const [dx, a, c] of [[-.4, .16, RED], [.5, -.2, SUN]]) { const foot = [20 + dx, 10, -23], tip = [20 + dx - a * 9, 16.4, -23.4]; tube(foot, blend(foot, tip, .5), tip, .22, c); ghost('box', tip, [.26, .9, .5], WHITE, { mat: YARN, turn: [0, 0, a] }); }
+  // Toilet, with a lid to climb, and a tower of paper
+  block('cyl', [28, 1.6, -9], [1.9, 1.6], WHITE, { r: .3, top: false }); block('cyl', [27.6, 4, -9], [3.1, .95], WHITE, { r: .5 }); ghost('ring', [27.6, 4.95, -9], [2.35, .1, 2.35], PINK, { r: .42 }); ghost('cyl', [27.6, 4.9, -9], [2, .06], '#6fc4e6');
+  block('box', [33.6, 6.6, -9], [2, 3.4, 3.6], WHITE, { r: .4 }); ghost('cyl', [33.6, 10.05, -9], [.6, .1], TIN); block('box', [31, 7.6, -9], [.3, 2.8, 2.8], PINK, { r: .3, turn: [0, 0, .12], top: false });
+  for (const [x, y, z] of [[23.6, 1.4, 3.4], [27.4, 1.4, 4.6], [25.8, 1.4, .8], [25.6, 4.2, 3], [30.6, 1.4, -1.6]]) roll(x, y, z);
+  // Warm towel rail to climb
+  for (const z of [6.4, 18.6]) block('cyl', [34.6, 8, z], [.34, 8], TIN); for (const y of [3.4, 6.4, 9.4, 12.4, 15.6]) { const a = [34.6, y, 6.4], b = [34.6, y, 18.6]; tube(a, blend(a, b, .5), b, .26, TIN); solid('rope', a, .26, { end: b }); }
+  sheet(34.1, 12.4, 10, 2.6, 2.6, RED, WHITE, STRIPE, PI / 2); sheet(34.1, 15.6, 15.4, 2.4, 2.8, NAVY, SUN, STARS, PI / 2);
+  // Shelves and bottles on the left
+  block('box', [-34.4, 7.2, -.6], [1.9, .25, 4.6], HONEY, { mat: WOOD, r: .08 }); block('box', [-34.4, 11.6, 8.6], [1.9, .25, 5.2], HONEY, { mat: WOOD, r: .08 }); for (const [y, z] of [[7.2, -4], [7.2, 2.8], [11.6, 4.6], [11.6, 12.6]]) ghost('box', [-35, y - .9, z], [1.2, .9, .14], TIN, { r: .1 });
+  for (const [y, z, r, h, c] of [[7.45, -3, .9, 1.6, PINK], [7.45, 1.6, 1.1, 1.1, SUN], [11.85, 5.4, 1, 1.5, SKY], [11.85, 11.6, .8, 1.9, RED]]) { block('cyl', [-34.6, y + h, z], [r, h], c, { r: .3 }); ghost('cyl', [-34.6, y + h * 2 + .2, z], [r * .5, .3], WHITE, { r: .1 }); }
+  jug(-21, 13, PLUM, MINT); jug(-26.4, 15.6, PINK, WHITE); block('cyl', [-15.6, 1.6, 16.4], [1.7, 1.6], SKY, { r: .4 }); ghost('cyl', [-15.6, 3.3, 16.4], [1.2, .3], WHITE, { r: .1 });
+  basket(-28, 4);
+  // Bath mat, scales and folded flannels
+  ghost('box', [0, .05, 2], [8.4, .07, 6], '#ff9db8', { mat: KNIT, r: .06, b: WHITE, pat: STRIPE }); block('box', [12.8, .4, -4], [2.5, .4, 2.5], '#dbe7ee', { r: .2 }); ghost('cyl', [12.8, .82, -5], [1, .04], WHITE); ghost('box', [13.1, .88, -5], [.06, .02, .7], RED, { turn: [0, .6] });
+  [[14.6, 14, 3.4, MINT], [14.8, 13.8, 3.1, WHITE], [14.5, 14.1, 2.9, PINK], [14.7, 14, 2.6, SKY]].forEach(([x, z, w, c], i) => block('box', [x, .6 + i * 1.15, z], [w, .56, w * .75], c, { mat: KNIT, r: .5, turn: [0, .3 + i * .1], bounce: i === 3 ? 16 : 0, b: WHITE, pat: i % 2 ? PLAIN : STRIPE }));
+  // The hairdryer blows straight up.
+  block('cyl', [22.6, 1.5, 15.6], [2.2, 1.5], RED, { r: .5 }); ghost('ring', [22.6, 3, 15.6], [1.8, .1, 1.8], TIN, { r: .24 }); for (let i = -3; i < 4; i++) ghost('box', [22.6, 3.02, 15.6 + i * .46], [1.5 - abs(i) * .25, .05, .09], '#5b6577'); { const a = [24, 1.3, 16.4], b = [27.6, .9, 18.8]; tube(a, blend(a, b, .5), b, .85, RED); solid('rope', a, .85, { end: b }); tube(b, [31, .2, 22], [33, .2, 25.8], .16, '#2a2c44'); }
+  washer([-32.2, 3.3, 21], [3, 3.3, 2.5], PI / 2 + .35, true); washer([28.4, 3.3, -23], [3, 3.3, 2.5], 0, true);
+  // Washing lines right across the room
+  const line = (a, b, drop, list) => { const at = rope(a, b, drop); for (const [t, w, h, c, d, pat] of list) { const p = at(t); sheet(p[0], p[1], p[2], w, h, c, d, pat, -atan2(b[2] - a[2], b[0] - a[0])); } };
+  line([-35.8, 14, 17], [35.8, 14.6, 17], 1.2, [[.2, 3.6, 2.9, SUN, WHITE, CHECK], [.4, 4, 3.2, NAVY, WHITE, SPOT], [.6, 3.4, 2.8, WHITE, RED, STRIPE], [.78, 3.2, 2.7, MINT, NAVY, ZIGZAG]]);
+  line([2.4, 17, -11.6], [36, 15.4, -4], 1, [[.3, 3, 2.6, PLUM, SUN, STARS], [.62, 3.2, 2.6, WHITE, TEAL, ARGYLE]]);
+  // Window, and a string of lights round the room
+  ghost('box', [-12, 18.6, -26.3], [6.4, 4.8, .2], WHITE, { r: .1 }); ghost('box', [-12, 18.6, -26.1], [5.9, 4.3, .08], '#7cc6f2', { mat: MATTE }); for (const [w, h] of [[.12, 4.4], [6, .12]]) ghost('box', [-12, 18.6, -26], [w, h, .1], WHITE);
+  lights([-36, 19, -12], [0, 19.6, 4], 2); lights([0, 19.6, 4], [36, 19, -12], 2); lights([-36, 18, 24], [36, 18, 24], 3);
+  return { vent: [22.6, 15.6], tub: [-10, 5.8, -17.6], stage: { p: [-8, 0, 7], yaw: .2 }, air: [[.93, .84, .72], [.09, .08, .17]], live: t => { for (let i = 0; i < 3; i++) { const f = (t * .7 + i / 3) % 1; emit('ball', [-2.4, 11.6 - f * f * 5.8, -18], FLAT, [.16, .24, .16], 0, '#8fd4ee'); } } };
+}
+
+/* ---------- Box city ---------- */
+// A cardboard box with windows cut in it. Some are lit at night.
+function tower(x, z, w, h, d, i) {
+  const card = ['#cf9f68', '#bd8a55', '#dcb380'][i % 3]; block('box', [x, h, z], [w, h, d], card, { mat: MATTE, r: .07 });
+  ghost('box', [x, h, z], [w * .17, h + .025, d + .025], '#efdcb2', { mat: MATTE, r: .02 });
+  for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const wide = nx ? d : w, cols = max(1, floor(wide / 1.05)), rows = floor((h * 2 - 2.4) / 2.1), on = (u, y, s, c, o) => ghost('box', nx ? [x + nx * w, y, z + u] : [x + u, y, z + nz * d], nx ? [.05, s[1], s[0]] : [s[0], s[1], .05], c, o);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const lit = (c * 7 + r * 5 + i * 3 + nx + 1) % 3 === 0; on((c - (cols - 1) / 2) * 2, 3.5 + r * 2.1, [.44, .62], lit ? '#ffd98a' : '#5d3f2a', lit ? { mat: GLOW, x: .15 } : { mat: MATTE }); }
+    on(0, 1, [.62, 1], '#6e4a30', { mat: MATTE }); on(0, 2.15, [1, .1], [RED, TEAL, SUN, PLUM][(i + nx + nz + 1) % 4], { mat: MATTE });
+  }
+  if (h > 4) for (const s of [-1, 1]) ghost('box', [x + s * (w + .62), h * 2 - .28, z], [.75, .05, d * .94], card, { mat: MATTE, turn: [0, 0, s * -.5] });
+}
+const straw = (x, y, z, h, col) => { block('cyl', [x, y + h / 2, z], [.24, h / 2], WHITE, { b: col, pat: STRIPE, top: false }); return [x, y + h - .2, z]; };
+function ruler(at, half, turn, col) {
+  const q = yawed(turn); block('box', at, [half, .15, 1.15], col, { mat: WOOD, r: .04, turn: [0, turn] });
+  for (let i = 1; i < half * 2; i++) emit('box', add(at, qrot(q, [i - half, .155, i % 5 ? .92 : .8])), q, [.04, .01, i % 5 ? .22 : .34], 0, BARK, MATTE);
+}
+function crayon(x, z, h, col) { block('cyl', [x, h / 2, z], [.85, h / 2], col, { mat: MATTE }); emit('cone', [x, h + .65, z], FLAT, [.62, .7, .62], 0, col, MATTE); for (const y of [.12, .82]) ghost('cyl', [x, h * y, z], [.88, .14], '#2a2c44', { mat: MATTE }); }
+function pompom(x, z, h, r, col) { block('cyl', [x, h / 2, z], [.26, h / 2], BARK, { mat: WOOD, top: false }); block('ball', [x, h + r * .6, z], [r], col, { mat: YARN, bounce: 12 }); }
+function car(x, z, turn, col) {
+  const q = yawed(turn), at = v => add([x, 0, z], qrot(q, v)); block('box', at([0, 1.05, 0]), [2.5, .62, 1.3], col, { r: .35, turn: [0, turn] }); block('box', at([-.2, 2, 0]), [1.35, .55, 1.1], '#bfe4ff', { r: .35, turn: [0, turn] });
+  for (const a of [-1.5, 1.5]) for (const b of [-1.25, 1.25]) { emit('cyl', at([a, .55, b]), qmul(q, euler(PI / 2)), [.55, .2, .55], .08, '#2a2c44'); emit('cyl', at([a, .55, b * 1.13]), qmul(q, euler(PI / 2)), [.25, .1, .25], .02, SUN); }
+}
+function buildCity() {
+  emit('box', [0, -1, 0], FLAT, [90, 1, 90], 0, '#6f8fc4', LAWN, '#5f7db4');
+  // Roads drawn on the carpet, with a roundabout in the middle
+  for (const s of [[36, .03, 3.4], [3.4, .03, 26]]) ghost('box', [0, .02, s[0] > 9 ? 2 : 0], s, '#50546b', { mat: MATTE }); ghost('cyl', [0, .05, 2], [8.2, .03], '#50546b', { mat: MATTE }); block('cyl', [0, .3, 2], [3, .3], '#7fc06a', { mat: LAWN, b: '#5fa84c', r: .1 }); ghost('ring', [0, .3, 2], [3.05, .1, 3.05], WHITE, { r: .16 });
+  for (let i = 0; i < 8; i++) for (const s of [-1, 1]) { ghost('box', [s * (10 + i * 3.2), .06, 2], [.8, .02, .16], WHITE, { mat: MATTE }); if (i < 5) ghost('box', [0, .06, 2 + s * (10 + i * 3.2)], [.16, .02, .8], WHITE, { mat: MATTE }); }
+  // Skyscrapers
+  [[-11.6, -13.4, 3.6, 4, 3.6], [-19.4, -9.6, 3, 2.5, 3.2], [-27.4, -15.8, 4.2, 6.5, 4.2], [-19, -20.4, 3.4, 5, 3.2], [-30.6, -6.4, 2.8, 1.7, 2.8], [11.6, -13.4, 3.6, 4, 3.6], [19.6, -18.4, 3.6, 5.6, 4], [27.8, -19.6, 3.6, 8, 3.6], [27.4, -9.4, 3.4, 3.2, 3.2], [19.4, -9.4, 2.6, 1.6, 2.4], [11.6, -21.6, 3, 2.6, 2.6],
+    [-12.4, 14.2, 3.4, 2.9, 3.4], [-20.4, 18, 3.6, 4.6, 3.6], [-29, 15, 3.8, 6.6, 3.8], [-11.6, 21.8, 2.8, 1.6, 2.4], [-20.6, 10.4, 2.6, 1.5, 2.4], [12.4, 14, 3.4, 4.4, 3.4], [20.2, 20.4, 3.6, 2.6, 3.4], [28.2, 15, 3.8, 7.2, 3.8], [20.4, 11.4, 2.6, 1.6, 2.4]].forEach((t, i) => tower(...t, i));
+  // Rulers make bridges and diving boards.
+  ruler([0, 8.16, -13.4], 9.6, 0, SUN); ruler([-23.2, 10.16, -19.4], 3.6, .1, '#e9a13b'); ruler([24, 11.36, -17.4], 3.4, 0, '#e9a13b'); ruler([-24.6, 9.36, 17.2], 3.6, -.35, SUN); ruler([20.6, 8.96, 14.2], 5.4, 0, '#e9a13b');
+  // Washing lines from roof to roof
+  const roofs = [straw(-29, 13.2, 15, 2.6, RED), straw(28.2, 14.4, 15, 2.6, TEAL), straw(27.8, 16, -19.6, 2.4, PLUM), straw(-27.4, 13, -15.8, 2.8, NAVY)];
+  const lists = [[[.14, 2.6, 2.4, SUN, WHITE, SPOT], [.36, 3, 2.6, WHITE, RED, STRIPE], [.52, 3.2, 2.7, NAVY, SUN, STARS], [.7, 2.8, 2.5, PINK, WHITE, CHECK]], [[.3, 2.6, 2.4, MINT, NAVY, ZIGZAG], [.55, 2.8, 2.5, WHITE, TEAL, ARGYLE]], [[.3, 2.8, 2.5, RED, WHITE, SPOT], [.5, 3.2, 2.7, WHITE, NAVY, STRIPE], [.72, 2.6, 2.4, SKY, WHITE, CHECK]], [[.35, 2.6, 2.4, PLUM, SUN, STARS], [.62, 2.8, 2.5, SUN, RED, STRIPE]]];
+  roofs.forEach((a, i) => { const b = roofs[(i + 1) % 4], at = rope(a, b, 1.4); for (const [t, w, h, c, d, pat] of lists[i]) { const p = at(t); sheet(p[0], p[1], p[2], w, h, c, d, pat, -atan2(b[2] - a[2], b[0] - a[0])); } });
+  const cross = [straw(-12.4, 5.8, 14.2, 2.4, SUN), straw(-11.6, 8, -13.4, 2.4, RED), straw(12.4, 8.8, 14, 2.4, MINT), straw(11.6, 8, -13.4, 2.4, SKY)]; rope(cross[0], cross[1], .8); rope(cross[2], cross[3], .8); rope(cross[0], cross[2], .8);
+  // Paper cups for water tanks, building blocks, trees, cars and crayons
+  for (const [x, y, z, c] of [[-19.4, 10, -21.2, RED], [19.4, 11.2, -20, TEAL], [20.6, 5.2, 21.4, SUN]]) { block('cup', [x, y + 1.6, z], [1.4, 1.5], WHITE, { turn: [PI] }); ghost('cyl', [x, y + 1.5, z], [1.28, .5], c, { mat: MATTE }); }
+  for (const [x, y, z, c, b, p] of [[8.6, 1.2, -7.4, RED, WHITE, STARS], [-8.8, 1.2, 9.4, SUN, RED, SPOT], [-33.2, 1.3, 7.6, MINT, WHITE, STARS], [33.4, 1.3, -4.4, PINK, WHITE, SPOT], [33.2, 1.3, 9, NAVY, SUN, STARS], [33.3, 3.8, 9.2, SUN, WHITE, CHECK]]) block('box', [x, y, z], [y > 3 ? 1.1 : 1.25, 1.25, 1.25], c, { mat: WOOD, b, pat: p, r: .16, turn: [0, x * .1] });
+  for (const [x, z, h, r, c] of [[6.4, 9.6, 2.4, 1.7, '#5fa84c'], [-7.6, -7, 2.6, 1.8, '#74b255'], [6.4, 20.4, 2.6, 1.8, '#5fa84c'], [-6.2, 18.6, 3, 1.9, '#83c257'], [-33.4, -1.4 - .6, 2.4, 1.6, '#74b255'], [34, -13.6, 2.8, 1.5, '#5fa84c'], [-6, -20.4, 3, 1.9, '#5fa84c']]) pompom(x, z, h, r, c);
+  car(-20, 3.6, .05, RED); car(20.6, .6, PI + .1, TEAL); car(1.6, 14.6, PI / 2, SUN); crayon(-15.4, -4.4, 6, RED); crayon(15, 7.6, 7, NAVY); crayon(-23.6, 6.6, 5, SUN); crayon(22.4, -3.8, 5, MINT);
+  // A desk fan at the end of one road, a bowl of suds at the end of the other, and a way through at the ends of the long one
+  block('cyl', [0, .5, -22.2], [2.6, .5], TIN, { r: .2 }); ghost('ring', [0, 1.05, -22.2], [2.4, .1, 2.4], WHITE, { r: .14 }); for (const r of [.8, 1.6]) ghost('ring', [0, 1.3, -22.2], [r, .1, r], WHITE, { r: .06 });
+  block('cyl', [0, 1.1, 22.4], [2.8, 1.1], PINK, { r: .3, top: false }); solid('cyl', [0, 1.4, 22.4], [2.6, 1.4], { bounce: 15 }); for (let i = 0; i < 26; i++) { const a = i * 2.4, r = sqrt(i / 26) * 2.2; ghost('ball', [sin(a) * r, 2.1, 22.4 + cos(a) * r], [.4 + rnd() * .3], '#fbfdff', { mat: MATTE }); }
+  washer([-33.4, 3.3, 2], [3, 3.3, 2.5], PI / 2, true); washer([33.4, 3.3, 2], [3, 3.3, 2.5], -PI / 2, true);
+  // Books and a bed fence the city in.
+  const spines = [RED, NAVY, SUN, TEAL, PLUM, '#e98b5a', '#4c6fb8', MINT, '#a33c4f'];
+  const books = (a, b, turn, n) => { const mid = blend(a, b, .5), q = yawed(turn), long = gap(a, b) / 2; for (let x = -long, i = n; x < long; i++) { const w = .62 + i * 37 % 5 * .15, h = 4.4 + i * 23 % 7 * .4, at = add(mid, qrot(q, [x + w, 0, 0])); emit('box', add(at, [0, h, 0]), q, [w - .03, h, 1.1], .1, spines[i * 5 % 9], MATTE); for (const y of [.35, 1.75]) emit('box', add(at, [0, h * y, 0]), q, [w - .01, .14, 1.13], 0, '#f6e3b0', MATTE); x += w * 2; } solid('box', add(mid, [0, 5.2, 0]), [long, 5.2, 1.1], { turn: [0, turn], top: false }); };
+  books([-37.4, 0, -26], [-37.4, 0, 27], PI / 2, 1); books([37.4, 0, -26], [37.4, 0, 27], PI / 2, 4); books([-37, 0, 27.4], [37, 0, 27.4], 0, 2);
+  block('box', [0, 5.4, -31], [42, 5.4, 4.6], '#5f86d6', { mat: WEAVE, b: WHITE, pat: ARGYLE, r: .8, top: false }); for (const x of [-20, 20]) ghost('box', [x, 12, -36], [13, 2.6, 4], WHITE, { mat: WEAVE, r: 1.8, turn: [.3] }); ghost('box', [0, 14, -44], [44, 14, 1.4], HONEY, { mat: WOOD, r: .8 });
+  // The bedroom beyond
+  for (const [at, size] of [[[0, 34, -70], [90, 40, 1]], [[0, 34, 76], [90, 40, 1]], [[-84, 34, 0], [1, 40, 80]], [[84, 34, 0], [1, 40, 80]]]) emit('box', at, FLAT, size, 0, '#f0c9a8', MATTE, '#f0c9a8', AIRY);
+  ghost('box', [34, 42, -68.6], [17, 15, .5], WHITE, { mat: MATTE, r: .3 }); ghost('box', [34, 42, -68], [15.6, 13.6, .3], '#7cc6f2', { mat: MATTE }); for (const [w, h] of [[.5, 14], [16, .5]]) ghost('box', [34, 42, -67.6], [w, h, .3], WHITE); for (const s of [-1, 1]) emit('cloth', [34 + s * 19, 40, -66], FLAT, [5, 18, 1], 0, RED, WEAVE, WHITE, SPOT, .5);
+  ghost('box', [-34, 44, -68.6], [13, 10, .5], HONEY, { mat: WOOD, r: .2 }); ghost('box', [-34, 44, -68], [11.6, 8.6, .3], SKY, { mat: MATTE }); ghost('ball', [-34, 42, -67.6], [4.4], SUN, { mat: MATTE });
+  for (let i = 0; i < 26; i++) { const a = i / 26 * TAU; emit('star', [sin(a) * 80, 38 + i * 17 % 26, cos(a) * 66 + 3], euler(0, a, i), [1.7, 1.7, .3], 0, '#ffe9a8', GLOW); }
+  lights([-29, 12.8, 11], [-12.4, 5.6, 11], 1); lights([12.4, 8.6, 10.4], [28.2, 14, 11], 1); lights([-11.6, 7.8, -9.6], [11.6, 7.8, -9.6], 2); lights([27.8, 15.6, -15.8], [27.4, 6.2, -6], 1); lights([-27.4, 12.8, -11.4], [-30.6, 3.6, -3.4], 1);
+  return { vent: [0, -22.2], tub: [0, 2, 22.4], stage: { p: [10, 0, 2.5], yaw: 1.2 }, air: [[.95, .8, .66], [.1, .08, .18]], live: t => { for (let i = 0; i < 4; i++) { const a = t * 9 + i * PI / 2; emit('pill', [sin(a) * 1.15, 1.18, -22.2 + cos(a) * 1.15], euler(0, a, .35), [.45, .05, 1], .05, SKY); } } };
+}
+const MAPS = { yard: ['Washday', 'laundry yard', buildYard], bath: ['Bath time', 'bathroom', buildBath], city: ['Box city', 'cardboard city', buildCity] };
+let map = null, where = '';
 /* ---------- Renderer ---------- */
 const VERT = `#version 300 es
 precision highp float;
@@ -564,6 +700,9 @@ void main(){
     vec2 s=vec2(U.x*2.3,L.y);b=mix(A,B,print(pat,s*vec2(2.17,3.6)));b=mix(b,vec3(.85,.53,.27),edge(1.-length(vec2((U.x-.25)/.115,(L.y-.68)/.25))));b*=.55+.6*stitch(s,.082);wrap=.35;
     if(M.z<-.5){float g=within?1.:smoothstep(.13,.03,torn+.06*sin(U.x*44.)*sin(U.x*17.));b=mix(b,vec3(.2,.012,.36),g);gloss=.7*g;}
   }
+  // Fur soaked in wet blood: patches with runs below them. M.z says how much, and limbs get more towards the end.
+  if(pat==7){vec2 p=kind==1?vec2(U.x,L.y*1.6):q;p+=A.rg*90.;float g=vn(p*2.6)*.6+vn(p*vec2(8.,1.7))*.3+vn(p*17.)*.1;g=smoothstep(.0,.05,g-.78+M.z*.56+(kind==1?(L.y-.6)*.3:0.));b=mix(b,B*(.5+.7*vn(p*5.)),g);gloss=max(gloss,.75*g);}
+  if(mat==13){vec2 g=abs(fract(q*.3)-.5);b=mix(A*(.96+.06*h2(floor(q*.3))),B,edge(max(g.x,g.y)-.475));gloss=.3;}
   if(mat==11){float f=pow(1.-max(dot(n,v),0.),2.2),h=pow(max(dot(reflect(-sun,n),v),0.),40.);vec3 c=mix(A,B,.5+.5*sin(n.y*5.+n.x*3.+T));o=vec4(pow(c,vec3(.4545)),clamp(.1+f*.75+h,0.,1.));return;}
   float nl=clamp((dot(n,sun)+wrap)/(1.+wrap),0.,1.),s=nl>0.?lit(nl):0.;
   float ao=mat==4?1.:mix(.72,1.,smoothstep(0.,1.6,W.y));
@@ -635,7 +774,7 @@ function uni(P, values) {
   }
 }
 function setUp() {
-  main = program(VERT, FRAG); dark = program(VERT, '#version 300 es\nprecision highp float;in vec2 U;flat in vec3 M;' + TEAR + 'void main(){if(M.x>11.5&&M.z<-.5&&tear()<0.)discard;}'); sky = program(SKYV, SKYF); nothing = gl.createVertexArray();
+  main = program(VERT, FRAG); dark = program(VERT, '#version 300 es\nprecision highp float;in vec2 U;flat in vec3 M;' + TEAR + 'void main(){if(M.y>7.5||M.x>11.5&&M.z<-.5&&tear()<0.)discard;}'); sky = program(SKYV, SKYF); nothing = gl.createVertexArray();
   for (const k of KINDS) {
     const v = SHAPES[k](), shape = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, shape); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
     meshes[k] = { n: v.length / 8, sets: new Map() };
@@ -660,7 +799,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)'), isNight = () => doc
 let night = 0;
 const mood = () => ({
   night, sun: unit(blend([.52, .78, .5], [-.45, .72, .42], night)), warm: blend([2.35, 2.05, 1.62], [.3, .36, .62], night), up: blend([.62, .74, .9], [.13, .16, .36], night), down: blend([.4, .42, .3], [.07, .08, .17], night),
-  haze: blend([.72, .82, .8], [.045, .06, .17], night),
+  haze: map.air ? blend(...map.air, night) : blend([.72, .82, .8], [.045, .06, .17], night),
 });
 const NOLAMPS = Array(18).fill(0);
 let lampSpots = NOLAMPS;
@@ -674,7 +813,7 @@ function render(cam, t, feet) {
   }
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(nothing);
-  uni(sky, { fw: cam.view.f, rt: mul(cam.view.x, cam.t * W / H), hi: mul(cam.view.y, cam.t), shift: [cam.sx, cam.sy], top: blend([.33, .67, .88], [.07, .08, .24], night), haze: M.haze, sun: M.sun, night, T: base.T }); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST);
+  uni(sky, { fw: cam.view.f, rt: mul(cam.view.x, cam.t * W / H), hi: mul(cam.view.y, cam.t), shift: [cam.sx, cam.sy], top: map.air ? M.haze.map(v => v ** .4545) : blend([.33, .67, .88], [.07, .08, .24], night), haze: M.haze, sun: map.air ? [0, -1, 0] : M.sun, night: map.air ? 0 : night, T: base.T }); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST);
   uni(main, { ...base, VP: V, LP: L, eye: cam.view.e, feet, lamp: lampSpots, shade: 0, soft: simple ? 0 : 1, plain: 0 }); drawSet(main, fixed, simple ? 'blade' : ''); drawSet(main, live);
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); drawSet(main, glass); gl.depthMask(true); gl.disable(gl.BLEND);
 }
@@ -683,9 +822,9 @@ const YARNS = { cocoa: ['Cocoa', 0, '#82502f', '#edbe8c'], cherry: ['Cherry', 0,
 const KNITS = { plain: ['Plain', 0, PLAIN], stripe: ['Stripes', 0, STRIPE], spot: ['Spots', 15, SPOT], check: ['Check', 20, CHECK], argyle: ['Argyle', 25, ARGYLE], zigzag: ['Zigzag', 25, ZIGZAG], stars: ['Stars', 35, STARS] };
 let F = { p: [0, 0, 0], q: FLAT, s: [1, 1, 1] };
 const spot = v => add(F.p, qrot(F.q, [v[0] * F.s[0], v[1] * F.s[1], v[2] * F.s[2]]));
-// k makes everything in a frame bigger or smaller, which is how monsters grow.
+// k makes everything in a frame bigger or smaller, which is how gorillas grow.
 const put = (kind, at, size, col, o = {}) => emit(kind, spot(at), o.q ? qmul(F.q, o.q) : o.turn ? qmul(F.q, euler(...o.turn)) : F.q, F.k ? mul(size, F.k) : size, (o.r ?? 0) * (F.k ?? 1), col, o.mat, o.b, o.pat, o.x);
-const line = (a, b, c, r, col, o = {}) => tube(spot(a), spot(b), spot(c), r * (F.k ?? 1), col, o.mat, o.b, o.pat, o.taper);
+const line = (a, b, c, r, col, o = {}) => tube(spot(a), spot(b), spot(c), r * (F.k ?? 1), col, o.mat, o.b, o.pat, o.taper, o.x);
 const pill = (at, size, col, o = {}) => put('pill', at, size, col, { r: min(...size), ...o });
 const inside = (at, turn, fn, k = 1) => { const old = F; F = { p: spot(at), q: qmul(F.q, euler(...turn)), s: mul(F.s, k), k: (F.k ?? 1) * k }; fn(); F = old; };
 const FUR = { mat: KNIT }, SKIN = '#edbe8c', FELT = { mat: MATTE };
@@ -758,11 +897,11 @@ function pose(s) { F = { p: s.p, q: qmul(yawed(s.yaw), euler(s.lean, 0, s.roll))
 // Where a hand rests when it isn't holding anything: swinging while running, trailing while flying.
 function restHand(s, i, t) {
   const k = i ? 1 : -1, w = s.wind, beat = sin(s.gait * 1 + i * PI);
-  if (s.charged) return spot([k * (.62 + sin(t * 3 + i) * .06), 1.5 + sin(t * 5 + i * 2) * .12 + beat * .1 * w, 1.2]);
-  if (s.air > .1) return spot([k * (.72 + w * .2), 1.1 + clamp(-s.v[1] * .05, -.35, .7), -.15 - w * .75]);
-  return spot([k * (.52 + w * .12), .5 + w * .35 + sin(t * 2 + i) * .03, beat * .55 * w + .1 - w * .25]);
+  if (s.charged) return spot([k * (.78 + sin(t * 3 + i) * .05), 1.3 + sin(t * 4 + i * 2) * .1 - w * .85 + max(0, beat) * .55 * w, 1.05 - beat * .55 * w]);
+  if (s.air > .1) return spot([k * (.72 + w * .2), 1.1 + clamp(-s.v[1] * .05, -.35, .7), -.2 - w * 1.1]);
+  return spot([k * (.58 + w * .16), .34 + w * .4 + sin(t * 2 + i) * .03, beat * .8 * w + .1 - w * .25]);
 }
-const GORE = '#7a1fd6', DARKGORE = '#4b0f96', LINT = ['#33204a', '#46305f', '#2a1a40', '#5a3f78'];
+const GORE = '#7a1fd6', DARKGORE = '#4b0f96', BLOOD = '#a00711', FURS = ['#30323e', '#3d404e', '#23242e'], HIDE = '#4a4653';
 // A few numbers that jump about several times a second, for sparks. Slower when motion is reduced.
 const jitter = t => { const beat = floor(t * (calm.matches ? 1 : 7)); return i => { const v = sin(beat * 12.9 + i * 78.2) * 43758.5; return v - floor(v); }; };
 function drawFace(s, t, dead) {
@@ -803,38 +942,51 @@ function drawTorn(s, t) {
   half(low, .5); put('ball', [0, .71, 0], [.34, .09, .34], DARKGORE); threads(.74, 1); drawTail(s, t * 3, a, b, limb);
   for (const k of [-1, 1]) drawLeg(s, t, k, [k * .19, 0, sin(t * 16 + k) * .16], [k * .24, .3, 0], 0, a);
 }
-// The monster: a beast of dryer lint with a zip for a mouth, odd button eyes and coat-hanger claws.
-const SHAG = Array.from({ length: 58 }, (_, i) => { const y = 1 - (i + .5) / 29, r = sqrt(1 - y * y), a = i * 2.39996; return [sin(a) * r, y, cos(a) * r]; }).filter(([x, y, z]) => !(z > .45 && y > -.45 && abs(x) < .75));
+// The gorilla: heavy shoulders, a silver back and long arms, soaked in red.
 const aimUp = d => { const a = atan2(d[0], d[2]) / 2, b = Math.acos(clamp(d[1], -1, 1)) / 2; return qmul([0, sin(a), 0, cos(a)], [sin(b), 0, 0, cos(b)]); };
-function drawMonster(s, t, bare) {
+const TUFTS = Array.from({ length: 44 }, (_, i) => { const y = 1 - (i + .5) / 22, r = sqrt(1 - y * y), a = i * 2.39996; return [sin(a) * r, y, cos(a) * r]; }).filter(([, y, z]) => z < .2 && y > -.6);
+const soaked = (x, mat = KNIT) => ({ mat, b: BLOOD, pat: SOAK, x });
+function drawGorilla(s, t, bare) {
   const size = 1.12 * max(.02, s.charge), pace = s.gait, run = s.air > .1 ? 0 : s.wind, heave = sin(t * 3.4 + pace) * .03;
   pose(s); F = { p: add(F.p, [0, s.air > .1 ? 0 : abs(sin(pace)) * .1 * s.wind, 0]), q: F.q, s: mul(F.s, size), k: size };
   if (!bare) {
-    put('ball', [0, 1.14, 0], [.7, .86 + heave, .62], LINT[0], { mat: YARN });
-    SHAG.forEach((d, i) => { const w = sin(t * 5 + i * 1.7) * .05, droop = unit([d[0] + w, d[1] * .8 - .35, d[2] + w]); put('cone', [d[0] * .74, 1.14 + d[1] * (.9 + heave), d[2] * .66], [.13 + i % 3 * .02, .22 + i % 4 * .04, .13], LINT[i % 4], { mat: MATTE, q: aimUp(droop) }); });
-    // Zip mouth: teeth above and below, a glowing throat and a dangling pull.
-    const gape = .17 + abs(sin(t * 4 + pace * .3)) * .07 + (s.air > .1 ? .12 : 0);
-    put('ball', [0, .96, .44], [.52, gape + .08, .24], TIN); put('ball', [0, .96, .47], [.47, gape + .03, .24], '#1d0430', { mat: MATTE }); put('ball', [0, .96, .6], [.24, gape * .5, .12], '#b13bff', { mat: GLOW });
-    for (let i = -4; i < 5; i++) { const x = i * .1, arch = sqrt(1 - (x / .5) ** 2) * gape, z = .7 - x * x * .55; for (const w of [-1, 1]) put('cone', [x + (w > 0 ? .025 : -.025), .96 + w * (arch - .03), z], [.05, .085, .04], '#e6ebf2', { turn: [w > 0 ? PI : 0] }); }
-    put('box', [.5, .9, .52], [.05, .07, .05], TIN, { r: .02 }); put('box', [.55, .74 + sin(t * 6) * .01, .54], [.04, .12, .015], SUN, { r: .012, turn: [0, 0, .25 + sin(t * 5) * .2] });
-    for (const [x, y, z, r, c] of [[-.27, 1.52, .5, .19, '#ffd42e'], [.2, 1.6, .48, .25, '#ff5a3c'], [-.06, 1.88, .32, .12, '#c6ec3a']]) { const lid = s.blink < .12 ? .15 : 1, q = euler(PI / 2 - .25); put('cyl', [x, y, z], [r, .06, r * lid], c, { q, r: .03 }); for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) put('ball', [x + u * r * .3, y + v * r * .3 * lid, z + .06 - v * r * .08], [r * .15, r * .15 * lid, .03], '#1d0430'); }
-    line([-.4, 1.9, .44], [-.25, 1.78, .56], [-.08, 1.66, .56], .055, LINT[2], { taper: .6 }); line([.5, 2.02, .36], [.3, 1.92, .54], [.06, 1.76, .56], .055, LINT[2], { taper: .6 });
-    for (const k of [-1, 1]) { line([k * .4, 1.72, 0], [k * .85, 2, 0], [k * .72, 2.34, .06], .05, TIN); line([k * .72, 2.34, .06], [k * .6, 2.56, .1], [k * .44, 2.36, .1], .05, TIN, { taper: .4 }); }
-    line([0, .7, -.5], [.3 * sin(t * 3), .5, -1.1], [.5 * sin(t * 3 - 1), .14 + s.wind * .5, -1.5 - s.wind * .4], .07, RED, { mat: KNIT, taper: .4 });
-    for (const k of [-1, 1]) { const step = pace + (k > 0 ? PI : 0), z = cos(step) * .5 * run, y = max(0, sin(step)) * .3 * run; line([k * .3, .55, 0], [k * .36, .35, z * .4 + .12], [k * .34, .2 + y, z], .15, LINT[1], { mat: YARN }); for (const w of [-1, 1]) put('box', [k * .34 + w * .09, .09 + y, z + .12], [.07, .09, .26], PEG, { mat: WOOD, r: .04 }); }
-    const hat = HATS[s.look.hat][2]; if (hat) inside([0, 2.12, -.14], [-.3], () => hat(t), 1.15);
+    const hat = HATS[s.look.hat][2], lid = s.blink < .12 ? .15 : 1, gape = .1 + abs(sin(t * 2.6 + pace * .3)) * .05 + (s.air > .1 ? .06 : 0);
+    put('ball', [0, .84, -.08], [.54, .46, .46], FURS[0], soaked(.3)); put('ball', [0, 1.34, -.02], [.74, .54 + heave, .5], FURS[0], soaked(.34)); put('ball', [0, 1.2, -.2], [.62, .62, .42], '#a3a8b8', soaked(.27));
+    TUFTS.forEach((d, i) => { const w = sin(t * 5 + i * 1.7) * .04, back = d[2] < -.3 && abs(d[0]) < .7; put('cone', [d[0] * .7, 1.26 + d[1] * (.55 + heave), d[2] * .56 - .08], [.1, .17 + i % 3 * .04, .1], back ? '#a3a8b8' : FURS[i % 3], { mat: MATTE, q: aimUp(unit([d[0] + w, d[1] * .5 - .55, d[2] + w])) }); });
+    for (const k of [-1, 1]) {
+      const step = pace + (k > 0 ? PI : 0), z = cos(step) * .45 * run, y = max(0, sin(step)) * .25 * run;
+      put('ball', [k * .6, 1.5, .02], [.34, .37, .35], FURS[1], soaked(.3)); put('ball', [k * .23, 1.32 + heave, .34], [.27, .23, .19], HIDE, soaked(.42, SMOOTH));
+      line([k * .28, .72, -.04], [k * .5, .48, z * .4 + .16], [k * .36, .18 + y, z], .21, FURS[1], soaked(.15)); pill([k * .38, .1 + y, z + .14], [.16, .1, .26], HIDE, soaked(.3, SMOOTH)); for (const w of [-1, 0, 1]) put('ball', [k * .38 + w * .1, .08 + y, z + .39], [.055, .06, .08], HIDE, FELT);
+      put('ball', [k * .4, 1.98, .2], [.08, .13, .1], HIDE, FELT);
+    }
+    // The head: a tall crest, a heavy brow, a bare face and a bloody mouth.
+    put('ball', [0, 1.98, .22], [.39, .4, .38], FURS[0], soaked(.22)); if (!hat) put('ball', [0, 2.16, .08], [.27, .27, .33], FURS[0], soaked(.22));
+    put('ball', [0, 1.92, .46], [.32, .28, .18], HIDE, soaked(.24, MATTE)); put('ball', [0, 1.72, .56], [.3, .22, .24], HIDE, soaked(.58, MATTE));
+    for (const k of [-1, 1]) {
+      line([k * .29, 2.08, .48], [k * .17, 2.1, .63], [0, 2.02, .64], .075, HIDE, FELT); put('ball', [k * .145, 1.965, .61], [.08, .07 * lid, .05], '#ffb01f', { mat: GLOW }); if (lid === 1) put('ball', [k * .135, 1.96, .655], [.032, .042, .02], '#2a0508');
+      put('ball', [k * .085, 1.85, .72], [.095, .07, .07], HIDE, FELT); put('ball', [k * .085, 1.845, .78], [.05, .038, .03], '#17151c', FELT);
+    }
+    put('ball', [0, 1.64, .7], [.23, gape + .03, .12], '#4a060d', FELT); put('ball', [0, 1.63 - gape * .5, .73], [.12, .04, .09], '#e2485a', FELT);
+    for (const w of [-1, 1]) for (const i of [-2, -1, 0, 1, 2]) { const fang = abs(i) === 2; put('cone', [i * .075, 1.64 + w * (gape - .015 * i * i), .81 - i * i * .014], [.036, fang ? .095 : .045, .034], i * w === 2 ? '#d98a86' : '#f4efe2', { turn: [w > 0 ? PI : 0] }); }
+    // Strings from the chin, then drops falling to the ground.
+    for (let i = -2; i < 3; i++) { const l = .13 + (i * i * 7 % 5) * .045 + sin(t * 2 + i) * .03, at = [i * .1, 1.56 - abs(i) * -.02, .68 - i * i * .02]; line(at, add(at, [0, -l * .5, .02]), add(at, [0, -l, 0]), .024, BLOOD, { taper: .6 }); put('ball', add(at, [0, -l, 0]), [.032, .045, .032], BLOOD); }
+    for (let i = 0; i < 5; i++) { const f = (t * .8 + i * .37) % 1; put('ball', [sin(i * 2.4) * .26, 1.35 - f * f * 1.3, .72 + cos(i * 5) * .06], [.028, .05, .028], BLOOD); }
+    if (hat) inside([0, 2.24, .14], [-.12], () => hat(t), 1.15);
   }
   for (const i of [0, 1]) {
-    const k = i ? 1 : -1, h = s.hands[i], from = spot(bare ? [k * .5, .5, 0] : [k * .6, 1.25, .1]), d = sub(h.pos, from), way = unit(d), slack = max(0, 1.6 - len(d)) * .5, side = unit(cross(way, [0, 1, .01])), up = cross(side, way);
-    tube(from, add(add(blend(from, h.pos, .5), side, k * slack), [0, slack * .3, 0]), h.pos, (bare ? .09 : .14) * size, LINT[1], YARN, LINT[1], PLAIN, .7); emit('pill', h.pos, F.q, mul([.17, .16, .17], size), .15 * size, LINT[3], YARN);
-    for (const c of [-1, 0, 1]) { const root = add(h.pos, side, c * .12 * size), bend = add(add(root, way, .3 * size), up, .16 * size), tip = add(add(root, way, .46 * size), up, -.12 * size); tube(root, bend, tip, .035 * size, TIN, SMOOTH, TIN, PLAIN, .35); emit('ball', tip, FLAT, mul([1, 1, 1], .034 * size), 0, GORE); }
+    const k = i ? 1 : -1, h = s.hands[i], from = spot(bare ? [k * .5, .5, 0] : [k * .66, 1.46, .06]), d = sub(h.pos, from), way = unit(d), slack = max(0, 1.6 - len(d)) * .5, side = unit(cross(way, [0, 1, .01])), up = cross(side, way), thick = (bare ? .1 : .2) * size;
+    // Big leathery hands, red to the wrist. Fingers curl when they have hold of something.
+    tube(from, add(add(blend(from, h.pos, .5), side, k * slack), [0, slack * .3, 0]), h.pos, thick, FURS[1], KNIT, BLOOD, SOAK, bare ? 1.2 : .95, .4); emit('pill', h.pos, F.q, mul([.2, .18, .2], size), .17 * size, HIDE, SMOOTH, BLOOD, SOAK, .6);
+    for (const c of [-1.5, -.5, .5, 1.5]) { const root = add(add(h.pos, side, c * .095 * size), way, .1 * size), bend = add(add(root, way, .2 * size), up, .07 * size), tip = add(add(root, way, .27 * size), up, -.13 * size); tube(root, bend, tip, .062 * size, HIDE, SMOOTH, BLOOD, SOAK, .8, .62); }
+    tube(add(h.pos, side, -k * .12 * size), add(add(h.pos, side, -k * .28 * size), way, .06 * size), add(add(h.pos, side, -k * .24 * size), way, .22 * size), .06 * size, HIDE, SMOOTH, BLOOD, SOAK, .8, .62);
+    const f = (t * .9 + i * .5) % 1; emit('ball', add(h.pos, [0, (-.2 - f * f * .9) * size, 0]), FLAT, mul([.03, .055, .03], size), 0, BLOOD);
   }
   if (bare || s.charge < .5) return;
-  const r = jitter(t); for (let i = 0; i < 6; i++) { const g = r(i) * TAU, y = .5 + r(i + 20) * 1.6; let p = [sin(g) * .8, y, cos(g) * .74]; for (let j = 0; j < 3; j++) { const n = add(p, [(r(i * 3 + j) - .5) * .5 + sin(g) * .16, (r(i * 5 + j + 9) - .3) * .45, (r(i * 7 + j + 4) - .5) * .5 + cos(g) * .16]); line(p, blend(p, n, .5), n, .028, '#ffe14a', { mat: GLOW, taper: .6 }); p = n; } }
+  const r = jitter(t); for (let i = 0; i < 6; i++) { const g = (i % 2 ? .5 : 1.5) * PI + (r(i) - .5) * 1.2, y = .5 + r(i + 20) * 1.6; let p = [sin(g) * .9, y, cos(g) * .74]; for (let j = 0; j < 3; j++) { const n = add(p, [(r(i * 3 + j) - .5) * .5 + sin(g) * .16, (r(i * 5 + j + 9) - .3) * .45, (r(i * 7 + j + 4) - .5) * .5 + cos(g) * .16]); line(p, blend(p, n, .5), n, .028, '#ffe14a', { mat: GLOW, taper: .6 }); p = n; } }
 }
 function drawMonkey(s, t, bare) {
   if (s.torn) { drawTorn(s, t); return; }
-  if (s.charged) { drawMonster(s, t, bare); return; }
+  if (s.charged) { drawGorilla(s, t, bare); return; }
   const [,, a, b] = YARNS[s.look.yarn], knit = KNITS[s.look.knit][2], limb = knit === PLAIN ? PLAIN : STRIPE, up = s.air > .1, run = up ? 0 : s.wind;
   pose(s); const bob = up ? 0 : abs(sin(s.gait)) * .1 * s.wind; F = { ...F, p: add(F.p, [0, bob, 0]) };
   if (!bare) { put('torso', [0, 0, 0], F.s, a, { mat: BODY, b, pat: knit }); drawFace(s, t); drawTail(s, t, a, b, limb); }
@@ -846,11 +998,11 @@ function drawMonkey(s, t, bare) {
 }
 /* ---------- Saved progress ---------- */
 const KEY = 'static-cling-save-v1';
-const MODES = { spread: ['Spread', 'One monkey turns into a monster. Everyone it rips in half comes back as another one. Last until the cycle ends.', 120], hot: ['One monster', 'There’s only ever one monster, and whoever it rips in half takes its place. Don’t be it when the cycle ends.', 90], free: ['Free play', 'No monsters and no clock. Explore, practise swinging and collect buttons.', Infinity] };
+const MODES = { spread: ['Spread', 'One monkey turns into a gorilla. Everyone it rips in half comes back as another one. Last until the cycle ends.', 120], hot: ['One gorilla', 'There’s only ever one gorilla, and whoever it rips in half takes its place. Don’t be it when the cycle ends.', 90], free: ['Free play', 'No gorillas and no clock. Explore, practise swinging and collect buttons.', Infinity] };
 const CYCLES = { gentle: ['Gentle', 5.2, 2], everyday: ['Everyday', 6.6, 1.25], heavy: ['Heavy', 7.9, .75] };
 // Names from other players end up on the page, so only letters, numbers and simple marks get through.
 const clean = v => String(v ?? '').replace(/[^\p{L}\p{N} .’-]/gu, '').trim().slice(0, 12);
-const fresh = () => ({ name: '', fill: true, coins: 30, own: [], look: { ...PLAINLOOK }, mode: 'spread', cycle: 'everyday', sound: true, first: false, sens: 1, rounds: 0, wins: 0, zaps: 0 });
+const fresh = () => ({ name: '', fill: true, coins: 30, own: [], look: { ...PLAINLOOK }, mode: 'spread', cycle: 'everyday', map: 'yard', sound: true, first: false, sens: 1, rounds: 0, wins: 0, zaps: 0 });
 let S = fresh();
 const owned = (slot, id) => !price(slot, id) || S.own.includes(slot + ':' + id);
 function load() {
@@ -861,6 +1013,7 @@ function load() {
     if (d.sens >= .3 && d.sens <= 2.5) f.sens = d.sens;
     if (Object.hasOwn(MODES, d.mode)) f.mode = d.mode;
     if (Object.hasOwn(CYCLES, d.cycle)) f.cycle = d.cycle;
+    if (Object.hasOwn(MAPS, d.map)) f.map = d.map;
     f.own = d.own.filter(x => { const [slot, id] = String(x).split(':'); return Object.hasOwn(STOCK, slot) && Object.hasOwn(STOCK[slot], id); });
     S = f;
     for (const k in PLAINLOOK) if (Object.hasOwn(STOCK[k], d.look[k]) && owned(k, d.look[k])) f.look[k] = d.look[k];
@@ -900,23 +1053,29 @@ function chart() {
     for (let i = -nx; i <= nx; i++) for (let j = -nz; j <= nz; j++) { const v = [i * a / (nx + .6), h, j * d / (nz + .6)]; place(add(c.at, c.q ? qrot(c.q, [v[0], c.q[0] ** 2 + c.q[2] ** 2 > .5 ? -h : h, v[2]]) : v)); }
   }
   for (let x = -33; x <= 33; x += 5.5) for (let z = -23; z <= 23; z += 4.6) place([x, 0, z]);
-  // Look at each pair once. On level ground the way back is the same, so only climbs need a second look.
+  // Climbs marked far need a monkey's long arms, so gorillas can't use them. Look at each pair once. On level ground the way back is the same, so only climbs need a second look.
   const open = (a, b, h) => { for (let k = 1; k < 10; k++) if (field(add(hopPath(a, b, k / 10, h), [0, .8, 0])) <= .42) return false; return true; };
   const walk = (a, b, n) => { for (let k = 1; k < n; k++) { const p = blend(a, b, k / n); if (field(add(p, [0, .7, 0])) <= .5 || field(add(p, [0, .1, 0])) >= .3) return false; } return true; };
   for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
-    const a = nodes[i], b = nodes[j], flat = hypot(a.p[0] - b.p[0], a.p[2] - b.p[2]), rise = b.p[1] - a.p[1]; if (flat > 8.6 || abs(rise) >= 14) continue;
+    const a = nodes[i], b = nodes[j], flat = hypot(a.p[0] - b.p[0], a.p[2] - b.p[2]), rise = b.p[1] - a.p[1]; if (flat > 11 || abs(rise) >= 14) continue;
     const run = abs(rise) < .4 && walk(a.p, b.p, max(5, floor(flat * 1.4))); let same = null;
     for (const [from, to, k, up] of [[a, b, j, rise], [b, a, i, -rise]]) {
-      if (up > 6.6) continue; const h = up > 1 ? 1.1 : .9 + flat * .13, ok = run || (same ?? open(from.p, to.p, h)); if (abs(up) <= 1) same = ok;
-      if (ok) { const d = flat + abs(up) * .8 + (run ? 0 : 1.5); from.to.push({ to: k, d, h: run ? 0 : h }); to.from.push({ to: from === a ? i : j, d }); }
+      const far = flat > 8.6 || up > 6.6; if (up > 10 || far && up < 1.5) continue; const h = up > 1 ? 1.1 : .9 + flat * .13, ok = run || (same ?? open(from.p, to.p, h)); if (abs(up) <= 1) same = ok;
+      if (ok) { const d = flat + abs(up) * .8 + (run ? 0 : 1.5); from.to.push({ to: k, d, h: run ? 0 : h, far }); if (!far) to.from.push({ to: from === a ? i : j, d }); }
     }
   }
   // Keep only spots that can be reached from the lawn and left again.
-  const reach = way => { const seen = new Set(), todo = [nodes.findIndex(n => n.p[1] === 0)]; while (todo.length) { const i = todo.pop(); if (seen.has(i)) continue; seen.add(i); for (const e of nodes[i][way]) todo.push(e.to); } return seen; };
+  const reach = way => { const seen = new Set(), todo = [nodes.findIndex(n => n.p[1] === 0)]; while (todo.length) { const i = todo.pop(); if (seen.has(i)) continue; seen.add(i); for (const e of nodes[i][way]) if (!e.far) todo.push(e.to); } return seen; };
   const out = reach('to'), home = reach('from');
   nodes.forEach((n, i) => { n.ok = out.has(i) && home.has(i); n.to = n.to.filter(e => out.has(e.to) && home.has(e.to)); n.from = n.from.filter(e => out.has(e.to) && home.has(e.to)); });
 }
-chart();
+// Clear the old map away and build another one.
+function visit(id) {
+  if (id === where) return; where = id; cells.clear(); for (const list of [solids, turners, PEGS, DOORS, BULBS, nodes]) list.length = 0;
+  wipe(fixed); out = fixed; map = MAPS[id][2](); out = live; chart(); cv.setAttribute('aria-label', 'A giant ' + MAPS[id][1] + ' in 3D with knitted monkeys');
+  lampSpots = Array.from({ length: 6 }, (_, i) => add(BULBS[floor((i + .5) * BULBS.length / 6)], [0, -.4, 0])).flat(); if (main) send(fixed);
+}
+visit(S.map);
 // How far every spot is from the nearest of several others.
 function flow(starts) {
   const far = new Float32Array(nodes.length).fill(1e6), todo = [...starts]; for (const i of starts) far[i] = 0;
@@ -933,12 +1092,13 @@ let jumpAt = -9, landed = -9, wall = null, wallAt = -9, clock = 0, portalAt = -9
 const tell = text => { $('say').textContent = text; };
 const cry = (text, time = 1.6) => { shout = text; shoutUntil = clock + time; };
 const note = text => { G.feed = [...G.feed.slice(-3), { text, until: clock + 5 }]; };
-const RIPPED = 1.7; // Seconds spent in two pieces before the monster climbs out.
+const RIPPED = 1.7; // Seconds spent in two pieces before the gorilla climbs out.
 const canMove = s => G.phase === 'play' && s.stun <= 0;
 function randomLook(i) {
   const [, look] = OUTFITS[pick(Object.keys(OUTFITS))], all = Object.keys(YARNS);
   return { ...look, yarn: all[(i * 5 + floor(rnd() * 3)) % all.length], face: rnd() < .5 ? look.face : 'none', layer: rnd() < .75 ? look.layer : 'none' };
 }
+const froth = () => add(map.tub, [rnd() * 5 - 2.5, 0, rnd() * 5 - 2.5]);
 function dropCoin() { let i; do i = floor(rnd() * nodes.length); while (!nodes[i].ok || rnd() < (nodes[i].p[1] < 1 ? .7 : 0)); return { p: add(nodes[i].p, [0, .95, 0]), back: 0 }; }
 function start() {
   const free = S.mode === 'free', crew = room ? [...room.links.values()].filter(l => l.name) : [], names = NAMES.filter(n => !room?.crew.includes(n)).sort(() => rnd() - .5);
@@ -954,9 +1114,9 @@ function start() {
 function begin(mode) {
   wake(); const free = mode === 'free', it = free ? null : G.monkeys.find(s => s.charged);
   Object.assign(G, { mode, phase: 'count', wait: 3, total: MODES[mode][2], left: MODES[mode][2], paused: false, got: 0, sparks: [], splats: [], gore: 0, feed: [], think: 0, shake: 0, zapped: clock + 6 });
-  look.yaw = me.yaw; look.pitch = -.12; coins.length = 0; bubbles.length = 0; for (let i = 0; i < 16; i++) coins.push(dropCoin()); for (let i = 0; i < 6; i++) bubbles.push({ p: [TUB[0], 2 + i * 1.7, TUB[1]], r: .5 + rnd() * .35, i });
+  look.yaw = me.yaw; look.pitch = -.12; coins.length = 0; bubbles.length = 0; for (let i = 0; i < 16; i++) coins.push(dropCoin()); for (let i = 0; i < 6; i++) bubbles.push({ p: add(froth(), [0, i * 1.7, 0]), r: .5 + rnd() * .35, i });
   me.p = [...me.p]; me.link = null; S.look = me.look; keys.clear(); cry('3', 1); sound('tick');
-  tell(free ? 'Free play.' : it === me ? 'You’re the monster. Catch the other monkeys.' : it.name + ' is the monster. Keep away.');
+  tell(free ? 'Free play.' : it === me ? 'You’re the gorilla. Catch the other monkeys.' : it.name + ' is the gorilla. Keep away.');
 }
 function burst(p, n, col) { for (let i = 0; i < n; i++) G.sparks.push({ p: [...p], v: [(rnd() - .5) * 11, rnd() * 9, (rnd() - .5) * 11], life: .4 + rnd() * .5, col }); }
 // Blood flies further than sparks and leaves a splat on whatever it hits.
@@ -978,22 +1138,23 @@ function rip(by, to) {
   for (const h of to.hands) h.on = false;
   bleed(add(to.p, [0, .7, 0]), calm.matches ? 40 : 95, push); splat(add(to.p, [0, field(to.p) < .6 ? .01 : -9, 0]), [0, 1, 0], 1.5); note(by.name + ' ripped ' + (to === me ? 'you' : to.name) + ' in half'); if (gap(to.p, me.p) < 26) sound('rip');
   const left = G.monkeys.filter(s => !s.charged).length;
-  if (to === me) { cry('Ripped in half!', 2); G.shake = calm.matches ? 0 : .6; G.gore = 1; tell(by.name + ' ripped you in half. You’re coming back as a monster.'); } else { if (by === me) { cry('Riiip!', .9); tell('You ripped ' + to.name + ' in half. ' + left + (left === 1 ? ' monkey' : ' monkeys') + ' left.'); } if (gap(to.p, me.p) < 4) G.gore = max(G.gore, .55); }
+  if (to === me) { cry('Ripped in half!', 2); G.shake = calm.matches ? 0 : .6; G.gore = 1; tell(by.name + ' ripped you in half. You’re coming back as a gorilla.'); } else { if (by === me) { cry('Riiip!', .9); tell('You ripped ' + to.name + ' in half. ' + left + (left === 1 ? ' monkey' : ' monkeys') + ' left.'); } if (gap(to.p, me.p) < 4) G.gore = max(G.gore, .55); }
   if (!left && !guest()) finish();
 }
 function finish() {
   tellAll({ t: 'end', left: G.left }); G.phase = 'over'; G.wait = 1.6; const spread = G.mode === 'spread', stayed = !me.charged, all = G.monkeys.every(s => s.charged), won = spread ? (stayed || all && me.zaps > 1) : stayed;
   const seconds = floor(min(G.total, G.total - G.left) - me.held);
   G.take = [['In one piece for ' + clockText(seconds), floor(seconds / 6)], [me.zaps + (me.zaps === 1 ? ' monkey' : ' monkeys') + ' ripped', me.zaps * 5], [won ? 'Round won' : 'Round lost', won ? 20 : 4], ['Buttons picked up', G.got]];
-  G.title = !spread ? (won ? 'You got away' : 'You’re the monster') : stayed ? 'Still in one piece!' : all ? 'Nothing but monsters' : 'Some monkeys got away';
-  G.text = !spread ? (won ? G.monkeys.find(s => s.charged).name + ' ended up as the monster.' : 'The cycle ended before you caught anyone else.') : stayed ? 'You made it through the whole cycle without getting ripped in half.' : all ? 'Every monkey got ripped in half with ' + clockText(ceilTime()) + ' to spare.' : G.monkeys.filter(s => !s.charged).length + ' made it out in one piece.';
+  G.title = !spread ? (won ? 'You got away' : 'You’re the gorilla') : stayed ? 'Still in one piece!' : all ? 'Nothing but gorillas' : 'Some monkeys got away';
+  G.text = !spread ? (won ? G.monkeys.find(s => s.charged).name + ' ended up as the gorilla.' : 'The cycle ended before you caught anyone else.') : stayed ? 'You made it through the whole cycle without getting ripped in half.' : all ? 'Every monkey got ripped in half with ' + clockText(ceilTime()) + ' to spare.' : G.monkeys.filter(s => !s.charged).length + ' made it out in one piece.';
   S.coins += G.take[0][1] + G.take[1][1] + G.take[2][1]; S.rounds++; S.wins += won; S.zaps += me.zaps; save();
   cry(won ? 'Winner!' : 'Time’s up!', 1.6); sound(won ? 'win' : 'lose'); for (const h of me.hands) h.on = false;
 }
 const ceilTime = () => max(0, Math.ceil(G.left)), clockText = s => floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 
 /* ---------- You: run, jump, grab, swing and fling ---------- */
-const REACH = 6.4, TOP = 9.4, forward = () => [sin(look.yaw) * cos(look.pitch), sin(look.pitch), cos(look.yaw) * cos(look.pitch)];
+// Monkeys have much longer arms than gorillas.
+const REACH = 6.4, LONG = 10, reach = () => me.charged ? REACH : LONG, TOP = 9.4, forward = () => [sin(look.yaw) * cos(look.pitch), sin(look.pitch), cos(look.yaw) * cos(look.pitch)];
 const CONE = [[0, 0], ...[.06, .13, .21, .3].flatMap((r, j) => Array.from({ length: 8 }, (_, i) => [r * sin((i + j / 2) * PI / 4), r * cos((i + j / 2) * PI / 4)]))];
 const eyeNow = { view: lookTo([0, 3, 9], [0, 0, -1]) };
 const anchor = h => h.c?.spin ? spun(h.at, hoist) : h.at;
@@ -1004,12 +1165,12 @@ function aim() {
     let best = null, near = 5; for (const s of G.monkeys) if (!s.charged && s.safe <= 0) { const to = sub(add(s.p, [0, .9, 0]), chest), d = len(to), side = dot(unit(sub(add(s.p, [0, .9, 0]), e)), f); if (d < near && side > .86) { near = d; best = s; } }
     if (best) return { prey: best };
   }
-  for (const [a, b] of CONE) { const d = unit(add(add(f, x, a), y, b)), t = march(e, d, boom + REACH + 1, true, boom * .7 + .3); if (t === null) continue; const c = touched, p = add(e, d, t); if (gap(p, chest) < REACH && (c !== GROUND || gap(p, me.p) > 2)) return { p, c, n: c.soft ? [0, 1, 0] : steep(p) }; }
+  for (const [a, b] of CONE) { const d = unit(add(add(f, x, a), y, b)), t = march(e, d, boom + reach() + 1, true, boom * .7 + .3); if (t === null) continue; const c = touched, p = add(e, d, t); if (gap(p, chest) < reach() && (c !== GROUND || gap(p, me.p) > 2)) return { p, c, n: c.soft ? [0, 1, 0] : steep(p) }; }
   return null;
 }
 function press(i) {
   if (!canMove(me)) return; const h = me.hands[i], a = aim();
-  Object.assign(h, { on: false, prey: null, out: .22, tip: add(add(me.p, [0, 1, 0]), forward(), 4.6) });
+  Object.assign(h, { on: false, prey: null, out: .22, tip: add(add(me.p, [0, 1, 0]), forward(), reach() * .72) });
   if (!a) { sound('miss'); return; }
   if (a.prey) { h.prey = a.prey; h.out = .4; sound('miss'); return; }
   h.on = true; h.c = a.c; h.at = a.c.spin ? spun(a.p, -hoist) : a.p; h.n = a.n; sound('grab');
@@ -1030,14 +1191,14 @@ function stepMe(dt) {
   let grips = 0; for (const h of m.hands) grips += h.on;
   const chest = add(m.p, [0, 1, 0]);
   for (const h of m.hands) if (h.on) {
-    const d = sub(anchor(h), chest), far = len(d), n = unit(d); if (far > REACH * 1.7) { h.on = false; continue; }
+    const d = sub(anchor(h), chest), far = len(d), n = unit(d); if (far > reach() * 1.7) { h.on = false; continue; }
     m.v = add(m.v, n, min(max(far - .75, 0), 4) * 34 / grips ** .7 * dt); m.v = mul(m.v, exp(-(far < 1.6 ? 3.4 : .7) * dt));
   }
   const grip = grips ? 16 : ground ? 74 : 20, change = [wish[0] - m.v[0], 0, wish[2] - m.v[2]], need = hypot(change[0], change[2]), fast = hypot(m.v[0], m.v[2]);
   // In the air you can steer, but momentum from a fling is yours to keep.
   if (ground || l > .1 && (fast < TOP || dot(m.v, wish) < fast * TOP * .7)) m.v = add(m.v, change, min(1, grip * dt / (need || 1)));
   m.v[1] -= (grips ? 17 : 25) * dt;
-  if (hypot(m.p[0] - VENT[0], m.p[2] - VENT[1]) < 2.5 && m.p[1] < 15) m.v[1] = min(m.v[1] + 62 * dt, 13);
+  if (hypot(m.p[0] - map.vent[0], m.p[2] - map.vent[1]) < 2.5 && m.p[1] < 15) m.v[1] = min(m.v[1] + 62 * dt, 13);
   const speed = len(m.v); if (speed > 27) m.v = mul(m.v, 27 / speed);
   m.p = add(m.p, m.v, dt); m.p[0] = clamp(m.p[0], -LIMX, LIMX); m.p[2] = clamp(m.p[2], -LIMZ, LIMZ);
   for (const [y, r] of [[.5, .48], [1.25, .42]]) for (let i = 0; i < 2; i++) {
@@ -1048,15 +1209,15 @@ function stepMe(dt) {
     if (n[1] > .62) { if (clock - landed > .25 && into < -7) { sound('land'); m.squash = min(.35, -into * .02); } landed = clock; if (on.spin) { const q = spun(m.p, dt * .22); m.p = q; look.yaw += dt * .22; } } else if (abs(n[1]) < .5) { wall = n; wallAt = clock; }
   }
   if (clock - portalAt > 1.2) DOORS.forEach((d, i) => { const from = sub(add(m.p, [0, .8, 0]), d.at); if (len(from) < 2 && dot(from, d.f) < 1.1) { const o = DOORS[1 - i]; portalAt = clock; m.p = add(add(o.at, o.f, 1.6), [0, -.7, 0]); m.v = add(mul(o.f, 15), [0, 7, 0]); look.yaw = o.turn; look.pitch = 0; for (const h of m.hands) h.on = false; sound('tumble'); } });
-  for (const b of bubbles) if (gap(b.p, add(m.p, [0, .8, 0])) < b.r + .8) { m.v[1] = max(m.v[1], 13); burst(b.p, 8, '#dff2ff'); b.p = [TUB[0] + rnd() * 5 - 2.5, 2, TUB[1] + rnd() * 5 - 2.5]; sound('pop'); }
+  for (const b of bubbles) if (gap(b.p, add(m.p, [0, .8, 0])) < b.r + .8) { m.v[1] = max(m.v[1], 13); burst(b.p, 8, '#dff2ff'); b.p = froth(); sound('pop'); }
 }
 
 /* ---------- Everyone else ---------- */
-// Static builds up in the lint: the longer a monster goes hungry, the faster it gets.
+// Static builds up in the fur: the longer a gorilla goes hungry, the faster it gets.
 const haste = b => b.charged ? 1.1 + min(.45, max(0, clock - G.zapped) * .022) : 1;
 const go = (b, to, edge) => { const p = nodes[to].p, d = gap(b.p, p); b.last = [b.node, ...b.last].slice(0, 5); b.node = to; b.hop = { a: b.p, b: p, t: 0, h: edge.h, T: max(edge.h ? .5 : .1, d / (CYCLES[S.cycle][1] * haste(b) * (edge.h ? 1.25 : 1))) }; };
 function think(b) {
-  const ways = nodes[b.node].to, score = fn => { let best = null, top = -1e9; for (const e of ways) { const v = fn(e) + rnd() * 3; if (v > top) { top = v; best = e; } } if (best) go(b, best.to, best); };
+  const ways = nodes[b.node].to.filter(e => !(e.far && b.charged)), score = fn => { let best = null, top = -1e9; for (const e of ways) { const v = fn(e) + rnd() * 3; if (v > top) { top = v; best = e; } } if (best) go(b, best.to, best); };
   if (b.charged && G.scent) {
     let prey = null, near = 1e9; for (const s of G.monkeys) if (!s.charged && s.safe <= 0) { const d = gap(s.p, b.p); if (d < near) { near = d; prey = s; } }
     if (prey && near < 7.5 && b.cool <= 0) {
@@ -1089,7 +1250,7 @@ function animate(s, dt) {
   if (s.torn) { tumble(s.torn.top, dt); tumble(s.torn.low, dt); if ((s.torn.left -= dt) <= 0) { s.torn = null; bleed(add(s.p, [0, .6, 0]), 26, [0, 0, 0]); if (gap(s.p, me.p) < 22) sound('roar'); } }
   s.stun = max(0, s.stun - dt); s.safe = max(0, s.safe - dt); s.blink -= dt; if (s.blink < 0) s.blink = 2 + rnd() * 3; if (s.charged && G.phase === 'play') s.held += dt;
   s.lean = damp(s.lean, s.air > .1 ? clamp(s.v[1] * -.02, -.3, .35) + s.wind * .2 : s.wind * .16, 7, dt); s.roll = s.stun > 0 ? sin(clock * 30) * .09 : 0;
-  pose(s); for (const i of [0, 1]) { const h = s.hands[i]; h.out = max(0, h.out - dt); const goal = h.on ? anchor(h) : h.out > 0 ? (h.prey ? add(h.prey.p, [0, .9, 0]) : h.tip) : restHand(s, i, clock); h.pos = blend(h.pos, goal, 1 - exp(-(h.on || h.out > 0 ? 26 : 13) * dt)); if (gap(h.pos, s.p) > 12) h.pos = goal; }
+  pose(s); for (const i of [0, 1]) { const h = s.hands[i]; h.out = max(0, h.out - dt); const goal = h.on ? anchor(h) : h.out > 0 ? (h.prey ? add(h.prey.p, [0, .9, 0]) : h.tip) : restHand(s, i, clock); h.pos = blend(h.pos, goal, 1 - exp(-(h.on || h.out > 0 ? 26 : 13) * dt)); if (gap(h.pos, s.p) > 18) h.pos = goal; }
 }
 function tick(dt) {
   clock += dt; hoist = (hoist + dt * .22) % TAU;
@@ -1105,7 +1266,7 @@ function tick(dt) {
   for (const b of G.monkeys) { if (b !== me) (b.link || guest() ? follow : stepBot)(b, dt); animate(b, dt); }
   if (G.phase === 'play') contact();
   for (const c of coins) if (c.back > 0) { if ((c.back -= dt) <= 0) Object.assign(c, dropCoin()); } else if (gap(c.p, add(me.p, [0, .8, 0])) < 1.3) { c.back = 5; S.coins++; G.got++; burst(c.p, 6, '#ffc93c'); sound('coin'); }
-  for (const b of bubbles) { b.p[1] += dt * (1 + b.r); b.p[0] += sin(clock + b.i * 2) * dt * .5; if (b.p[1] > 13) b.p = [TUB[0] + rnd() * 5 - 2.5, 2, TUB[1] + rnd() * 5 - 2.5]; }
+  for (const b of bubbles) { b.p[1] += dt * (1 + b.r); b.p[0] += sin(clock + b.i * 2) * dt * .5; if (b.p[1] > 13) b.p = froth(); }
   G.sparks = G.sparks.filter(s => {
     s.life -= dt; s.v[1] -= 20 * dt; s.p = add(s.p, s.v, dt); if (!s.wet || field(s.p) > .04) return s.life > 0;
     // Washing sways and the rotary line turns, so blood soaks in there instead of sitting on top.
@@ -1119,7 +1280,7 @@ function tick(dt) {
 // Free public MQTT brokers only pass on the first hello, locked with a key made from the room code.
 const POSTS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 const ROUTES = { iceServers: [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }] };
-const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CROWD = 8, EDITION = 2, LAG = 90;
+const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CROWD = 8, EDITION = 3, LAG = 90;
 let room = null;
 const guest = () => room !== null && !room.host, stamp = () => performance.now();
 const pen = { encode: s => new TextEncoder().encode(s) }, random = n => crypto.getRandomValues(new Uint8Array(n)), hex = b => [...b].map(v => v.toString(16).padStart(2, '0')).join('');
@@ -1189,7 +1350,7 @@ async function enter(host, code) {
   leaveRoom(); wake(); S.name = clean($('nick').value); save();
   if (!globalThis.crypto?.subtle || !globalThis.RTCPeerConnection) { status('This copy of the game can’t go online. Open it from its web address instead.'); return; }
   code ??= [...random(6)].map(v => LETTERS[v % 32]).join('');
-  const r = room = { host, code, id: host ? 'host' : hex(random(8)), name: S.name || pick(NAMES), links: new Map(), posts: [], crew: [], born: stamp(), beat: 0, pinged: stamp(), knocked: -1e9, round: 0, open: false, found: false, offer: null, mode: S.mode, cycle: S.cycle };
+  const r = room = { host, code, id: host ? 'host' : hex(random(8)), name: S.name || pick(NAMES), links: new Map(), posts: [], crew: [], born: stamp(), beat: 0, pinged: stamp(), knocked: -1e9, round: 0, open: false, found: false, offer: null, mode: S.mode, cycle: S.cycle, map: S.map };
   r.crew = [r.name]; r.still = metronome(pulse); lobby(); status(host ? 'Opening a room…' : 'Looking for room ' + code + '…');
   const raw = await crypto.subtle.importKey('raw', pen.encode(code), 'PBKDF2', false, ['deriveBits']), bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: pen.encode('static-cling-' + EDITION), iterations: 200000 }, raw, 384));
   r.topic = 'static-cling/' + hex(bits.slice(0, 16)); r.key = await crypto.subtle.importKey('raw', bits.slice(16), 'AES-GCM', false, ['encrypt', 'decrypt']); if (room !== r) return;
@@ -1214,11 +1375,11 @@ const shape = s => [...s.p, s.yaw, s.air > .5 ? 1 : 0, ...s.hands.flatMap(h => [
 const pack = s => ({ name: s === me ? room.name : s.name, look: s.look, p: s.p.map(tidy), yaw: tidy(s.yaw), real: s === me || !!s.link, charged: s.charged, stun: tidy(s.stun), safe: tidy(s.safe) });
 const unpack = (d, s) => Object.assign(s, makeMonkey(clean(d.name) || 'Monkey', dressed(d.look)), { p: place(d.p), yaw: num(d.yaw, -99, 99), real: d.real === true, charged: d.charged === true, charge: d.charged === true ? 1 : 0, stun: num(d.stun, 0, 3), safe: num(d.safe, 0, 5) });
 const going = () => G.phase === 'count' || G.phase === 'play';
-const invite = l => pass(l, { t: 'go', r: room.round, you: G.monkeys.findIndex(s => s.link === l), mode: G.mode, playing: G.phase === 'play', wait: G.wait, left: G.left, hoist, monkeys: G.monkeys.map(pack) });
+const invite = l => pass(l, { t: 'go', r: room.round, you: G.monkeys.findIndex(s => s.link === l), mode: G.mode, map: where, playing: G.phase === 'play', wait: G.wait, left: G.left, hoist, monkeys: G.monkeys.map(pack) });
 function shareStart() { room.round++; for (const l of room.links.values()) if (l.name) invite(l); }
 function rooms() {
   const r = room; r.crew = [r.name, ...[...r.links.values()].filter(l => l.name).map(l => l.name)];
-  tellAll({ t: 'room', crew: r.crew, mode: S.mode, cycle: S.cycle }); lobby();
+  tellAll({ t: 'room', crew: r.crew, mode: S.mode, cycle: S.cycle, map: S.map }); lobby();
 }
 // Somebody who arrives mid-round takes over a computer monkey, or gets a new one.
 function admit(l) {
@@ -1246,16 +1407,16 @@ const HOSTING = {
     rooms(); if (late && going()) admit(l);
   },
   me(m, l) { const s = G.monkeys.find(b => b.link === l); if (s && m.r === room.round) track(s, m.at, m.s); },
-  // A monster says who it caught. The host checks that it could have.
+  // A gorilla says who it caught. The host checks that it could have.
   hit(m, l) { const a = G.monkeys.find(s => s.link === l), b = G.monkeys[m.to]; if (G.phase === 'play' && a?.charged && a.stun <= 0 && b && !b.charged && b.safe <= 0 && gap(a.p, b.p) < REACH + 2.5) rip(a, b); },
 };
 const VISITING = {
   room(m) {
     const r = room; if (!r.open) { r.open = true; hangUp(r); $('wear').focus(); } r.crew = m.crew.slice(0, CROWD).map(clean);
-    if (Object.hasOwn(MODES, m.mode)) r.mode = m.mode; if (Object.hasOwn(CYCLES, m.cycle)) r.cycle = m.cycle; lobby();
+    if (Object.hasOwn(MODES, m.mode)) r.mode = m.mode; if (Object.hasOwn(CYCLES, m.cycle)) r.cycle = m.cycle; if (Object.hasOwn(MAPS, m.map)) r.map = m.map; if (G.phase === 'menu' && r.map !== where) { visit(r.map); stand(); } lobby();
   },
   go(m) {
-    if (!Object.hasOwn(MODES, m.mode) || m.monkeys.length > CROWD || !m.monkeys[m.you]) return; room.round = m.r; hoist = num(m.hoist, 0, TAU); trying = null; jobs.length = 0;
+    if (!Object.hasOwn(MODES, m.mode) || !Object.hasOwn(MAPS, m.map) || m.monkeys.length > CROWD || !m.monkeys[m.you]) return; room.round = m.r; visit(room.map = m.map); hoist = num(m.hoist, 0, TAU); trying = null; jobs.length = 0;
     G.monkeys = m.monkeys.map((d, k) => unpack(d, k === m.you ? me : {})); me.name = 'You'; me.look = S.look; begin(m.mode);
     if (m.playing) { G.phase = 'play'; cry(me.charged ? 'Rip them all!' : 'Run!', 1.2); if (m.mode !== 'free') { G.left = num(m.left, 0, G.total); me.held = G.total - G.left; } } else G.wait = num(m.wait, 0, 3);
     show(null); lock();
@@ -1289,14 +1450,13 @@ function pulse() {
   for (const l of r.links.values()) if (l.fast.readyState === 'open' && l.fast.bufferedAmount < 3e4) l.fast.send(m);
 }
 /* ---------- Camera and scene ---------- */
-const STAGE = { p: [14.5, 0, 1.5], yaw: .55 };
 const wide = matchMedia('(max-width: 760px)'), coarse = matchMedia('(pointer: coarse)');
 let panel = 'home', rack = 'outfit', trying = null, focus = 0, tapping = coarse.matches, slow = 0;
 function camera(dt) {
   if (G.phase === 'menu') {
     // Frame your monkey beside the panel, or above it on a phone. The wardrobe steps in closer.
-    focus = damp(focus, panel === 'closet' ? 1 : 0, 5, dt); const a = STAGE.yaw + (calm.matches ? 0 : sin(clock * .25) * .16) + (panel === 'closet' ? sin(clock * .5) * .25 : 0), d = lerp(5.3, 4.5, focus) * (wide.matches ? 1.35 : 1), e = [STAGE.p[0] + sin(a) * d, 1.55, STAGE.p[2] + cos(a) * d];
-    return { view: lookTo(e, unit(sub(add(STAGE.p, [0, 1.05, 0]), e))), t: .46, sx: wide.matches ? 0 : -.36, sy: wide.matches ? -.5 : 0 };
+    focus = damp(focus, panel === 'closet' ? 1 : 0, 5, dt); const a = map.stage.yaw + (calm.matches ? 0 : sin(clock * .25) * .16) + (panel === 'closet' ? sin(clock * .5) * .25 : 0), d = lerp(5.3, 4.5, focus) * (wide.matches ? 1.35 : 1), e = [map.stage.p[0] + sin(a) * d, 1.55, map.stage.p[2] + cos(a) * d];
+    return { view: lookTo(e, unit(sub(add(map.stage.p, [0, 1.05, 0]), e))), t: .46, sx: wide.matches ? 0 : -.36, sy: wide.matches ? -.5 : 0 };
   }
   const f = forward(), right = unit(cross(f, [0, 1, 0])), head = add(me.p, [0, S.first ? 1.5 : 1.75, 0]), shake = G.shake * .3; let e = head;
   if (S.first && !me.torn) boom = 0;
@@ -1304,13 +1464,16 @@ function camera(dt) {
   e = add(e, [sin(clock * 71) * shake, sin(clock * 57) * shake, 0]); wideness = damp(wideness, .62 + (calm.matches ? 0 : clamp(len(me.v) - 10, 0, 14) * .014), 5, dt);
   return { view: lookTo(e, f), t: wideness, sx: 0, sy: 0 };
 }
-function paintLive(t) {
-  wipe(live); wipe(glass); out = live;
-  // The turning rotary line
+// The yard's turning rotary line
+function rotary() {
   const turn = v => spun(v, hoist);
   for (let i = 0; i < 4; i++) { const a = i / 4 * TAU, end = [sin(a) * 9, 12.2, 2 + cos(a) * 9]; tube(turn([0, 11.5, 2]), turn(blend([0, 11.5, 2], end, .5)), turn(end), .17, TIN); for (const r of [3.4, 6, 8.7]) { const at = k => turn([sin(k) * r, 11.5 + r * .078, 2 + cos(k) * r]); tube(at(a), blend(at(a), at(a + TAU / 4), .5), at(a + TAU / 4), .05, WHITE, KNIT); } }
   for (const [i, r, c, b, p] of [[0, 8.7, RED, WHITE, SPOT], [1, 6, MINT, NAVY, STRIPE], [2, 8.7, SUN, WHITE, CHECK], [3, 6, PINK, WHITE, ZIGZAG]]) { const a = (i + .5) / 4 * TAU, k = r * cos(PI / 4); emit('cloth', turn([sin(a) * k, 11.5 + r * .078 - 1.5, 2 + cos(a) * k]), yawed(a + hoist), [r * .4, 1.5, 1], 0, c, WEAVE, b, p, .5); }
-  for (let i = 0; i < 7; i++) { const k = (t * .35 + i / 7) % 1; emit('ball', [VENT[0] + sin(i * 9 + t) * .8, 1.2 + k * 13, VENT[1] + cos(i * 5 + t) * .8], FLAT, mul([1, 1, 1], .35 + k * .5), 0, '#ffffff', GLASS); }
+}
+function paintLive(t) {
+  wipe(live); wipe(glass); out = live;
+  map.live(t);
+  for (let i = 0; i < 7; i++) { const k = (t * .35 + i / 7) % 1; emit('ball', [map.vent[0] + sin(i * 9 + t) * .8, 1.2 + k * 13, map.vent[1] + cos(i * 5 + t) * .8], FLAT, mul([1, 1, 1], .35 + k * .5), 0, '#ffffff', GLASS); }
   if (G.phase === 'menu') { drawMonkey(me, t); return; }
   for (const c of coins) if (c.back <= 0) { const q = euler(PI / 2, t * 2.4, 0), at = add(c.p, [0, sin(t * 3 + c.p[0]) * .12, 0]); emit('cyl', at, q, [.4, .07, .4], .05, SUN); emit('ring', at, q, [.42, .1, .42], .075, '#f2a51d'); for (let i = 0; i < 4; i++) emit('cyl', add(at, qrot(q, [sin(i * PI / 2 + .78) * .15, 0, cos(i * PI / 2 + .78) * .15])), q, [.055, .085, .055], 0, '#7a4a12'); }
   for (const s of G.monkeys) drawMonkey(s, t, s === me && S.first && !s.torn);
@@ -1338,7 +1501,7 @@ function portrait(canvas, look, slot) {
 }
 
 /* ---------- Heads-up display ---------- */
-const BEAST = '<svg viewBox="0 0 17 20"><path fill="currentColor" d="M1 1l4 4 3.500-3L12 5l4-4-1 7 2 4-3 1 1 5-4-2-2.500 3L6 16l-4 2 1-5-3-1 2-4z"/><path fill="#1b2150" d="M4 8h3v3H4zM10 8h3v3h-3zM4 13h9l-1.500 2h-6z"/></svg>', PIP = '<svg viewBox="0 0 17 20"><path fill="currentColor" d="M3.200 5.500a5.500 5.500 0 0 1 10.600 0 2.900 2.900 0 0 1 .4 5.700 5.900 5.900 0 0 1-11.400 0 2.900 2.900 0 0 1 .4-5.700z"/><path stroke="#1b2150" stroke-width="1.700" stroke-linecap="round" fill="none" d="M6.500 8h0M10.500 8h0M6 11.500q2.500 2 5 0"/></svg>', BUTTON = '<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="#f2a51d"/><circle cx="11" cy="11" r="7.500" fill="#ffc93c"/><path stroke="#7a4a12" stroke-width="2.600" stroke-linecap="round" d="M8.500 8.500h0M13.500 8.500h0M8.500 13.500h0M13.500 13.500h0"/></svg>';
+const BEAST = '<svg viewBox="0 0 17 20"><path fill="currentColor" d="M8.500 0q4 1 5 5.500a2 2 0 0 1 1 3.500q1.500 2 1 5-1.500 5-7 5.500-5.500-.5-7-5.500-.5-3 1-5a2 2 0 0 1 1-3.500q1-4.500 5-5.500z"/><path fill="#1b2150" d="M3.500 6.500l4 1.500v2.200H4.200zM13.500 6.500l-4 1.500v2.200h3.300zM4.300 13h8.400l-1.700 3.800H6z"/></svg>', PIP = '<svg viewBox="0 0 17 20"><path fill="currentColor" d="M3.200 5.500a5.500 5.500 0 0 1 10.600 0 2.900 2.900 0 0 1 .4 5.700 5.900 5.900 0 0 1-11.400 0 2.900 2.900 0 0 1 .4-5.700z"/><path stroke="#1b2150" stroke-width="1.700" stroke-linecap="round" fill="none" d="M6.500 8h0M10.500 8h0M6 11.500q2.500 2 5 0"/></svg>', BUTTON = '<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="#f2a51d"/><circle cx="11" cy="11" r="7.500" fill="#ffc93c"/><path stroke="#7a4a12" stroke-width="2.600" stroke-linecap="round" d="M8.500 8.500h0M13.500 8.500h0M8.500 13.500h0M13.500 13.500h0"/></svg>';
 const last = {}, set = (id, v) => { if (last[id] !== v) { last[id] = v; $(id).innerHTML = v; } };
 const hide = (id, v) => { if ($(id).hidden !== v) $(id).hidden = v; };
 const labels = [];
@@ -1347,7 +1510,7 @@ function hud() {
   set('timer', free ? 'Free play' : clockText(ceilTime())); set('pips', free ? '' : G.monkeys.map(s => '<span class="' + (s.charged ? 'z' : 'f') + (s === me ? ' me' : '') + '">' + (s.charged ? BEAST : PIP) + '</span>').join('')); set('purse', BUTTON + S.coins);
   set('shout', clock < shoutUntil ? shout : ''); set('feed', G.feed.filter(n => n.until > clock).map(n => '<li>' + n.text + '</li>').join(''));
   const hint = S.rounds < 2 && !me.torn && G.total - G.left < 14 && G.phase === 'play' ? (tapping ? 'Hold Grab to pull yourself to something, then let go' : 'Hold a mouse button to pull yourself to something, then let go') : '';
-  set('state', hint || (free ? 'Collect buttons to spend in the wardrobe' : me.torn ? 'You’ve been ripped in half' : me.charged ? 'You’re the monster. Catch a monkey!' : 'Stay in one piece. Keep away from the monsters')); $('state').className = me.charged ? 'z' : '';
+  set('state', hint || (free ? 'Collect buttons to spend in the wardrobe' : me.torn ? 'You’ve been ripped in half' : me.charged ? 'You’re the gorilla. Catch a monkey!' : 'Stay in one piece. Keep away from the gorillas')); $('state').className = me.charged ? 'z' : '';
   aimed = canMove(me) ? aim() : null; $('dot').className = aimed ? aimed.prey ? 'prey' : 'on' : '';
   let mark = null, near = 1e9; for (const s of G.monkeys) if (s !== me && s.charged !== me.charged) { const d = gap(s.p, me.p); if (d < near) { near = d; mark = s; } }
   const seen = mark && dot(unit(sub(mark.p, e)), f) > .8; hide('compass', !(mark && !seen && (me.charged || near < 16)));
@@ -1366,8 +1529,10 @@ const PANELS = ['home', 'online', 'closet', 'rest', 'result'];
 function show(name) {
   panel = name; for (const p of PANELS) $(p).hidden = p !== name; $('hud').hidden = name !== null; $('touch').hidden = !tapping; $('hud').className = tapping ? 'tap' : '';
   if (name === 'online') { status(''); lobby(); }
-  if (name === 'home' || name === 'online') { for (const [id, k, list] of [['modes', 'mode', MODES], ['cycles', 'cycle', CYCLES], ['modes2', 'mode', MODES], ['cycles2', 'cycle', CYCLES]]) seg(id, k, list, S[k]); about(); G.phase = 'menu'; G.monkeys = [me]; Object.assign(me, makeMonkey('You', me.look), { p: STAGE.p, yaw: STAGE.yaw + .12 }); }
+  if (name === 'home' || name === 'online') { visit(room && !room.host ? room.map : S.map); for (const [id, k, list] of [['maps', 'map', MAPS], ['maps2', 'map', MAPS], ['modes', 'mode', MODES], ['cycles', 'cycle', CYCLES], ['modes2', 'mode', MODES], ['cycles2', 'cycle', CYCLES]]) seg(id, k, list, S[k]); about(); stand(); }
 }
+// On the menu, your monkey stands somewhere with a view.
+function stand() { G.phase = 'menu'; G.monkeys = [me]; Object.assign(me, makeMonkey('You', me.look), { p: map.stage.p, yaw: map.stage.yaw + .12 }); }
 const lock = () => { if (!tapping) cv.requestPointerLock?.()?.catch?.(() => { /* Moving the mouse still turns the view. */ }); };
 function play() { if (!gl) return; me.look = S.look; start(); show(null); lock(); }
 function pause() { if (panel !== null || G.phase === 'done') return; G.paused = !room; release(); $('rest-h').textContent = room ? 'Menu' : 'Paused'; $('carry').hidden = !room; $('halt').hidden = !room?.host; $('leave').textContent = !room ? 'Leave' : room.host ? 'Close room' : 'Leave room'; show('rest'); $('resume').focus(); document.exitPointerLock?.(); }
@@ -1385,7 +1550,7 @@ function lobby() {
   const r = room, inside = r?.open === true; $('door').hidden = r !== null; $('room').hidden = !inside; $('out').textContent = r ? inside ? r.host ? 'Close room' : 'Leave room' : 'Cancel' : 'Back'; if (!inside) return;
   if (/^(Opening|Looking)/.test($('status').textContent)) status(''); $('key').textContent = r.code; $('invite').textContent = inviteLink() ? 'Copy invite link' : 'Copy code'; $('crew').innerHTML = r.crew.map((n, i) => '<li>' + n + (i ? '' : ' <small>host</small>') + '</li>').join('');
   $('rules').hidden = $('begin').hidden = !r.host; $('fill').checked = S.fill; const alone = r.crew.length < 2; $('begin').disabled = alone && !S.fill;
-  $('plan').textContent = !r.host ? MODES[r.mode][0] + ' is next. ' + r.crew[0] + ' starts the round.' : alone ? S.fill ? 'You can start now. Friends can join while you play.' : 'Waiting for a friend to join.' : MODES[S.mode][1];
+  $('plan').textContent = !r.host ? MODES[r.mode][0] + ' in the ' + MAPS[r.map][1] + ' is next. ' + r.crew[0] + ' starts the round.' : alone ? S.fill ? 'You can start now. Friends can join while you play.' : 'Waiting for a friend to join.' : MODES[S.mode][1];
 }
 const seg = (id, name, list, now) => { $(id).innerHTML = Object.entries(list).map(([k, [label]]) => '<label><input type="radio" name="' + name + '" value="' + k + '"' + (k === now ? ' checked' : '') + '>' + label + '</label>').join(''); };
 const about = () => { $('about').textContent = MODES[S.mode][1]; };
@@ -1453,7 +1618,7 @@ $('grab').addEventListener('pointerdown', e => { e.preventDefault(); side = 1 - 
 for (const type of ['pointerup', 'pointercancel', 'pointerleave']) $('grab').addEventListener(type, () => letGo(side));
 $('jump').addEventListener('pointerdown', e => { e.preventDefault(); jumpAt = clock; });
 
-for (const id of ['setup', 'rules']) $(id).addEventListener('change', e => { S[e.target.name] = e.target.name === 'fill' ? e.target.checked : e.target.value; about(); save(); if (room) rooms(); });
+for (const id of ['setup', 'rules']) $(id).addEventListener('change', e => { S[e.target.name] = e.target.name === 'fill' ? e.target.checked : e.target.value; if (e.target.name === 'map') { visit(S.map); stand(); } about(); save(); if (room) rooms(); });
 $('setup').addEventListener('submit', e => { e.preventDefault(); play(); });
 for (const id of ['dress', 'spend', 'wear']) $(id).addEventListener('click', openCloset);
 $('racks').addEventListener('click', e => { const b = e.target.closest('[data-rack]'); if (!b) return; rack = b.dataset.rack; me.look = S.look; trying = null; closet(); $('racks').querySelector('[aria-selected=true]').focus(); });
@@ -1489,7 +1654,7 @@ function frame(now) {
   if (gl) for (let i = 0; i < 3 && jobs.length; i++) portrait(...jobs.shift());
   scene(G.paused ? before / 1000 : clock, dt); if (panel === null && now - hudAt > 45) { hudAt = now; hud(); }
 }
-if (gl) { setUp(); const n = 6; lampSpots = Array.from({ length: n }, (_, i) => add(BULBS[floor((i + .5) * BULBS.length / n)], [0, -.4, 0])).flat(); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); pause(); tell('The picture was lost. Reload the page to carry on.'); }); }
+if (gl) { setUp(); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); pause(); tell('The picture was lost. Reload the page to carry on.'); }); }
 else { $('nogl').hidden = false; $('play').disabled = true; $('dress').disabled = $('friends').disabled = true; }
 settings(); new ResizeObserver(resize).observe(cv); resize(); show('home'); requestAnimationFrame(frame);
 // An invite link carries the code after the #, which browsers never send to the website.

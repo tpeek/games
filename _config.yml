@@ -2,7 +2,5 @@
 # Unfinished games stay in the repository, and the homepage shows them on localhost only.
 exclude:
   - unfinished.html
-  - static-cling.html
-  - previews/static-cling.png
   - model-citizen-3d.html
   - previews/model-citizen-3d.png

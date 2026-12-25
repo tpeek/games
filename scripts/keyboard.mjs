@@ -61,7 +61,7 @@ try {
     await layout()
     await tabTo('#status a:last-child')
     await press('Enter')
-    await page.waitForSelector('#games [href="static-cling.html"]')
+    await page.waitForSelector('#games [href="model-citizen-3d.html"]')
     await layout()
     await tabTo('#games a:last-child')
     await tabTo('footer a')

@@ -250,17 +250,17 @@ try {
     const drafts = 'index.html?view=unfinished', local = 'http://localhost/'
     const cards = () => page.locator('#games h2').allTextContents()
     await page.goto(origin + drafts)
-    assert.equal((await cards()).length, 5)
+    assert.equal((await cards()).length, 6)
     assert.ok(await page.locator('#status').isHidden())
     await page.goto(local + 'index.html')
-    assert.equal((await cards()).length, 5)
+    assert.equal((await cards()).length, 6)
     assert.equal(await page.textContent('#status [aria-current]'), 'Finished')
     await navigate('#status [href="' + drafts + '"]', drafts, local)
     await page.waitForSelector('#games a')
-    assert.deepEqual(await cards(), ['Static Cling', 'Model Citizen 3D'])
+    assert.deepEqual(await cards(), ['Model Citizen 3D'])
     assert.equal(await page.textContent('#status [aria-current]'), 'Unfinished')
     await navigate('#status [href="index.html"]', 'index.html', local)
-    assert.equal((await cards()).length, 5)
+    assert.equal((await cards()).length, 6)
     await page.goBack()
     console.log('Finished and unfinished lists passed')
 
@@ -300,6 +300,7 @@ try {
     console.log('Model Citizen 3D drawing, walking and saves passed')
 
     // Static Cling must compile its shaders, swing from real input and keep what you buy.
+    await navigate('#status [href="index.html"]', 'index.html', local)
     await navigate('[href="static-cling.html"]', 'static-cling.html', local)
     const cling = await page.evaluate(() => {
       if (!gl) return 'none'
@@ -314,6 +315,12 @@ try {
     if (cling === 'none') assert.ok(await page.locator('#nogl').isVisible())
     else {
       assert.ok(cling > 50)
+      // Each map draws and has its own name. The yard comes last because the next steps need it.
+      for (const [map, name] of [['bath', /bathroom/], ['city', /cardboard city/], ['yard', /laundry yard/]]) {
+        await page.locator('#maps input[value=' + map + ']').check({ force: true })
+        assert.match(await page.getAttribute('#cv', 'aria-label'), name)
+        assert.equal(await page.evaluate(() => { scene(1, 0.05); return gl.getError() }), 0)
+      }
       await page.locator('#modes input[value=free]').check({ force: true })
       await click('#play')
       await page.waitForFunction(() => G.phase === 'play', null, { timeout: 60000 })
@@ -333,7 +340,7 @@ try {
       await page.reload()
       assert.deepEqual(await page.evaluate(() => [S.look.hat, S.look.shoe, S.coins, S.mode]), ['bobble', 'wellies', 15, 'free'])
     }
-    await navigate('[href="' + drafts + '"]', drafts, local)
+    await navigate('[href="index.html"]', 'index.html', local)
     console.log('Static Cling drawing, swinging and wardrobe passed')
 
     // Two players meet through a stand-in broker and play over a real connection.
@@ -358,11 +365,13 @@ try {
       await ben.fill('#code', await ada.textContent('#key'))
       await ben.keyboard.press('Enter')
       await ben.waitForFunction(() => room?.open, null, { timeout: 30000 })
+      await ada.locator('#maps2 input[value=city]').check({ force: true })
+      await ben.waitForFunction(() => where === 'city', null, { timeout: 30000 })
       await ada.click('#begin')
       await ben.waitForFunction(() => G.phase === 'play', null, { timeout: 60000 })
-      assert.equal(await ben.evaluate(() => G.monkeys.length), 8)
-      await ben.evaluate(() => { me.p = [12, 0, 10]; me.v = [0, 0, 0] })
-      await ada.waitForFunction(() => { const s = G.monkeys.find(b => b.link); return s && Math.abs(s.p[0] - 12) < 1 && Math.abs(s.p[2] - 10) < 1 }, null, { timeout: 30000 })
+      assert.deepEqual(await ben.evaluate(() => [G.monkeys.length, where]), [8, 'city'])
+      await ben.evaluate(() => { me.p = [12, 0, 2]; me.v = [0, 0, 0] })
+      await ada.waitForFunction(() => { const s = G.monkeys.find(b => b.link); return s && Math.abs(s.p[0] - 12) < 1 && Math.abs(s.p[2] - 2) < 1 }, null, { timeout: 30000 })
       await ada.close({ runBeforeUnload: false })
       await ben.waitForFunction(() => room === null && panel === 'online', null, { timeout: 30000 })
       assert.match(await ben.textContent('#status'), /host closed the room/)
@@ -388,7 +397,8 @@ try {
     await touch.waitForURL(origin + 'index.html')
     await touch.locator('[href="model-citizen.html"]').tap()
     await touch.locator('.go').tap()
-    await touch.locator('#cv').tap({ position: { x: 190, y: 90 } })
+    // Tap well away from the player, so the walk is still going when we look.
+    await touch.locator('#cv').tap({ position: { x: 300, y: 90 } })
     assert.ok(await touch.evaluate(() => me.go !== null))
     await touch.locator('[data-tab=goals]').tap()
     assert.ok(await touch.locator('#panel').isVisible())
