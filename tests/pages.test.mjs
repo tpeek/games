@@ -37,6 +37,28 @@ for (const file of ['index', 'black-box', 'harvest']) {
   })
 }
 
+test('game search matches names and descriptions and resets when cleared', () => {
+  const g = game('index')
+  const card = (title, description) => ({
+    querySelector: selector => ({ textContent: selector === 'h2' ? title : description })
+  })
+  const cards = [card('Pixel Garden', 'Grow carrots'), card('Black Box', 'Erase pixels')]
+  g.node('games').children.push(...cards)
+  const search = g.node('search')
+  function filter(value) {
+    search.value = value
+    search.input()
+    return cards.map(item => item.hidden)
+  }
+  assert.deepEqual(filter('  GARDEN '), [false, true])
+  assert.equal(g.node('results').textContent, '1 game')
+  assert.deepEqual(filter('erase'), [true, false])
+  assert.deepEqual(filter('zzz'), [true, true])
+  assert.match(g.node('results').textContent, /No games found/)
+  assert.deepEqual(filter(''), [false, false])
+  assert.equal(g.node('results').textContent, '2 games')
+})
+
 test('both homepage previews draw within their canvas bounds', () => {
   const g = game('index')
   for (const [id, size] of [['box', 32], ['flower', 12]]) {

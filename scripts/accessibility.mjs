@@ -108,6 +108,8 @@ try {
     await scan('static-cling-online-menu')
     await open('index.html')
     await scan('home')
+    await page.getByRole('searchbox').fill('no such game')
+    await scan('home-empty')
     // The unfinished list needs a localhost address, so hand it the real files.
     await page.route('http://localhost/**', route => route.fulfill({ path: new URL(route.request().url()).pathname.slice(1) }))
     await open('http://localhost/index.html')
