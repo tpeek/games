@@ -55,6 +55,16 @@ try {
     await tabTo('a[href="index.html"]')
     await press('Enter')
     await page.waitForURL('**/index.html')
+    // In development the homepage also switches between finished and unfinished games.
+    await page.route('http://localhost/**', route => route.fulfill({ path: new URL(route.request().url()).pathname.slice(1) }))
+    await page.goto('http://localhost/index.html')
+    await layout()
+    await tabTo('#status a:last-child')
+    await press('Enter')
+    await page.waitForSelector('#games [href="model-citizen-3d.html"]')
+    await layout()
+    await tabTo('#games a:last-child')
+    await tabTo('footer a')
     for (const file of ['black-box.html', 'harvest.html']) {
       await page.goto(new URL('../index.html', import.meta.url).href)
       await layout()

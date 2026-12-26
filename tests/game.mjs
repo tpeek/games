@@ -59,6 +59,7 @@ export function game(file, { storage = new Map(), now = 0, random = 0.5, visit =
     setTimeout(fn, delay) { timers.set(fn, now + delay); return fn },
     clearTimeout: fn => timers.delete(fn)
   })
+  if (file === 'index') node('status').children.push(element(), element())
   if (visit.window) context.window.top = context.window
   const filename = resolve(file + '.html')
   runInContext(pages.get(filename), context, { filename })

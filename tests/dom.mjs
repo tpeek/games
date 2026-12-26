@@ -38,9 +38,11 @@ export class Target {
   }
 }
 
-export function load(file, { storage = new Map(), narrow = false, calm = false, blocked = false, random = Math.random, visit = {}, extra = {} } = {}) {
+export function load(file, { storage = new Map(), narrow = false, calm = false, coarse = false, webgl = false, blocked = false, random = Math.random, visit = {}, extra = {} } = {}) {
   const blank = () => {}
   const paint = new Proxy({}, { get: (o, key) => key in o ? o[key] : key === 'measureText' ? () => ({ width: 30 }) : () => ({ addColorStop: blank }), set: (o, key, v) => (o[key] = v, true) })
+  // Every WebGL call succeeds and returns an object. Constants return their own names.
+  const gl = webgl && new Proxy({}, { get: (o, key) => key in o ? o[key] : /^[A-Z]/.test(key) ? key : () => key === 'getProgramParameter' ? true : {}, set: (o, key, v) => (o[key] = v, true) })
   class Element extends Target {
     children = []; parent = null; text = ''; hidden = false; disabled = false; scrollLeft = 0; scrollWidth = 2000; clientWidth = 400; open = false
     constructor(tag = 'div', attrs = {}) {
@@ -68,7 +70,7 @@ export function load(file, { storage = new Map(), narrow = false, calm = false, 
     getAttribute(key) { return this.attrs[key] }
     removeAttribute(key) { delete this.attrs[key] }
     toggleAttribute(key, on) { if (on) this.attrs[key] = ''; else delete this.attrs[key] }
-    getContext() { return paint }
+    getContext(kind) { return kind === 'webgl2' ? gl || null : paint }
     getBoundingClientRect() { return { width: 1100, height: 420, left: 0, top: 0 } }
     focus() { document.activeElement = this }
     showModal() { this.open = true }
@@ -91,7 +93,7 @@ export function load(file, { storage = new Map(), narrow = false, calm = false, 
   document.documentElement = document.children[0]
   document.createElement = tag => new Element(tag)
   let ready = false
-  document.getElementById = id => id === 'theme' && !ready ? null : [...document.all()].find(el => el.id === id) ?? null
+  document.getElementById = id => { if (id !== 'theme' || ready) for (const el of document.all()) if (el.id === id) return el; return null }
 
   let now = 0, id = 0
   const timers = new Map(), frames = new Map(), media = {}
@@ -101,7 +103,7 @@ export function load(file, { storage = new Map(), narrow = false, calm = false, 
   const context = createContext({
     location: {}, ...visit, document, console, Math: math, Date: { now: () => now }, performance: { now: () => now }, CSS: { escape: x => x },
     __coverage__: counters, devicePixelRatio: 2, innerWidth: 1100,
-    matchMedia: query => media[query] ??= Object.assign(new Target(), { matches: query.includes('max-width') ? narrow : query.includes('motion') && calm }),
+    matchMedia: query => media[query] ??= Object.assign(new Target(), { matches: query.includes('max-width') ? narrow : query.includes('coarse') ? coarse : query.includes('motion') && calm }),
     localStorage: { getItem: guard(k => storage.get(k) ?? null), setItem: guard((k, v) => storage.set(k, v)), removeItem: guard(k => storage.delete(k)) },
     ResizeObserver: class { constructor(fn) { this.fn = fn } observe() { this.fn() } },
     setInterval: (fn, ms) => every(fn, ms, true), setTimeout: (fn, ms) => every(fn, ms), clearInterval: key => timers.delete(key),

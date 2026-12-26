@@ -46,6 +46,21 @@ test('both homepage previews draw within their canvas bounds', () => {
   }
 })
 
+test('the homepage offers unfinished games on localhost only', async () => {
+  const open = async (hostname, search) => {
+    const asked = [], g = game('index', { visit: { location: { hostname, search }, fetch: async file => { asked.push(file); return { text: async () => 'cards' } } } })
+    await new Promise(setImmediate)
+    return { asked, shown: g.node('status').hidden === false, current: g.node('status').children.map(link => link.getAttribute('aria-current')), cards: g.node('games').innerHTML }
+  }
+  for (const host of ['localhost', '127.0.0.1', '[::1]']) {
+    assert.deepEqual(await open(host, ''), { asked: [], shown: true, current: ['page', undefined], cards: '' })
+    assert.deepEqual(await open(host, '?view=unfinished'), { asked: ['unfinished.html'], shown: true, current: [undefined, 'page'], cards: 'cards' })
+  }
+  for (const host of ['games.tylerpeek.com', 'localhost.example', '']) {
+    assert.deepEqual(await open(host, '?view=unfinished'), { asked: [], shown: false, current: [undefined, undefined], cards: '' })
+  }
+})
+
 for (const [file, balance, initial] of [['black-box', 'points', 0], ['harvest', 'coins', 3]]) {
   test(file + ': reset expires after three seconds and double activation persists', () => {
     const g = game(file)
