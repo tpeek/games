@@ -38,7 +38,10 @@ test('Model Citizen: create a character, get hired, work and get paid', async ()
   assert.equal(g.$('deck').hidden, true)
   g.$('looks').emit('change', { target: { name: 'hair', value: 'curls' } })
   g.$('name').value = ' Robin '
+  g.$('name').focus()
   g.$('maker').emit('submit')
+  // Keys typed in a box never walk, so the hidden name box must not keep the next one.
+  assert.notEqual(g.document.activeElement, g.$('name'))
   assert.equal(g.run('S.name + S.look.hair'), 'Robincurls')
   assert.match(g.$('say').textContent, /You need a job/)
   g.run('S.evAt = 1e9')

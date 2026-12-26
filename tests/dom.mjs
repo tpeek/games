@@ -73,6 +73,7 @@ export function load(file, { storage = new Map(), narrow = false, calm = false, 
     getContext(kind) { return kind === 'webgl2' ? gl || null : paint }
     getBoundingClientRect() { return { width: 1100, height: 420, left: 0, top: 0 } }
     focus() { document.activeElement = this }
+    blur() { if (document.activeElement === this) document.activeElement = null }
     showModal() { this.open = true }
     close() { this.open = false }
     click() { if (!this.disabled) return this.emit('click') }
