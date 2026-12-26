@@ -1237,7 +1237,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 $('stops').innerHTML = PLACES.map(p => `<button type="button" data-go="${p.id}" style="--c:${p.c}">${p.m}</button>`).join('') + '<em class="me"></em>';
 $('looks').innerHTML = Object.entries(LOOK).map(([k, [n, o]]) => `<fieldset><legend>${n}</legend><div class="sw">${o.map((v, i) => `<label><input type="radio" name="${k}" value="${v}" ${look[k] === v ? 'checked' : ''} aria-label="${n} ${k === 'hair' ? v : i + 1}"><span ${v[0] === '#' ? `style="--c:${v}"` : ''}>${v[0] === '#' ? '' : v[0].toUpperCase() + v.slice(1)}</span></label>`).join('')}</div></fieldset>`).join('');
 $('looks').addEventListener('change', e => { look = { ...look, [e.target.name]: e.target.value }; });
-$('maker').addEventListener('submit', e => { e.preventDefault(); wake(); S = fresh({ name: $('name').value.trim() || 'Alex', look: { ...look } }); begin(S); log(`Welcome to Main Street, ${S.name}. You need a job. The café and the market are both hiring.`); paint(); });
+$('maker').addEventListener('submit', e => { e.preventDefault(); wake(); document.activeElement?.blur?.(); S = fresh({ name: $('name').value.trim() || 'Alex', look: { ...look } }); begin(S); log(`Welcome to Main Street, ${S.name}. You need a job. The café and the market are both hiring.`); paint(); });
 const begin = s => {
   making = !s; S = s; sel = null; me.go = null; html = {}; shown = null; running = false; if (dlg.open) dlg.close();
   for (const id of ['clock', 'money', 'band', 'deck']) $(id).hidden = making; $('pad').hidden = making; $('start').hidden = !making; $('say').hidden = true; $('wanted').hidden = true;
