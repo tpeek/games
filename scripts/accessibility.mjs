@@ -12,6 +12,14 @@ try {
   for (const width of [320,1280]) for (const theme of ['light', 'dark']) {
     const page = await browser.newPage({ viewport:{width,height:800}, colorScheme: theme })
     page.on('pageerror', error => { console.error(error); process.exitCode = 1 })
+    // Without a graphics card, redrawing the 3D games takes most of the time a scan needs.
+    // Hold the next frame until the scan is done. The page being scanned stays the same.
+    await page.addInitScript(() => {
+      const draw = window.requestAnimationFrame.bind(window), held = []
+      let still = false
+      window.requestAnimationFrame = next => still ? held.push(next) : draw(next)
+      window.hold = on => { still = on; if (!on) for (const next of held.splice(0)) draw(next) }
+    })
 
     async function open(file) {
       await page.goto(new URL(file, new URL('../', import.meta.url)).href)
@@ -20,7 +28,10 @@ try {
     }
 
     async function scan(state) {
-      const violations = await page.evaluate(async () => (await axe.run()).violations)
+      const violations = await page.evaluate(async () => {
+        window.hold(true)
+        try { return (await axe.run()).violations } finally { window.hold(false) }
+      })
       results.push({ width, theme, state, violations })
       console.log(theme, state, violations.map(v => v.id))
       if (violations.length) {
