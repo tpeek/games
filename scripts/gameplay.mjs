@@ -354,6 +354,10 @@ try {
         const one = await club.newPage()
         one.on('pageerror', error => errors.push(error.message))
         await one.goto(origin + 'static-cling.html')
+        // Without a graphics card two games can take a second to draw each frame. Joining needs dozens
+        // of small steps that wait behind those frames, and the game gives up after 25 seconds.
+        // Hold the pictures until both players are in the room.
+        await one.evaluate(() => { window.picture = scene; window.scene = () => {} })
         await one.click('#friends')
         await one.fill('#nick', name)
         players.push(one)
@@ -365,6 +369,7 @@ try {
       await ben.fill('#code', await ada.textContent('#key'))
       await ben.keyboard.press('Enter')
       await ben.waitForFunction(() => room?.open, null, { timeout: 30000 })
+      for (const one of players) await one.evaluate(() => { window.scene = window.picture })
       await ada.locator('#maps2 input[value=city]').check({ force: true })
       await ben.waitForFunction(() => where === 'city', null, { timeout: 30000 })
       await ada.click('#begin')
