@@ -17,8 +17,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  accessibility:
-    name: axe accessibility checks
+  scan:
+    name: axe scan (${{ matrix.theme }})
+    strategy:
+      fail-fast: false
+      matrix:
+        theme: [light, dark]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -31,13 +35,17 @@ jobs:
           package-manager-cache: false
       - run: npm ci --ignore-scripts
       - run: npx playwright install --with-deps --only-shell chromium
-      - run: node scripts/site.mjs
-      - run: npm run a11y
+      # These two do not depend on the theme, so only one half runs them.
+      - if: matrix.theme == 'light'
+        run: node scripts/site.mjs
+      - if: matrix.theme == 'light'
+        run: node scripts/keyboard.mjs
+      - run: node scripts/accessibility.mjs ${{ matrix.theme }}
       - name: Publish scan summary
         if: always()
         run: |
-          if [ -f reports/accessibility.md ]; then
-            cat reports/accessibility.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -f reports/accessibility-${{ matrix.theme }}.md ]; then
+            cat reports/accessibility-${{ matrix.theme }}.md >> "$GITHUB_STEP_SUMMARY"
           else
             echo "Scan did not finish. Check the run log." >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -45,10 +53,24 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: accessibility
+          name: accessibility-${{ matrix.theme }}
           path: |
-            reports/accessibility.json
-            reports/accessibility.md
+            reports/accessibility-${{ matrix.theme }}.json
+            reports/accessibility-${{ matrix.theme }}.md
             reports/failures/accessibility/
           if-no-files-found: warn
           retention-days: 30
+
+  # Branch protection requires this name. It must run even when a half fails or is
+  # cancelled, because GitHub counts a skipped check as passed.
+  accessibility:
+    name: axe accessibility checks
+    needs: scan
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require both halves to pass
+        run: |
+          echo "Scan result: ${{ needs.scan.result }}"
+          [ "${{ needs.scan.result }}" = success ]
