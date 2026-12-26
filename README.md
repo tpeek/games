@@ -78,7 +78,7 @@ npm run a11y
 npm audit --audit-level=high --include=dev
 ```
 
-[Accessibility](.github/workflows/accessibility.yml) runs keyboard and layout checks at desktop and narrow viewport sizes, then runs axe in Chromium across every game and its main states in each theme. Any detected violation fails the job. Find the summary in the workflow run and download the accessibility artifact for JSON results and screenshots of violations. Reports expire after 30 days. The viewport checks approximate zoom. They do not test speech output or browser zoom controls.
+[Accessibility](.github/workflows/accessibility.yml) runs keyboard and layout checks at desktop and narrow viewport sizes, then runs axe in Chromium across every game and its main states in each theme. The light and dark scans run side by side on two machines, and the required **axe accessibility checks** job passes only when both do. Run `node scripts/accessibility.mjs dark` to scan one theme locally. Any detected violation fails its scan. Find the summaries in the workflow run and download the accessibility-light and accessibility-dark artifacts for JSON results and screenshots of violations. Reports expire after 30 days. The viewport checks approximate zoom. They do not test speech output or browser zoom controls.
 
 [Security](.github/workflows/security.yml) runs CodeQL on JavaScript and Actions workflows. Review findings in GitHub's Security tab. The separate npm audit job fails on high or critical advisories, including development dependencies.
 

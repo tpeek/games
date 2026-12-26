@@ -5,11 +5,16 @@ import assert from 'node:assert/strict'
 import { stayHome } from './broker.mjs'
 
 const axe = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
+// Name a theme to scan only that half, so two machines can share the work.
+const only = process.argv[2]
+const themes = only ? [only] : ['light', 'dark']
+assert.ok(themes.every(theme => ['light', 'dark'].includes(theme)), 'Unknown theme: ' + only)
+const report = 'reports/accessibility' + (only ? '-' + only : '')
 const results = []
 await mkdir('reports/failures/accessibility', { recursive: true })
 const browser = await chromium.launch()
 try {
-  for (const width of [320,1280]) for (const theme of ['light', 'dark']) {
+  for (const width of [320,1280]) for (const theme of themes) {
     const page = await browser.newPage({ viewport:{width,height:800}, colorScheme: theme })
     page.on('pageerror', error => { console.error(error); process.exitCode = 1 })
     // Without a graphics card, redrawing the 3D games takes most of the time a scan needs.
@@ -134,6 +139,6 @@ try {
 } finally {
   await browser.close()
   const rows = results.map(r => [r.width,r.theme, r.state, r.violations.length].join(' | '))
-  await writeFile('reports/accessibility.md', ['Width | Theme | State | Violations', '---|---|---|---', ...rows, ''].join('\n'))
-  await writeFile('reports/accessibility.json', JSON.stringify(results, null, 2))
+  await writeFile(report + '.md', ['Width | Theme | State | Violations', '---|---|---|---', ...rows, ''].join('\n'))
+  await writeFile(report + '.json', JSON.stringify(results, null, 2))
 }
