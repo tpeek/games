@@ -13,7 +13,7 @@ export function game(file, { storage = new Map(), now = 0, random = 0.5, visit =
     const pixels = []
     let html = ''
     return {
-      id, pixels, children: [], dataset: {}, style: { setProperty: noop }, classList: { toggle: noop },
+      id, value: '', pixels, children: [], dataset: {}, style: { setProperty: noop }, classList: { toggle: noop },
       firstChild: { dataset: {}, style: {}, getContext: () => ({ clearRect: noop, drawImage: noop }) },
       lastChild: {},
       get firstElementChild() { return this.children[0] },

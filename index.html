@@ -32,13 +32,14 @@
     document.documentElement.toggleAttribute('data-dark', dark)
     const button = document.getElementById('theme')
     if (!button) return
-    const next = mode === 'system' ? (dark ? 'light' : 'dark') : 'system'
-    button.textContent = mode === 'system' ? '◐' : dark ? '☾' : '☀'
-    button.title = 'Theme: ' + mode + '. Switch to ' + next + ' theme'
-    button.setAttribute('aria-label', button.title)
+    const next = dark ? 'light' : 'dark'
+    button.hidden = false
+    button.setAttribute('aria-pressed', String(dark))
+    button.title = 'Theme: ' + mode + '. Switch to ' + next + ' mode'
+    button.setAttribute('aria-label', 'Dark mode')
     button.onclick = () => {
-      mode = next
-      try { localStorage.setItem(key, mode) } catch {}
+      mode = system.matches === (next === 'dark') ? 'system' : next
+      try { localStorage.setItem(key, mode) } catch { /* Storage may be blocked. */ }
       render()
     }
   }
@@ -46,7 +47,7 @@
     try {
       const saved = localStorage.getItem(key)
       mode = ['light','dark'].includes(saved) ? saved : 'system'
-    } catch {}
+    } catch { /* Storage may be blocked. */ }
     render()
   }
   sync()
@@ -57,70 +58,249 @@
 })()
 </script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#e4e7ea;color:#16181b;font:16px/1.4 system-ui,sans-serif}
-main,footer{width:min(92%,960px);margin:clamp(32px,10vh,110px) auto}
-main{margin-bottom:0}
-footer{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:36px;border-top:1px solid #80889466;color:#4c535c;font-size:15px;padding-top:8px}
-footer a{display:flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px}
-footer .coffee{min-width:44px;text-decoration:none}
-:root[data-dark] footer{color:#bdc5d2}
-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-h1{font-size:clamp(48px,8vw,84px);letter-spacing:-.065em;line-height:1;margin:0}
-h1:after{content:"";display:inline-block;width:.17em;height:.17em;margin-left:.08em;background:#2f4bff}
-#games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:30px 22px}
-a{color:inherit;text-decoration:none;display:block}
-.preview{aspect-ratio:1.8;display:grid;place-items:center;background:#b8c6ff;border:2px solid}
-.garden{background:#c2e3b6}
-canvas{width:34%;image-rendering:pixelated}
-h2{display:flex;justify-content:space-between;margin:14px 0 2px;font-size:26px;letter-spacing:-.04em}
-h2:after{content:"→"}
-p{margin:0;color:#4c535c}
-a:hover,a:focus-visible{color:#2543dc}
-a:focus-visible{outline:3px solid;outline-offset:6px}
-  :root { color-scheme: light dark; }
-  #theme { background:transparent; color:inherit; border:2px solid; padding:0; width:36px; height:36px; font:20px/1 system-ui; cursor:pointer; }
-  #theme:focus-visible { outline:3px solid currentColor; outline-offset:2px; }
-  #theme:hover { background:color-mix(in srgb,currentColor 12%,transparent); }
-  .tools { display:flex; gap:8px; align-items:center; justify-self:end; }
-  :root { color-scheme:light; }
-  :root[data-dark] { color-scheme:dark; }
-  :root[data-dark] body { background:#15181e; color:#eef1f6; }
-  :root[data-dark] h1:after { background:#9eb3ff; }
-  :root[data-dark] .preview { background:#8595c6; }
-  :root[data-dark] .garden { background:#8cab85; }
-  :root[data-dark] p { color:#bdc5d2; }
-  :root[data-dark] a:hover, :root[data-dark] a:focus-visible { color:#9eb3ff; }
-.intro { margin-bottom: 28px; }
-.preview.blink{background:#101620}
-.blink svg{width:80%}
-.birds svg{width:100%;display:block}
-.new{display:inline-block;vertical-align:middle;margin:-4px 0 0 4px;padding:4px 7px;background:#2543dc;color:#fff;font:700 12px/1 system-ui;letter-spacing:.06em;text-transform:uppercase}
-.status{display:flex;width:fit-content;margin-bottom:28px;border:2px solid}
-.status[hidden]{display:none}
-.status a{padding:11px 16px}
-.status [aria-current]{background:#16181b;color:#e4e7ea;outline-color:#2543dc}
-:root[data-dark] .status [aria-current]{background:#eef1f6;color:#15181e;outline-color:#9eb3ff}
+* { box-sizing: border-box; }
+
+:root {
+  color-scheme: light;
+  --paper: #faf9f6;
+  --ink: #1b1b1a;
+  --muted: #565653;
+  --surface: #fff;
+  --line: #d2d1ca;
+  --accent: #c83613;
+}
+
+:root[data-dark] {
+  color-scheme: dark;
+  --paper: #161719;
+  --ink: #f7f6f2;
+  --muted: #babac1;
+  --surface: #232427;
+  --line: #46474c;
+  --accent: #ff8969;
+}
+
+[hidden] { display: none !important; }
+
+body {
+  margin: auto;
+  width: min(90%, 70rem);
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+main { padding-top: clamp(2.5rem, 6vw, 5rem); }
+
+a { color: inherit; text-underline-offset: 0.2em; }
+a:where(:hover, :focus-visible) { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+h1, h2, p { margin: 0; }
+p { color: var(--muted); }
+
+.masthead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(38%, 24rem);
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+h1 {
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  line-height: 1.05;
+  letter-spacing: -0.07em;
+}
+
+h1::after {
+  content: '';
+  display: inline-block;
+  width: 0.15em;
+  height: 0.15em;
+  margin-left: 0.07em;
+  background: var(--accent);
+}
+
+.masthead p { margin-top: 0.6rem; max-width: 60ch; }
+.tools { display: flex; gap: 0.75rem; min-width: 0; }
+.tools svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  pointer-events: none;
+}
+
+.tools label { position: relative; flex: 1; min-width: 0; }
+.tools label svg {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+
+input, #theme {
+  height: max(3rem, 44px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  color: inherit;
+}
+
+input {
+  width: 100%;
+  font: inherit;
+  padding: 0 1rem 0 3rem;
+  border-color: #858580;
+}
+
+input::placeholder { color: var(--muted); opacity: 1; }
+#theme {
+  width: max(3rem, 44px);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+#theme:hover { color: var(--accent); border-color: currentcolor; }
+:root:not([data-dark]) .sun, :root[data-dark] .moon { display: none; }
+
+[role='status']:not(.empty) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+
+.empty { padding: 3rem 0; text-align: center; }
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 2.25rem 1.5rem;
+}
+
+.gallery > * { min-width: 0; scroll-margin: 2rem; }
+.gallery > a { text-decoration: none; border-radius: 0.75rem; }
+
+.preview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  margin-bottom: 0.9rem;
+}
+
+h2 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+
+.card-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  text-decoration: none;
+}
+
+.card-title::after {
+  content: '';
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  border-top: 2px solid;
+  border-right: 2px solid;
+  background: linear-gradient(to bottom right, transparent 43%, currentcolor 44% 56%, transparent 57%);
+  margin-right: 0.12em;
+}
+
+.gallery p { margin-top: 0.45rem; }
+footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin: 3rem 0 2rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.6rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+footer a { display: flex; align-items: center; min-height: 44px; }
+footer .coffee { min-width: 44px; text-decoration: none; }
+
+@media (width <= 50rem) {
+  .masthead { grid-template-columns: minmax(0, 1fr); }
+}
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  width: fit-content;
+  border: 1px solid var(--line);
+  border-radius: 1.75rem;
+  padding: 0.25rem;
+  margin-bottom: 2rem;
+}
+
+.status a {
+  text-decoration: none;
+  padding: 0.7rem 1rem;
+  border-radius: 1.5rem;
+}
+
+.status [aria-current] { background: var(--ink); color: var(--paper); }
+
+.preview { display:grid; place-items:center; background:#b8c6ff; }
+.garden { background:#c2e3b6; }
+canvas { width:34%; image-rendering:pixelated; }
+.blink { background:#101620; }
+.blink svg { width:80%; }
+.birds svg { width:100%; display:block; transform:scale(1.02); }
+.new { display:inline-block; vertical-align:middle; margin:-4px 0 0 4px; padding:4px 7px; border-radius:4px; background:var(--accent); color:var(--paper); font:700 12px/1 system-ui; letter-spacing:.06em; text-transform:uppercase; }
 </style>
 </head>
 <body>
 <main>
-<header><h1>Games</h1><button type="button" id="theme" aria-label="Change theme">◐</button></header>
-<p class="intro">Free browser games by Tyler Peek. Play instantly and pick up where you left off in this browser.</p>
+<div class="masthead">
+<div><h1>Games</h1><p>Free browser games by Tyler Peek. Play instantly and pick up where you left off in this browser.</p></div>
+<div class="tools">
+<label hidden id="filter">
+<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+<input id="search" type="search" aria-label="Search games" placeholder="Search games" />
+</label>
+<button type="button" id="theme" aria-label="Change theme" hidden>
+<svg class="moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.8 13A9 9 0 0 1 11 3.2 9 9 0 1 0 20.8 13Z"/></svg>
+<svg class="sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19m0-14-1.4 1.4M6.4 17.6 5 19"/></svg>
+</button>
+</div>
+</div>
+<p id="results" role="status"></p>
 <nav id="status" class="status" hidden aria-label="Game status"><a href="index.html">Finished</a><a href="index.html?view=unfinished">Unfinished</a></nav>
-<nav id="games" aria-label="Games">
+<nav class="gallery" id="games" aria-label="Games">
 <!-- Newest first. Move the New tag to the latest release. -->
 <a href="static-cling.html">
 <div class="preview birds"><svg aria-hidden="true" viewBox="0 0 720 400"><path fill="#5cb4e2" d="M0 0h720v400H0z"/><path fill="#fff" opacity=".9" d="M470 66q16-26 46-14 26-20 50 6 32-2 34 20H456q0-10 14-12z"/><path fill="#7dbb5b" d="M0 262q170-60 360-22t360-14v174H0z"/><path fill="#efad93" d="M0 196q20-22 40 0v92H0zM44 190q20-22 40 0v98H44zM88 196q20-22 40 0v92H88zM592 190q20-22 40 0v98h-40zM636 196q20-22 40 0v92h-40zM680 190q20-22 40 0v98h-40z"/><path fill="#d98d75" d="M0 226h128v12H0zM592 226h128v12H592z"/><path fill="#6fb04a" d="M0 286h720v114H0z"/><path stroke="#b9c4cf" stroke-width="14" stroke-linecap="round" d="M150 52v250M612 40v262"/><path stroke="#f6f4ef" stroke-width="6" fill="none" d="M150 60q230 44 462-12"/><path fill="#f6f4ef" d="M436 78l130-20 8 150q-70 26-128 4z"/><path fill="#e4483f" d="M438 104l130-20 1 26-129 20zM441 156l130-18 1 26-129 18z"/><path fill="#e3b777" d="M440 62h10v32h-10zM550 44h10v32h-10z"/><path stroke="#82502f" stroke-width="18" fill="none" stroke-linecap="round" d="M324 214Q296 140 288 84M392 236q34 6 52 34"/><path stroke="#edbe8c" stroke-width="9" stroke-linecap="round" d="M280 76l-8-20M288 74V50M296 76l8-18M450 278l4 20M442 280l-6 18M456 270l16 10"/><circle cx="288" cy="82" r="15" fill="#edbe8c"/><circle cx="446" cy="270" r="14" fill="#edbe8c"/><g transform="rotate(10 350 220)"><path stroke="#82502f" stroke-width="13" fill="none" stroke-linecap="round" d="M372 292q86 34 96-32 2-44-30-40"/><path stroke="#edbe8c" stroke-width="13" fill="none" stroke-linecap="round" d="M438 220q-18 4-14 20"/><path fill="#e33e3b" d="M322 218q-60 20-88 78l58 24q14-44 44-60z"/><path stroke="#82502f" stroke-width="20" stroke-linecap="round" d="M330 290l-10 30M372 290l12 30"/><path fill="#edbe8c" d="M294 336q0-18 20-18h18v18zM368 336v-18h18q20 0 20 18z"/><ellipse cx="351" cy="254" rx="42" ry="50" fill="#82502f"/><ellipse cx="354" cy="258" rx="25" ry="31" fill="#edbe8c"/><path stroke="#f2b61d" stroke-width="8" stroke-linecap="round" d="M322 214q28 14 58 0"/><g fill="#82502f"><circle cx="294" cy="160" r="23"/><circle cx="406" cy="160" r="23"/><ellipse cx="350" cy="158" rx="56" ry="51"/></g><g fill="#edbe8c"><circle cx="293" cy="161" r="13"/><circle cx="407" cy="161" r="13"/><circle cx="331" cy="149" r="25"/><circle cx="371" cy="149" r="25"/><ellipse cx="351" cy="183" rx="37" ry="25"/></g><g fill="#fff"><circle cx="332" cy="147" r="16"/><circle cx="371" cy="147" r="16"/></g><g fill="#1b2150"><circle cx="335" cy="149" r="8"/><circle cx="374" cy="149" r="8"/></g><path stroke="#5c1730" stroke-width="5" stroke-linecap="round" fill="none" d="M345 172h0M358 172h0M332 186q19 16 38 0"/><path fill="#f2b61d" d="M322 118l-6-46 20 18 14-28 14 28 20-18-6 46z"/></g><g transform="translate(150 262)"><ellipse cx="0" cy="116" rx="104" ry="15" fill="#a00711"/><path fill="#a00711" d="M112 108a14 5 0 1 0 28 0 14 5 0 1 0-28 0zM-142 104a13 5 0 1 0 26 0 13 5 0 1 0-26 0z"/><path fill="#3d404e" d="M-66 70h50v44h-56q-8-24 6-44zM16 70h50q14 20 6 44H16z"/><path fill="#4a4653" d="M-78 118q0-18 20-18h38v18zM20 118v-18h38q20 0 20 18z"/><path fill="#30323e" d="M-88 30q-10-66 40-80h96q50 14 40 80-14 58-88 58T-88 30z"/><path stroke="#3d404e" stroke-width="36" fill="none" stroke-linecap="round" d="M-78-18q-42 34-34 84M78-18q42 34 34 84"/><path stroke="#a00711" stroke-width="36" fill="none" stroke-linecap="round" d="M-113 54v16M113 54v16"/><path stroke="#4a4653" stroke-width="10" stroke-linecap="round" d="M-124 78v12M-112 80v12M-100 78v12M100 78v12M112 80v12M124 78v12"/><g fill="#4a4653"><ellipse cx="-26" cy="14" rx="28" ry="20"/><ellipse cx="26" cy="14" rx="28" ry="20"/><circle cx="-46" cy="-46" r="11"/><circle cx="46" cy="-46" r="11"/></g><path fill="#a00711" d="M-40 6q40-16 82 0-4 14-12 12-4 22-10 22t-8-20q-6-2-8 4-2 34-8 34t-8-36q-6-4-10 4-2 14-7 14t-11-34zM-62 44q14-10 22 2-2 20-9 20t-13-22zM56 50q8-6 12 4-2 16-6 16t-6-20z"/><path fill="#30323e" d="M-46-44q-4-60 46-64 50 4 46 64-8 40-46 40t-46-40z"/><path fill="#a00711" d="M-6-104q14-4 20 6-2 16-7 16t-13-22z"/><ellipse cx="0" cy="-46" rx="36" ry="24" fill="#4a4653"/><ellipse cx="0" cy="-20" rx="36" ry="26" fill="#a00711"/><path fill="#4a4653" d="M-24-42h48q6 14-2 18h-44q-8-4-2-18z"/><g fill="#ffb01f"><circle cx="-16" cy="-51" r="9"/><circle cx="16" cy="-51" r="9"/></g><path stroke="#23242e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M-34-66l34 8 34-8"/><path stroke="#17151c" stroke-width="8" stroke-linecap="round" d="M-14-49h0M14-49h0M-9-32h0M9-32h0"/><path fill="#4a060d" d="M-26-20q26-8 52 0-2 24-26 24t-26-24z"/><path fill="#f4efe2" d="M-24-21l7 15 6-17 6 10 5-11 5 11 6-10 6 17 7-15zM-14 1l5-9 5 11 4-9 4 9 5-11 5 9-14 5z"/><path stroke="#a00711" stroke-width="6" stroke-linecap="round" d="M-18 4v16M-4 6v24M12 5v13"/></g></svg></div>
-<h2><span>Static Cling <span class="new">New</span></span></h2><p>Swing through three giant 3D maps on stretchy monkey arms before a bloody gorilla rips you in half. Play alone or online with friends.</p>
+<h2 class="card-title"><span>Static Cling <span class="new">New</span></span></h2><p>Swing through three giant 3D maps on stretchy monkey arms before a bloody gorilla rips you in half. Play alone or online with friends.</p>
 </a>
 <a href="model-citizen.html">
 <div class="preview birds"><svg aria-hidden="true" viewBox="0 0 720 400"><path fill="#7cc3e8" d="M0 0h720v400H0z"/><path fill="#a9c3cf" d="M0 220l70-40 70 40 60-50 80 50 90-46 80 46 100-54 90 54 80-40v130H0z"/><path fill="#6f9a68" d="M0 296h720v30H0z"/><path fill="#e07a5f" d="M60 40h250v280H60z"/><path fill="#c9654d" d="M260 40h50v280h-50z"/><path fill="#fbe3d6" d="M52 30h266v14H52zM84 68h40v46H84zM144 68h40v46h-40zM204 68h40v46h-40zM84 142h40v46H84zM144 142h40v46h-40zM204 142h40v46h-40z"/><path fill="#4c8ba6" d="M88 72h32v38H88zM148 72h32v38h-32zM208 72h32v38h-32zM88 146h32v38H88zM208 146h32v38h-32z"/><path fill="#ffd98a" d="M148 146h32v38h-32z"/><path fill="#2f5d62" d="M156 236h52v84h-52z"/><path fill="#2a9d8f" d="M400 128h260v192H400z"/><path fill="#1f7f74" d="M608 128h52v192h-52z"/><path fill="#1c5f5a" d="M414 156h232v34H414z"/><path fill="#4c8ba6" d="M424 220h136v70H424z"/><path fill="#a63d40" d="M588 226h44v94h-44z"/><path fill="#fff6ee" d="M416 198h152l8 26H408z"/><path fill="#e8583c" d="M416 198h25l-4 26h-29zM466 198h26v26h-28zM517 198h25l5 26h-28z"/><path fill="#d8cbc4" d="M0 320h720v40H0z"/><path fill="#54525f" d="M0 360h720v40H0z"/><path fill="#e9dfd2" d="M30 378h70v5H30zM170 378h70v5h-70zM310 378h70v5h-70zM450 378h70v5h-70zM590 378h70v5h-70z"/><path fill="#2b3a52" d="M334 286h14l-4 54h-14zM350 286h14l8 54h-14z"/><path fill="#e8583c" d="M336 226q14-8 28 0l6 66h-40z"/><circle cx="351" cy="204" r="19" fill="#b97a4e"/><path fill="#1c1512" d="M332 208a20 20 0 0 1 36-14l-24 4z"/><path fill="#26407c" d="M242 234q14-8 28 0l6 60h-40z"/><path fill="#1c2a52" d="M240 288h14l-10 52h-14zM258 288h14l10 48-13 4zM236 188h40v12h-40z"/><circle cx="257" cy="212" r="19" fill="#e0a87e"/><path fill="#1c2a52" d="M237 190h42v14h-42zM268 200h24v5h-24z"/></svg></div>
-<h2>Model Citizen</h2><p>Live a life on one main street. Get a job, make friends and pay rent, or break the law and face what follows.</p>
+<h2 class="card-title">Model Citizen</h2><p>Live a life on one main street. Get a job, make friends and pay rent, or break the law and face what follows.</p>
 </a>
 <a href="taking-shape.html">
 <div class="preview birds"><svg aria-hidden="true" viewBox="0 0 720 400"><rect width="720" height="400" fill="#b6c6b0"/><path d="M0 354L720 247V400H0Z" fill="#94ab94"/><g transform="translate(200 -10)"><circle cx="160" cy="147" r="114" fill="#e3dfc2"/><path d="M16 298 302 256 302 269 16 313Z" fill="#705842"/><path d="M16 298 302 256 164 284Z" fill="#968263"/><path d="M103 200 162 232 48 370 44 336Z" fill="#215574"/><path d="M99 206 129 214 44 336Z" fill="#317fa2"/><path d="M133 218 177 233 74 385 82 342Z" fill="#982e37"/><path d="M133 218 163 236 74 385Z" fill="#df4935"/><path d="M157 232 169 234 164 275 186 279 190 290 163 282 145 291 152 277Z M192 229 203 227 205 269 226 274 230 284 205 277 187 287 195 272Z" fill="#525759"/><path d="M92 166 130 102 200 97 231 168 221 220 189 259 132 241Z" fill="#cf372e"/><path d="M154 170 221 220 189 259 132 241Z" fill="#aa2832"/><path d="M130 102 200 97 231 168 176 144Z" fill="#ef5a35"/><path d="M64 302 104 159 176 170 152 233Z" fill="#244b76"/><path d="M64 302 103 182 169 185 135 234Z" fill="#207f9a"/><path d="M86 243 117 194 143 211Z" fill="#54a7ab"/><path d="M84 220 99 153 172 147 162 195 128 222 124 207Z" fill="#e7a130"/><path d="M84 220 99 153 172 147 159 185 124 207 116 194Z" fill="#ffd252"/><path d="M93 175 105 122 144 93 175 129 164 166 130 191 122 173Z" fill="#de3f2e"/><path d="M93 175 105 122 144 93 138 140Z" fill="#f76739"/><path d="M122 173 138 140 164 166 130 191Z" fill="#b52b34"/><path d="M116 105 135 66 168 39 209 37 239 56 246 93 219 132 167 147Z" fill="#d5332f"/><path d="M116 105 135 66 168 39 209 37 159 76Z" fill="#fa663c"/><path d="M159 76 209 37 239 56 199 86Z" fill="#eb4932"/><path d="M171 87 194 64 226 58 243 77 229 110 199 122 176 111Z" fill="#fff0d6"/><path d="M177 94 199 101 212 99 199 105Z M181 104 200 111 214 106 201 115Z" fill="#cf5844"/><path d="M214 106 238 77 262 103 249 126 222 130Z" fill="#253942"/><path d="M225 55 255 61 277 88 271 115 250 133 254 104 227 88Z" fill="#f1d8a7"/><path d="M254 104 277 88 271 115 250 133Z" fill="#bf966b"/><path d="M253 117 271 115 250 133Z" fill="#283844"/><circle cx="207" cy="83" r="9" fill="#fab847"/><circle cx="207" cy="83" r="5" fill="#21353a"/><circle cx="209" cy="81" r="2" fill="#ffffef"/></g></svg></div>
-<h2>Taking Shape</h2><p>Identify 50 birds as they appear one shape at a time. Guess early to earn more points.</p>
+<h2 class="card-title">Taking Shape</h2><p>Identify 50 birds as they appear one shape at a time. Guess early to earn more points.</p>
 </a>
 <a href="blinkthrough.html">
 <div class="preview blink"><svg aria-hidden="true" viewBox="0 0 240 110">
@@ -129,15 +309,15 @@ a:focus-visible{outline:3px solid;outline-offset:6px}
 <path fill="#73ead4" d="M40 70h24v24H40zM22 74h12v3H22zM6 84h25v3H6z"/>
 <path fill="#173a3c" d="M54 76h4v4h-4z"/>
 </svg></div>
-<h2>Blinkthrough</h2><p>Hold to phase through walls. Release to recharge. Time your passes for bonus points across eight levels.</p>
+<h2 class="card-title">Blinkthrough</h2><p>Hold to phase through walls. Release to recharge. Time your passes for bonus points across eight levels.</p>
 </a>
 <a href="harvest.html">
 <div class="preview garden"><canvas id="flower" width="12" height="12" aria-hidden="true"></canvas></div>
-<h2>Pixel Garden</h2><p>Grow carrots, tomatoes, sunflowers and pumpkins. Your crops keep growing while you’re away.</p>
+<h2 class="card-title">Pixel Garden</h2><p>Grow carrots, tomatoes, sunflowers and pumpkins. Your crops keep growing while you’re away.</p>
 </a>
 <a href="black-box.html">
 <div class="preview"><canvas id="box" width="32" height="32" aria-hidden="true"></canvas></div>
-<h2>Black Box</h2><p>Erase 10,000 pixels in this clicker game. Upgrade each click or let the auto-remover do the work.</p>
+<h2 class="card-title">Black Box</h2><p>Erase 10,000 pixels in this clicker game. Upgrade each click or let the auto-remover do the work.</p>
 </a>
 </nav>
 </main>
@@ -165,15 +345,38 @@ rows.forEach((row,y)=>[...row].forEach((pixel,x)=>{
     flower.fillRect(x,y,1,1)
   }
 }))
+const search = document.getElementById('search')
+const results = document.getElementById('results')
+const grid = document.getElementById('games')
+function filterCards() {
+  const query = search.value.trim().toLowerCase()
+  let count = 0
+  for (const card of grid.children) {
+    const title = card.querySelector('h2').textContent
+    const description = card.querySelector('p').textContent
+    card.hidden = !(title + ' ' + description).replace(/\s+/g, ' ').toLowerCase().includes(query)
+    if (!card.hidden) count++
+  }
+  results.classList.toggle('empty', !count)
+  results.textContent = count ? count + (count === 1 ? ' game' : ' games') : 'No games found. Try a different search.'
+}
+document.getElementById('filter').hidden = false
+search.addEventListener('input', filterCards)
+window.addEventListener('pageshow', filterCards)
+filterCards()
+
 // Unfinished games show on localhost only. The published site leaves out their files as well (see _config.yml).
 if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
-  const status = document.querySelector('#status'), games = document.querySelector('#games')
+  const status = document.querySelector('#status')
   const unfinished = location.search === '?view=unfinished'
   status.hidden = false
   status.children[unfinished ? 1 : 0].setAttribute('aria-current', 'page')
   if (unfinished) {
-    games.innerHTML = ''
-    fetch('unfinished.html').then(reply => reply.text()).then(cards => { games.innerHTML = cards })
+    grid.innerHTML = ''
+    fetch('unfinished.html').then(reply => reply.text()).then(cards => {
+      grid.innerHTML = cards
+      filterCards()
+    })
   }
 }
 </script>
