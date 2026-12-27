@@ -127,10 +127,39 @@ test('restart on a cleared box requires explicit confirmation', () => {
   g.run('gain(removePixels(10000))')
   const restart = g.node('restart')
   restart.click()
-  assert.match(restart.innerHTML, /wipes all progress/)
+  assert.equal(restart.innerHTML, 'Wipe progress?')
   assert.equal(g.state.boxes, 1)
   restart.click()
   assert.equal(g.state.boxes, 0)
+})
+
+test('the end buttons stay off until tapping has stopped for a second', () => {
+  const g = box()
+  const off = () => [g.node('respawn').disabled, g.node('restart').disabled]
+  g.node('box').focus()
+  g.run('gain(removePixels(10000))')
+  assert.deepEqual(off(), [true, true])
+  g.advance(900)
+  g.node('again').pointerdown()
+  g.advance(999)
+  assert.deepEqual(off(), [true, true])
+  g.advance(1)
+  assert.deepEqual(off(), [false, false])
+  assert.equal(g.document.activeElement, g.node('respawn'))
+  // A tap once they are on is a real choice and must not turn them off again.
+  g.node('again').pointerdown()
+  assert.deepEqual(off(), [false, false])
+})
+
+test('the end buttons never take focus from another control or after a reset', () => {
+  const g = box()
+  g.run('gain(removePixels(10000))')
+  g.node('theme').focus()
+  g.advance(1000)
+  assert.equal(g.document.activeElement, g.node('theme'))
+  g.run('respawn(); gain(removePixels(10000)); startOver()')
+  g.advance(1000)
+  assert.equal(g.document.activeElement, g.node('box'))
 })
 
 test('maximum speed renders as capped and a legacy save can omit the mask', () => {

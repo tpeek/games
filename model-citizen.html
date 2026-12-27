@@ -77,7 +77,7 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 #app{height:100%;min-height:600px;display:grid;grid-template-rows:auto minmax(230px,46%) auto minmax(0,1fr)}
 #app>header{display:flex;align-items:center;gap:16px;min-height:48px;padding:4px 16px;color:#fff}
 #app>header a{color:inherit;font-weight:600;padding:10px 0;text-underline-offset:4px}#app>header h1{font-size:20px;margin:0 auto}
-#theme{width:36px;height:36px;border:2px solid;font:20px/1 system-ui;padding:0}
+#theme,#pause{width:36px;height:36px;border:2px solid;font:20px/1 system-ui;padding:0}#pause{display:grid;place-items:center;margin-right:-8px}#pause svg{width:16px;height:16px}
 #scene{position:relative;overflow:hidden;background:#5fb4e8}
 #scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
 .plate{position:absolute;top:12px;background:#0f4c5c;color:#fff;border-radius:8px;padding:7px 14px;border:2px solid #fff;box-shadow:0 2px 0 rgba(10,30,40,.45);line-height:1.15}
@@ -195,14 +195,15 @@ dialog h2{background:var(--petrol);color:#fff;font-size:26px;padding:18px 22px 1
   #say{left:8px;right:8px;top:74px;bottom:auto;max-width:none;font-size:15px;padding:6px 12px;width:fit-content}
   #pad{right:8px;bottom:8px}#start form{grid-template-columns:minmax(0,1fr)}#here h2{font-size:26px}
 }
+@media(max-width:360px){#app>header{gap:8px}#app>header h1{font-size:17px}#pause{margin:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
-  <header><a href="index.html">← Games</a><h1>Model Citizen</h1><button type="button" id="theme" aria-label="Change theme">◐</button></header>
+  <header><a href="index.html">← Games</a><h1>Model Citizen</h1><button type="button" id="pause" title="Pause (P)" aria-label="Pause" aria-keyshortcuts="P Escape" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 1h4v14H2zM10 1h4v14h-4z" fill="currentColor"/></svg></button><button type="button" id="theme" aria-label="Change theme">◐</button></header>
   <section id="scene" aria-label="Main Street">
-    <canvas id="cv" role="img" aria-label="An illustrated main street. Use the left and right arrow keys to walk, or the stops below to travel."></canvas>
+    <canvas id="cv" role="img" aria-label="An illustrated main street. Use the left and right arrow keys to walk, or the stops below to travel. Press P to pause."></canvas>
     <div class="plate" id="clock" hidden><b></b><span></span></div>
     <div class="plate" id="money" hidden><b></b><span></span></div>
     <div id="wanted" hidden></div>
@@ -269,7 +270,7 @@ const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const pct = p => Math.round(clamp(p, 0, 1) * 100) + '%';
 
 const fresh = (o = {}) => ({
-  v: 1, seed: o.seed ?? (Date.now() | 0), name: o.name || 'Alex', look: o.look || {}, t: 7.5 * 60, x: 760,
+  v: 1, seed: o.seed ?? (Date.now() | 0), name: o.name || 'Alex', look: o.look || {}, t: 7.5 * 60, x: place('home').x + 114,
   cash: 180, bank: 0, loan: 0, st: { health: 90, energy: 90, food: 65, hygiene: 75, mood: 70 },
   sk: { fitness: 5, smarts: 5, charm: 5, stealth: 0 }, rep: 0,
   heat: 0, charges: [], cold: [], record: [], fines: 0, fineBy: 0, prob: 0, bans: {}, lastCrime: 0, jail: null,
@@ -282,9 +283,9 @@ const fresh = (o = {}) => ({
 
 const PLACES = [
   { id: 'park', n: 'Harbour Park', m: 'Park', c: '#4f9d57', w: 560, h: [0, 24], s: 'Ducks, benches and a bandstand.' },
+  { id: 'market', n: 'Pantry & Co', m: 'Market', c: '#f2c14e', w: 370, h: [7, 23], s: 'Groceries, flowers and a courier desk.' },
   { id: 'home', n: 'Harbour Flats', m: 'Flats', c: '#e07a5f', w: 300, h: [0, 24], s: 'Thin walls, decent hot water.' },
   { id: 'cafe', n: 'Rosa’s Café', m: 'Café', c: '#2a9d8f', w: 270, h: [6, 21], s: 'Good coffee and strong opinions.' },
-  { id: 'market', n: 'Pantry & Co', m: 'Market', c: '#f2c14e', w: 370, h: [7, 23], s: 'Groceries, flowers and a courier desk.' },
   { id: 'gym', n: 'Ironworks Gym', m: 'Gym', c: '#7a4b3a', w: 290, h: [5, 23], s: 'Smells like effort.' },
   { id: 'college', n: 'Harbour College', m: 'College', c: '#a63d40', w: 400, h: [8, 21], s: 'Courses that open better jobs.' },
   { id: 'hall', n: 'Town Hall', m: 'Town hall', c: '#d9b382', w: 420, h: [8, 18], s: 'Forms, licences and local politics.' },
@@ -616,7 +617,7 @@ const ACTS = {
   ],
   garage: () => [
     ...workActs('garage'),
-    ...(S.own.bike ? [] : [{ id: 'bike', l: 'Buy a bicycle', t: 20, c: 160, d2: 'half again as fast', run: () => { S.own.bike = 1; S.ride = 'bike'; return 'It has a bell. You use the bell.'; } }]),
+    ...(S.own.bike ? [] : [{ id: 'bike', l: 'Buy a bicycle', t: 20, c: 160, d2: 'twice as fast as walking', run: () => { S.own.bike = 1; S.ride = 'bike'; return 'It has a bell. You use the bell.'; } }]),
     ...(S.own.car ? [{ id: 'sellcar', l: S.own.hot ? 'Have the car looked at' : 'Sell your car', t: 30, d: S.own.hot ? 'He will recognise it' : usd(800), run: () => { if (S.own.hot) { wanted('hot', 0); return 'Theo walks round it once. “This is mine.”'; } S.own.car = 0; S.ride = 'walk'; S.cash += 800; return 'You pat the bonnet goodbye.'; } }]
       : [{ id: 'car', l: 'Buy a used car', t: 60, c: 1400, d2: S.own.licence ? 'the fastest way around' : 'you have no licence', run: () => { S.own.car = 1; S.ride = 'car'; return 'One careful owner, two careless ones.'; } }]),
     ...(S.own.car ? [] : [{ id: 'stealcar', l: 'Steal a car from the forecourt', t: 10, crime: 'car', rounds: 2, any: 1, d2: 'police recognise it', run: s => { S.own.car = 1; S.own.hot = 1; S.ride = 'car'; return commit('car', s, 700, 'garage') ? 'The engine starts. So does the shouting.' : 'You drive away at exactly the speed limit.'; } }])
@@ -941,19 +942,27 @@ const sprite = (id, lit) => {
   const q = c.getContext('2d'); q.setTransform(z, 0, 0, z, 20 * z, GY * z); BUILD[id](pen(q, lit)); return cache[k] = c;
 };
 
+const parcel = (c, x, y) => { c.fillStyle = '#c08a56'; c.fillRect(x, y, 16, 13); c.fillStyle = '#f3dfc6'; c.fillRect(x + 6, y, 4, 13); };
 const person = (c, x, y, k, o = {}) => {
-  const { dir = 1, ph = 0, mv = 0, run = 0 } = o, sw = Math.sin(ph) * mv * (run ? 1.35 : 1), bob = Math.abs(Math.cos(ph)) * mv * 1.6;
-  c.save(); c.translate(x, y); c.fillStyle = 'rgba(20,16,40,.24)'; c.beginPath(); c.ellipse(2, 1, 15, 3.6, 0, 0, 7); c.fill(); c.scale(dir, 1); c.translate(0, -bob); if (run) c.rotate(.1);
+  const { dir = 1, ph = 0, mv = 0, run = 0, bike = 0 } = o, sw = Math.sin(ph) * mv * (run ? 1.35 : 1), bob = Math.abs(Math.cos(ph)) * mv * 1.6;
+  c.save(); c.translate(x, y); c.fillStyle = 'rgba(20,16,40,.24)'; c.beginPath(); c.ellipse(bike ? 0 : 2, 1, bike ? 30 : 15, 3.6, 0, 0, 7); c.fill(); c.scale(dir, 1); c.translate(0, bike ? -4 : -bob); if (run) c.rotate(.1);
   c.lineCap = c.lineJoin = 'round';
   const limb = (x0, y0, a, b, l1, l2, w, col, end) => { const x1 = x0 + Math.sin(a) * l1, y1 = y0 + Math.cos(a) * l1, x2 = x1 + Math.sin(b) * l2, y2 = y1 + Math.cos(b) * l2; c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.lineTo(x2, y2); c.stroke(); if (end) { c.fillStyle = end; c.beginPath(); end === k.skin ? c.arc(x2, y2 + 1, 2.7, 0, 7) : c.roundRect(x2 - 3.6, y2 - 1, 11, 5.4, 2.5); c.fill(); } };
   const dark = f => mix(f, '#1a1030', .3), sleeve = k.top, shoe = '#2a2230';
-  limb(-1, -47, -sw * .7, -sw * .7 + .35 * mv, 10, 9, 5.4, dark(sleeve), k.skin);
-  limb(-1, -26, -sw * .55, -sw * .55 - (sw > 0 ? .55 * mv : .1), 12, 11, 7, dark(k.leg), shoe);
-  limb(1, -26, sw * .55, sw * .55 - (sw < 0 ? .55 * mv : .1), 12, 11, 7, k.leg, shoe);
+  // On a bike, bend each limb so it ends exactly on its pedal or grip: knees forwards (1), elbows back (-1).
+  const reach = (x0, y0, x, y, l1, l2, side, ...rest) => { const u = x - x0, v = y - y0, d = Math.hypot(u, v), a = Math.atan2(u, v) + side * Math.acos((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)); limb(x0, y0, a, Math.atan2(u - Math.sin(a) * l1, v - Math.cos(a) * l1), l1, l2, ...rest); };
+  const foot = (side, col) => { const [u, v] = pedal(ph, side); reach(side - 5, -26, u - 3, v - 4.4, 12, 11, 1, 7, col, shoe); }, grip = col => reach(2, -46, 14.5, -34, 10, 9, -1, 5.4, col, k.skin);
+  if (bike) { grip(dark(sleeve)); foot(-1, dark(k.leg)); cycle(c, 0, 4, ph, o.box); foot(1, k.leg); c.save(); c.translate(-4, -26); c.rotate(.3); c.translate(0, 26); }
+  else {
+    limb(-1, -47, -sw * .7, -sw * .7 + .35 * mv, 10, 9, 5.4, dark(sleeve), k.skin);
+    limb(-1, -26, -sw * .55, -sw * .55 - (sw > 0 ? .55 * mv : .1), 12, 11, 7, dark(k.leg), shoe);
+    limb(1, -26, sw * .55, sw * .55 - (sw < 0 ? .55 * mv : .1), 12, 11, 7, k.leg, shoe);
+  }
   if (k.hair === 'long') { c.fillStyle = dark(k.hc); c.beginPath(); c.roundRect(-10, -66, 13, 27, 6); c.fill(); }
   c.fillStyle = k.top; c.beginPath(); c.moveTo(-6, -51); c.quadraticCurveTo(0, -54, 6, -51); c.quadraticCurveTo(9, -38, 9, -23); c.lineTo(-9, -23); c.quadraticCurveTo(-9, -38, -6, -51); c.fill();
   c.fillStyle = 'rgba(26,16,48,.17)'; c.beginPath(); c.moveTo(-6, -51); c.quadraticCurveTo(-9, -38, -9, -23); c.lineTo(-3, -23); c.quadraticCurveTo(-4, -40, -2, -52); c.fill();
   if (k.cop) { c.fillStyle = '#ffd24a'; c.beginPath(); c.arc(4, -43, 2.2, 0, 7); c.fill(); c.fillStyle = '#10172c'; c.fillRect(-9, -28, 18, 3.4); }
+  if (bike) { c.translate(0, -53); c.rotate(-.22); c.translate(0, 53); }
   c.fillStyle = k.skin; c.fillRect(-2.4, -56, 5, 6); c.beginPath(); c.arc(1, -61, 8.6, 0, 7); c.fill(); c.beginPath(); c.arc(9.4, -59.5, 1.8, 0, 7); c.fill();
   c.fillStyle = 'rgba(232,88,60,.28)'; c.beginPath(); c.arc(5, -57.5, 2.1, 0, 7); c.fill();
   c.fillStyle = '#201726'; c.beginPath(); c.ellipse(5.4, -61.8, 1.15, 1.6, 0, 0, 7); c.fill(); c.strokeStyle = '#201726'; c.lineWidth = 1; c.beginPath(); c.arc(5.2, -58, 2.4, .5, 1.6); c.stroke();
@@ -969,8 +978,9 @@ const person = (c, x, y, k, o = {}) => {
   else if (k.hair === 'puff') { cap(2.7, 6.1); c.beginPath(); c.arc(-3, -71, 9.5, 0, 7); c.fill(); }
   else if (k.hair === 'mop') { cap(2.4, 6.3); c.beginPath(); c.ellipse(3, -67.4, 8.4, 4.4, .25, 0, 7); c.fill(); }
   if (k.glasses) { c.strokeStyle = '#3b3355'; c.lineWidth = 1.2; c.beginPath(); c.arc(5.4, -61.6, 3, 0, 7); c.moveTo(2.4, -62); c.lineTo(-5, -63); c.stroke(); }
-  limb(0, -47, sw * .7 + (run ? .3 : 0), sw * .7 + (run ? 1.4 : .35 * mv), 10, 9, 5.4, mix(sleeve, '#ffffff', .1), k.skin);
-  if (o.box) { c.fillStyle = '#c08a56'; c.fillRect(6, -42, 16, 13); c.fillStyle = '#f3dfc6'; c.fillRect(12, -42, 4, 13); }
+  if (bike) { c.restore(); grip(mix(sleeve, '#ffffff', .1)); }
+  else limb(0, -47, sw * .7 + (run ? .3 : 0), sw * .7 + (run ? 1.4 : .35 * mv), 10, 9, 5.4, mix(sleeve, '#ffffff', .1), k.skin);
+  if (o.box && !bike) parcel(c, 6, -42);
   c.restore();
 };
 const dog = (c, x, y, dir, ph, mv) => { c.save(); c.translate(x, y); c.fillStyle = 'rgba(20,16,40,.22)'; c.beginPath(); c.ellipse(0, 1, 14, 3, 0, 0, 7); c.fill(); c.scale(dir, 1); c.strokeStyle = '#8a5a35'; c.lineCap = 'round'; c.lineWidth = 3.4; for (const [a, s] of [[-7, 1], [-4, -1], [6, -1], [9, 1]]) { c.beginPath(); c.moveTo(a, -9); c.lineTo(a + Math.sin(ph) * 4 * s * mv, 0); c.stroke(); } c.lineWidth = 3; c.beginPath(); c.moveTo(-10, -13); c.quadraticCurveTo(-17, -18, -15 + Math.sin(ph * 1.6) * 3, -23); c.stroke(); c.fillStyle = '#a66f42'; c.beginPath(); c.roundRect(-12, -17, 25, 10, 5); c.fill(); c.beginPath(); c.arc(14, -20, 6, 0, 7); c.fill(); c.beginPath(); c.roundRect(15, -20, 9, 5, 2.5); c.fill(); c.fillStyle = '#6d4425'; c.beginPath(); c.moveTo(9, -25); c.lineTo(15, -25); c.lineTo(10, -16); c.fill(); c.fillStyle = '#201726'; c.beginPath(); c.arc(16, -21.5, 1.1, 0, 7); c.arc(23.6, -19, 1.5, 0, 7); c.fill(); c.restore(); };
@@ -983,7 +993,21 @@ const auto = (c, x, y, col, dir, o = {}) => { c.save(); c.translate(x, y); c.fil
   c.fillStyle = '#ffe9a8'; c.fillRect(51, -23, 5, 6); c.fillStyle = '#e8432c'; c.fillRect(-56, -23, 4, 6);
   for (const w of [-33, 34]) { c.fillStyle = '#231d2c'; c.beginPath(); c.arc(w, -8, 10.5, 0, 7); c.fill(); c.fillStyle = '#b9bdc4'; c.beginPath(); c.arc(w, -8, 5, 0, 7); c.fill(); }
   if (o.night) { c.fillStyle = 'rgba(255,240,180,.22)'; c.beginPath(); c.moveTo(56, -22); c.lineTo(170, -34); c.lineTo(170, 4); c.fill(); } c.restore(); };
-const cycle = (c, x, y, dir, ph) => { c.save(); c.translate(x, y); c.scale(dir, 1); c.strokeStyle = '#2a2230'; c.lineWidth = 2.4; for (const w of [-17, 17]) { c.beginPath(); c.arc(w, -11, 11, 0, 7); c.stroke(); c.lineWidth = .8; for (let i = 0; i < 3; i++) { const a = ph + i * 1.05; c.beginPath(); c.moveTo(w - Math.cos(a) * 11, -11 - Math.sin(a) * 11); c.lineTo(w + Math.cos(a) * 11, -11 + Math.sin(a) * 11); c.stroke(); } c.lineWidth = 2.4; } c.strokeStyle = '#2f8f9d'; c.lineWidth = 3; c.beginPath(); c.moveTo(-17, -11); c.lineTo(-5, -27); c.lineTo(12, -27); c.lineTo(17, -11); c.moveTo(-5, -27); c.lineTo(0, -10); c.lineTo(12, -27); c.lineTo(11, -34); c.lineTo(16, -35); c.stroke(); c.restore(); };
+// Distance ridden is ph * 21, so an 11 px wheel rolls without slipping and the pedals turn once for every three turns of it.
+const pedal = (ph, side) => { const a = ph * 21 / 33; return [Math.cos(a) * 5 * side, Math.sin(a) * 5 * side - 6]; };
+const cycle = (c, x, y, ph, box) => {
+  const line = (col, w, ...p) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); p.forEach(([u, v], i) => i ? c.lineTo(u, v) : c.moveTo(u, v)); c.stroke(); };
+  c.save(); c.translate(x, y);
+  for (const w of [-17, 17]) {
+    c.strokeStyle = '#2a2230'; c.lineWidth = 2.4; c.beginPath(); c.arc(w, -11, 11, 0, 7); c.stroke();
+    for (let i = 0; i < 2; i++) { const a = ph * 21 / 11 + i * 1.571, u = Math.cos(a) * 11, v = Math.sin(a) * 11; line('#2a2230', .8, [w - u, -11 - v], [w + u, -11 + v]); if (!i) { c.fillStyle = '#ffb347'; c.beginPath(); c.arc(w + u * .72, -11 + v * .72, 1.7, 0, 7); c.fill(); } }
+  }
+  if (box) { line('#2a2230', 2, [-8, -23], [-29, -23], [-17, -11]); parcel(c, -29, -37); }
+  line('#2f8f9d', 3, [-17, -11], [-6, -25], [11, -27], [17, -11]); line('#2f8f9d', 3, [-17, -11], [0, -10], [-6, -25]); line('#2f8f9d', 3, [0, -10], [11, -27], [9.5, -36], [14.5, -37.5]);
+  line('#2a2230', 3.4, [-10, -27.5], [-2, -27.5]);
+  const [u, v] = pedal(ph, 1), [m, n] = pedal(ph, -1); line('#b9bdc4', 1.8, [u, v - 4], [m, n - 4]); line('#2a2230', 2, [u - 3, v - 4], [u + 3, v - 4]); line('#2a2230', 2, [m - 3, n - 4], [m + 3, n - 4]);
+  c.fillStyle = '#2a2230'; c.beginPath(); c.arc(0, -10, 2.8, 0, 7); c.fill(); c.restore();
+};
 
 /* ---------- The street ---------- */
 const COP = [{ skin: '#e0a87e', hc: '#3a2418', top: '#26407c', leg: '#1c2a52', cop: 1 }, { skin: '#7b4a2e', hc: '#17110f', top: '#26407c', leg: '#1c2a52', cop: 1 }];
@@ -995,13 +1019,13 @@ const populate = () => {
   peds = [...PEOPLE.map((p, i) => mob(p, 500 + i * WORLD / 9)), ...Array.from({ length: 9 }, (_, i) => mob(mkStranger(), 200 + i * WORLD / 9))];
   cops = [mob({ k: COP[0], cop: 1 }, place('police').x + 100)]; cars = [[600, '#e8583c', 1], [2400, '#f4f0ea', -1], [3900, '#2a9d8f', 1]].map(([x, c, d]) => ({ x, c, d, v: rand(150, 210) }));
 };
-const about = p => { const h = hour(); return p.id ? h >= 7 && h < 22.5 : h >= 6 && h < 24 || Math.abs(p.x) % 3 < 1; };
+const about = p => { const h = hour(); return p.id ? h >= 7 && h < 22.5 : h >= 6 && h < 24 || p.v < 43; };
 const near = r => peds.filter(p => about(p) && Math.abs(p.x - S.x) < r);
 hook.world = () => ({ eyes: near(170).filter(p => p !== sel).length, cop: cops.some(c => Math.abs(c.x - S.x) < 210) });
 hook.escape = () => { for (const c of cops) c.stun = 3.2; running = true; };
 hook.jump = id => { const p = place(id); S.x = p.x + p.w / 2; me.go = null; for (const c of cops) if (Math.abs(c.x - S.x) < 300) c.x += 700 * (c.x > WORLD / 2 ? -1 : 1); };
 hook.say = (x, k) => { const e = $('say'); e.textContent = k === 'good' && !e.hidden ? `${e.textContent} ${x}` : x; e.className = k === 'bad' ? 'bad' : ''; e.hidden = false; holdMsg = 7; };
-const speed = () => { const r = S.ride || 'walk'; return r === 'car' ? 430 : r === 'bike' ? 275 : running && S.st.energy > 4 ? 262 : 172; };
+const speed = () => { const r = S.ride || 'walk'; return r === 'car' ? 600 : r === 'bike' ? 430 : running && S.st.energy > 4 ? 320 : 200; };
 
 const step = dt => {
   for (const c of cars) { c.x += c.v * c.d * dt; if (c.x > WORLD + 500) c.x = -400; if (c.x < -500) c.x = WORLD + 400; }
@@ -1014,12 +1038,14 @@ const step = dt => {
   pass(dt * 1.1);
   const v = speed(); let d = me.inp;
   if (d) me.go = null; else if (me.go !== null) { if (Math.abs(me.go - S.x) < 5) me.go = null; else d = Math.sign(me.go - S.x); }
-  if (d) { S.x = clamp(S.x + d * v * dt, 20, WORLD - 20); me.dir = d; me.ph += dt * v / 21; me.mv = 1; if (running && (S.ride || 'walk') === 'walk') fx({ energy: -dt * .55 }); } else { me.mv = 0; me.ph = 0; }
+  // Never step past the destination, or a fast ride on a slow phone would circle it forever.
+  const far = me.go === null ? v * dt : Math.min(v * dt, Math.abs(me.go - S.x));
+  if (d) { S.x = clamp(S.x + d * far, 20, WORLD - 20); me.dir = d; me.ph += far / 21; me.mv = 1; if (running && (S.ride || 'walk') === 'walk') fx({ energy: -dt * .55 }); } else { me.mv = 0; if (S.ride !== 'bike') me.ph = 0; }
   const pd = S.x - me.dir * 34 - pet.x; pet.mv = Math.abs(pd) > 10 ? 1 : 0; if (pet.mv) { pet.dir = Math.sign(pd); pet.x += pet.dir * Math.min(Math.abs(pd), Math.max(v, 120) * dt * 1.05); } pet.ph += dt * (pet.mv ? 16 : 5); if (Math.abs(pd) > 500) pet.x = S.x - 40;
   for (const p of peds) {
     if (p === sel) { p.mv = 0; p.dir = Math.sign(S.x - p.x) || 1; continue; }
     if (p.wait > 0) { p.wait -= dt; p.mv = 0; continue; }
-    p.x += p.dir * p.v * dt; p.ph += dt * p.v / 13; p.mv = .8; if (p.x < 60 || p.x > WORLD - 60) p.dir *= -1; if (Math.random() < dt * .05) p.wait = rand(1, 5); if (Math.random() < dt * .02) p.dir *= -1;
+    p.x += p.dir * p.v * dt; p.ph += dt * p.v / 13; p.mv = .8; if (p.x < 60) p.dir = 1; else if (p.x > WORLD - 60) p.dir = -1; if (Math.random() < dt * .05) p.wait = rand(1, 5); if (Math.random() < dt * .02) p.dir *= -1;
   }
   if (sel && Math.abs(sel.x - S.x) > 120 && me.go === null) { sel = null; paint(); }
   const want = S.heat > 0 && S.charges.length ? Math.min(4, Math.ceil(S.heat)) : 1;
@@ -1029,8 +1055,8 @@ const step = dt => {
   for (const c of cops) {
     const gap = S.x - c.x, dist = Math.abs(gap), sight = isNight() ? 210 : 300;
     if (c.stun > 0) { c.stun -= dt; c.mv = 0; continue; }
-    if (S.heat > 0 && S.charges.length && dist < sight) { c.chase = 1; chased = true; c.dir = Math.sign(gap) || 1; const cv = 196 + S.heat * 9; c.x += c.dir * Math.min(dist, cv * dt); c.ph += dt * 11; c.mv = 1; if (dist < 24) { c.stun = 2; me.go = null; next('arrest'); } }
-    else { c.chase = 0; if (S.heat > 0 && S.charges.length && Math.random() < dt * .5) c.dir = Math.sign(gap); c.x += c.dir * (S.heat > 0 ? 95 : 46) * dt; c.ph += dt * 4.5; c.mv = .8; if (c.x < 40 || c.x > WORLD - 40) c.dir *= -1; if (Math.random() < dt * .03) c.dir *= -1; }
+    if (S.heat > 0 && S.charges.length && dist < sight) { c.chase = 1; chased = true; c.dir = Math.sign(gap) || 1; const cv = 239 + S.heat * 11; c.x += c.dir * Math.min(dist, cv * dt); c.ph += dt * 13; c.mv = 1; if (dist < 24) { c.stun = 2; me.go = null; next('arrest'); } }
+    else { c.chase = 0; if (S.heat > 0 && S.charges.length && Math.random() < dt * .5) c.dir = Math.sign(gap); c.x += c.dir * (S.heat > 0 ? 116 : 46) * dt; c.ph += dt * 4.5; c.mv = .8; if (c.x < 40) c.dir = 1; else if (c.x > WORLD - 40) c.dir = -1; if (Math.random() < dt * .03) c.dir *= -1; }
     if (S.ride === 'car' && me.mv && dist < 120 && (S.own.hot || !S.own.licence) && S.t - rideSeen > 90) { rideSeen = S.t; const id = S.own.hot ? 'hot' : 'drive'; wanted(id, 0); log(S.own.hot ? 'An officer recognises the stolen car.' : 'An officer asks to see your licence. You don’t have one.', 'bad'); }
   }
   maybeEvent(); after();
@@ -1039,7 +1065,7 @@ const step = dt => {
 const drops = Array.from({ length: 90 }, () => [Math.random(), Math.random(), .7 + Math.random() * .6]);
 const draw = now => {
   const h = hour(viewT), n = nightAt(h), zoom = making ? 1.25 : 1, VW = W / sc / zoom, VH = H / sc / zoom, t = calm.matches ? 0 : now / 1000;
-  const X = S ? S.x : 760; cam = making ? X - VW / 2 : clamp(X - VW / 2, -30, Math.max(-30, WORLD - VW + 10));
+  const X = S ? S.x : place('home').x + 114; cam = making ? X - VW / 2 : clamp(X - VW / 2, -30, Math.max(-30, WORLD - VW + 10));
   g.setTransform(sc * dpr * zoom, 0, 0, sc * dpr * zoom, 0, making ? -(420 * zoom - 420) * sc * dpr : 0);
   const [a, b] = skyAt(h), rain = S?.rain && !S.jail; g.fillStyle = lin(g, 0, 0, 0, 300, rain ? mix(a, '#66717f', .5) : a, rain ? mix(b, '#8b97a3', .5) : b); g.fillRect(0, 0, VW, 420);
   if (S?.jail) return cell(VW, h, n);
@@ -1070,8 +1096,7 @@ const draw = now => {
     for (const p of list) { const x = p.x - cam; if (x < -30 || x > VW + 30) continue; person(g, x, FEET + p.y - 5, p.k, { dir: p.dir, ph: p.ph, mv: p.mv, run: p.chase }); if (p === sel) tag(x, FEET - 84, p.n); else if (p.id && Math.abs(p.x - S.x) < 260) tag(x, FEET - 84, p.n); if (p.chase) tag(x, FEET - 84, 'Stop!', '#b8240f'); }
     const r = S.ride || 'walk';
     if (S.own.dog && r !== 'car') dog(g, pet.x - cam, FEET + 6, pet.dir, pet.ph, pet.mv);
-    if (r === 'bike') cycle(g, X - cam, FEET + 5, me.dir, me.ph * .5);
-    if (r !== 'car') person(g, X - cam, FEET + 5 - (r === 'bike' ? 10 : 0), S.look, { dir: me.dir, ph: me.ph * (r === 'bike' ? .5 : 1), mv: me.mv * (r === 'bike' ? .6 : 1), run: running && me.mv && r === 'walk', box: !!S.gig });
+    if (r !== 'car') person(g, X - cam, FEET + 5, S.look, { dir: me.dir, ph: me.ph, mv: me.mv, bike: r === 'bike', run: running && me.mv && r === 'walk', box: !!S.gig });
     if (r !== 'car') { g.fillStyle = '#ff5a3c'; g.beginPath(); g.moveTo(X - cam - 6, FEET - 82 + Math.sin(t * 4) * 2); g.lineTo(X - cam + 6, FEET - 82 + Math.sin(t * 4) * 2); g.lineTo(X - cam, FEET - 74 + Math.sin(t * 4) * 2); g.fill(); }
     if (r === 'car') auto(g, X - cam, GY + 60, S.own.hot ? '#5b8fd0' : '#e8b93f', me.dir, { k: S.look, night: n > .5 });
   }
@@ -1156,6 +1181,19 @@ const showDialog = () => {
 };
 dlg.addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (!b || busy) return; hook.sfx('click'); shown = null; answer(+b.dataset.o); paint(); });
 
+// Pausing opens a dialog, so nothing behind it can be pressed. A trip in progress carries on afterwards.
+let still = false;
+const pause = () => {
+  if (making || busy || dlg.open) return;
+  still = busy = true; held.clear(); me.inp = 0; save();
+  open('Paused', '<p>Time stands still on Main Street until you come back.</p><div class="opts"><button type="button" data-on><b>Resume</b></button></div>');
+};
+const resume = () => { if (!still) return; still = busy = false; if (dlg.open) dlg.close(); paint(); };
+$('pause').onclick = pause;
+dlg.addEventListener('click', e => { if (e.target.closest('[data-on]')) resume(); });
+// Escape and the Android back button arrive as cancel, or as close when the browser skips it.
+for (const type of ['cancel', 'close']) dlg.addEventListener(type, resume);
+
 const SORT = {
   clerk: ['Stock the shelves', 'Fridge', 'Shelf', [['Milk', 0], ['Rice', 1], ['Butter', 0], ['Fresh salmon', 0], ['Tinned tomatoes', 1], ['Yoghurt', 0], ['Flour', 1], ['Dish soap', 1], ['Cream', 0], ['Dried pasta', 1], ['Prawns', 0], ['Tea bags', 1]]],
   analyst: ['Approve expenses. Meals up to $50, travel up to $200, nothing personal', 'Approve', 'Reject', [['Team lunch, $42', 0], ['Client dinner, $95', 1], ['Train to client, $180', 0], ['Golf clubs, $120', 1], ['Airport taxi, $38', 0], ['Flight, $640', 1], ['Working breakfast, $12', 0], ['Own birthday cake, $30', 1], ['Bus pass for site visits, $60', 0], ['Solo lunch, $51', 1], ['Coffee with client, $9', 0], ['Home television, $199', 1]]],
@@ -1228,7 +1266,7 @@ const talk = () => { if (S.jail) return; const p = near(200).sort((a, b) => Math
 $('talk').onclick = talk; $('run').onclick = () => { running = !running; hud(); };
 $('ride').onclick = () => { const o = ['walk', S.own.bike && 'bike', S.own.car && 'car'].filter(Boolean); S.ride = o[(o.indexOf(S.ride || 'walk') + 1) % o.length]; if (S.ride === 'car' && !S.own.licence) hook.say('You have no licence. Keep away from officers.', 'bad'); hud(); };
 const held = new Set(), DIR = { ArrowLeft: -1, a: -1, ArrowRight: 1, d: 1 };
-addEventListener('keydown', e => { if (making || dlg.open || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input,[role=tablist]')) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (DIR[k]) { e.preventDefault(); held.add(k); me.inp = DIR[k]; } if (k === 'Shift') running = true; if (k === 'e') talk(); });
+addEventListener('keydown', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (making || e.metaKey || e.ctrlKey || e.altKey) return; if (!e.repeat && (k === 'p' || k === 'Escape' && !dlg.open)) { if (still || !dlg.open) e.preventDefault(); still ? resume() : pause(); return; } if (dlg.open || e.target.closest?.('input,[role=tablist]')) return; if (DIR[k]) { e.preventDefault(); held.add(k); me.inp = DIR[k]; } if (k === 'Shift') running = true; if (k === 'e') talk(); });
 addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; held.delete(k); if (DIR[k]) me.inp = held.size ? DIR[[...held].at(-1)] : 0; if (k === 'Shift') running = false; });
 addEventListener('blur', () => { held.clear(); me.inp = 0; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); }); addEventListener('pagehide', save);
@@ -1240,14 +1278,14 @@ $('looks').addEventListener('change', e => { look = { ...look, [e.target.name]: 
 $('maker').addEventListener('submit', e => { e.preventDefault(); wake(); document.activeElement?.blur?.(); S = fresh({ name: $('name').value.trim() || 'Alex', look: { ...look } }); begin(S); log(`Welcome to Main Street, ${S.name}. You need a job. The café and the market are both hiring.`); paint(); });
 const begin = s => {
   making = !s; S = s; sel = null; me.go = null; html = {}; shown = null; running = false; if (dlg.open) dlg.close();
-  for (const id of ['clock', 'money', 'band', 'deck']) $(id).hidden = making; $('pad').hidden = making; $('start').hidden = !making; $('say').hidden = true; $('wanted').hidden = true;
+  for (const id of ['clock', 'money', 'band', 'deck', 'pause']) $(id).hidden = making; $('pad').hidden = making; $('start').hidden = !making; $('say').hidden = true; $('wanted').hidden = true;
   populate(); if (s) { viewT = s.t; pet.x = s.x - 40; setTab(narrow.matches ? 'here' : tab); } else viewT = 9.5 * 60; size();
 };
 new ResizeObserver(size).observe($('scene'));
-let last = 0, lap = 0, hudLap = 0;
+let last = 0, lap = 0, hudLap = 0, age = 0;
 const frame = now => {
-  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
-  if (S || making) { step(dt); draw(now); if (!making) { hudLap += dt; lap += dt; if (hudLap > .1) { hudLap = 0; hud(); } if (lap > .3) { lap = 0; paint(); } } }
+  const dt = still ? 0 : Math.min(.05, (now - last) / 1000 || 0); last = now; age += dt * 1000;
+  if (S || making) { if (!still) step(dt); draw(age); if (!making) { hudLap += dt; lap += dt; if (hudLap > .1) { hudLap = 0; hud(); } if (lap > .3) { lap = 0; paint(); } } }
   requestAnimationFrame(frame);
 };
 const boot = () => { const s = store.get(); begin(s?.v === 1 ? { ...fresh(), ...s } : null); requestAnimationFrame(frame); };

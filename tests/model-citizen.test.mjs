@@ -43,6 +43,8 @@ test('Model Citizen: create a character, get hired, work and get paid', async ()
   // Keys typed in a box never walk, so the hidden name box must not keep the next one.
   assert.notEqual(g.document.activeElement, g.$('name'))
   assert.equal(g.run('S.name + S.look.hair'), 'Robincurls')
+  assert.match(g.run('PLACES.map(p => p.id).join()'), /^park,market,home,cafe,/)
+  assert.ok(g.run(`S.x > place('home').x && S.x < place('home').x + place('home').w`), 'A new life starts at home')
   assert.match(g.$('say').textContent, /You need a job/)
   g.run('S.evAt = 1e9')
   g.find('[data-go=cafe]').click()
@@ -66,6 +68,119 @@ test('Model Citizen: create a character, get hired, work and get paid', async ()
   await again.advance(100)
   assert.equal(again.run('S.name'), 'Robin')
   assert.equal(again.run('S.job.id'), saved.job.id)
+})
+
+test('Model Citizen: people never flicker at night or spin at the ends of the street', async () => {
+  const g = await life()
+  await g.at('park', 1)
+  const result = g.run(`(() => {
+    const all = [...peds, ...cops], out = new Set(), last = new Map()
+    let blinks = 0, spins = 0
+    all.forEach((p, i) => { p.x = i % 2 ? 62 : WORLD - 62; p.dir = i % 2 ? -1 : 1; p.wait = 0 })
+    const seen = all.map(about)
+    for (let f = 0; f < 1800; f++) {
+      const dirs = all.map(p => p.dir)
+      S.q = []; step(f % 2 ? .012 : .02)
+      all.forEach((p, i) => {
+        if (about(p) !== seen[i]) blinks++
+        if (p.dir !== dirs[i]) { if (f - last.get(p) < 3) spins++; last.set(p, f) }
+        if (about(p)) out.add(p)
+      })
+    }
+    return { blinks, spins, out: out.size, hour: hour() }
+  })()`)
+  assert.ok(result.hour < 6)
+  assert.ok(result.out > 1, 'Some people stay out late')
+  assert.equal(result.blinks, 0)
+  assert.equal(result.spins, 0)
+})
+
+test('Model Citizen: a cyclist keeps both feet on the pedals and the wheels never slip', async () => {
+  const g = await life()
+  const lost = g.run(`(() => {
+    const lost = []
+    for (let ph = 0; ph < 20; ph += .1) {
+      const lines = [], numbers = []
+      const c = new Proxy({}, { get: (o, key) => key in o ? o[key] : (...n) => { numbers.push(...n.filter(v => typeof v === 'number')); if (key === 'lineTo') lines.push(n) } })
+      person(c, 0, 0, S.look, { bike: true, ph, box: true })
+      const feet = [-1, 1].every(side => { const [x, y] = pedal(ph, side); return lines.some(([u, v]) => Math.hypot(u - x + 3, v - y + 4.4) < .01) })
+      if (!feet || numbers.some(Number.isNaN)) lost.push(ph)
+    }
+    return lost.length
+  })()`)
+  assert.equal(lost, 0)
+  // Pedals turn with the distance ridden and stay where they are after stopping.
+  const [before, rode, after] = g.run(`(() => {
+    S.ride = 'bike'; S.q = []; me.ph = 0; me.go = null; me.inp = 1; const x = S.x
+    for (let i = 0; i < 20; i++) { S.q = []; step(.02) }
+    const turned = me.ph; me.inp = 0; step(.02)
+    return [turned, S.x - x, me.ph]
+  })()`)
+  assert.ok(Math.abs(before * 21 - rode) < .01)
+  assert.equal(after, before)
+})
+
+test('Model Citizen: every way of travelling arrives, and police fall between walking and running', async () => {
+  const g = await life()
+  const trip = (ride, run, dt) => g.run(`(() => {
+    S.own.licence = 1; S.ride = '${ride}'; running = ${run}; S.st.energy = 90; S.x = 800; me.inp = 0; me.go = 2807; let n = 0
+    while (me.go !== null && n < 5000) { S.q = []; S.evAt = 1e9; step(${dt}); n++ }
+    return [n * ${dt}, Math.abs(S.x - 2807)]
+  })()`)
+  // Smooth, slow and uneven screens all reach the door, each faster ride sooner than the last.
+  for (const dt of [1 / 120, 1 / 60, 1 / 30, .05]) {
+    const trips = [trip('walk', false, dt), trip('walk', true, dt), trip('bike', false, dt), trip('car', false, dt)]
+    for (const [, miss] of trips) assert.ok(miss < 5)
+    trips.reduce((slow, fast) => { assert.ok(fast[0] < slow[0]); return fast })
+  }
+  const speeds = g.run(`[0, 1, 2, 3, 4, 5].slice(1).map(heat => {
+    S.ride = 'walk'; S.st.energy = 90; S.heat = heat; S.charges = [{ id: 'rob', v: 1 }]; S.x = 3000
+    cops = [mob({ k: COP[0], cop: 1 }, 2800)]; me.go = null; S.q = []; const x = cops[0].x; step(.01)
+    running = false; const walk = speed(); running = true; return [walk, (cops[0].x - x) / .01, speed()]
+  })`)
+  for (const [walk, police, run] of speeds) assert.ok(walk < police && police < run)
+})
+
+test('Model Citizen: pausing freezes the whole street and resuming carries on', async () => {
+  const start = load('model-citizen', { random: seeded(5) })
+  await start.advance(200)
+  start.find('body').emit('keydown', { key: 'p' })
+  assert.equal(start.$('dlg').open, false, 'There is nothing to pause before a life starts')
+  assert.equal(start.$('pause').hidden, true)
+
+  const g = await life()
+  const street = () => g.run('JSON.stringify([S.t, S.x, S.st, age, holdMsg, me, pet, peds, cops, cars])')
+  g.find('[data-go=office]').click()
+  await g.advance(500)
+  const buttons = ['p', 'P', 'Escape']
+  for (const key of ['button', ...buttons]) {
+    if (key === 'button') g.$('pause').click()
+    else g.key(key)
+    assert.equal(g.$('dh').textContent, 'Paused')
+    const before = street()
+    g.key('ArrowLeft'); g.run('paint()')
+    await g.advance(5000)
+    assert.equal(street(), before, key + ' left something moving')
+    assert.equal(g.$('dlg').open, true)
+    // Resume with the button, P, or the cancel event that Escape and the Android back button send.
+    if (key === 'button') g.find('[data-on]').click()
+    else if (key === 'Escape') g.$('dlg').emit('cancel')
+    else g.key('p')
+    assert.equal(g.$('dlg').open, false)
+    await g.advance(200)
+    assert.notEqual(street(), before)
+  }
+  g.key('p', undefined, { repeat: true })
+  assert.equal(g.$('dlg').open, false, 'Holding P must not flicker')
+  await g.advance(12000)
+  assert.equal(g.run('placeAt(S.x).id'), 'office', 'The trip carries on after pausing')
+
+  // Pausing never replaces a decision or a mini-game.
+  g.run("next('arrest'); wanted('rob', 900); paint()")
+  const title = g.$('dh').textContent
+  g.key('p'); g.key('Escape'); g.$('pause').click(); g.$('dlg').emit('cancel')
+  assert.equal(g.$('dh').textContent, title)
+  assert.equal(g.$('dlg').open, true)
 })
 
 test('Model Citizen: sorting and timing games score play, mistakes and running out of time', async () => {

@@ -48,6 +48,11 @@ try {
     await click('#action')
     await page.waitForSelector('#action:enabled:visible')
     assert.ok(Number(await page.textContent('#best')) > 0)
+    // Double-clicking any words around the game must not select them.
+    for (const words of ['#level-name', '.tagline', '#heading']) {
+      await page.locator(words).dblclick({ force: true })
+      assert.equal(await page.evaluate(() => String(getSelection())), '', words + ' was selected')
+    }
     await page.keyboard.press('r')
     assert.equal(await page.isHidden('#overlay'), true)
     await navigate('[href="index.html"]', 'index.html')
@@ -127,7 +132,40 @@ try {
     assert.equal(await pixels(), 0)
     await click('#respawn')
     assert.equal(await page.locator('.up .lv').first().textContent(), 'level 1')
+    // Clearing the box must not move it, and the buttons must stay below it on every screen.
+    const place = id => page.locator(id).boundingBox()
+    for (const [width, height] of [[320, 568], [390, 664], [390, 844], [844, 390], [1280, 720]]) {
+      await page.setViewportSize({ width, height })
+      await page.evaluate(() => { document.querySelector('#respawn').click(); scrollTo(0, 0) })
+      const before = await place('#box')
+      await page.evaluate(() => gain(removePixels(count)))
+      await page.clock.fastForward(1100)
+      await page.waitForSelector('#respawn:enabled:focus')
+      const size = width + ' x ' + height
+      assert.deepEqual(await place('#end'), before, 'The cleared box moved at ' + size)
+      for (const id of ['#respawn', '#restart']) {
+        const button = await place(id)
+        assert.ok(button.y >= before.y + before.height + 8, id + ' touches the box at ' + size)
+        assert.ok(button.height >= 44, id + ' is too small at ' + size)
+        assert.equal(await page.locator(id).evaluate(el => el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight), false, id + ' is cut off at ' + size)
+      }
+    }
+    await page.setViewportSize(viewport)
+    // Tapping anywhere on the cleared box does nothing, even once the buttons are on.
+    await page.waitForSelector('#respawn:enabled')
+    const area = await place('#end')
+    for (const x of [.1, .5, .9]) for (const y of [.02, .5, .75, .98]) await page.mouse.click(area.x + area.width * x, area.y + area.height * y)
+    assert.equal(await pixels(), 0)
+    assert.equal(await page.locator('#restart[data-armed]').count(), 0)
+    await click('#respawn')
     await page.evaluate(() => gain(removePixels(count)))
+    // Taps that slip onto the buttons as the box clears must not press them.
+    for (const id of ['#respawn', '#restart']) {
+      const spot = await page.locator(id).boundingBox()
+      for (let i = 0; i < 4; i++) await page.mouse.click(spot.x + spot.width / 2, spot.y + spot.height / 2)
+    }
+    assert.equal(await pixels(), 0)
+    assert.equal(await page.locator('#restart[data-armed]').count(), 0)
     await click('#restart')
     await click('#restart')
     assert.equal(await score(), 0)
@@ -230,6 +268,20 @@ try {
     await page.waitForFunction(x => S.x > x + 20, startX)
     await page.keyboard.up('ArrowRight')
     await click('[data-go=cafe]')
+    // Pause part way with the button and P, and leave with Resume, P and Escape. The trip then carries on.
+    for (const [enter, leave] of [['button', 'button'], ['p', 'p'], ['Escape', 'Escape'], ['Escape', 'Escape']]) {
+      if (enter === 'button') await click('#pause')
+      else await page.keyboard.press(enter)
+      await page.waitForSelector('#dlg[open] [data-on]:focus')
+      const look = () => page.evaluate(() => [S.t, S.x, document.querySelector('#cv').toDataURL()])
+      const paused = await look()
+      await page.waitForTimeout(300)
+      assert.deepEqual(await look(), paused, 'Something moved while paused')
+      if (leave === 'button') await click('[data-on]')
+      else await page.keyboard.press(leave)
+      await page.waitForSelector('#dlg:not([open])', { state: 'attached' })
+      await page.waitForFunction(t => S.t > t, paused[0])
+    }
     await page.waitForFunction(() => document.querySelector('#here h2').textContent === 'Rosa’s Café' && me.go === null)
     await page.locator('[data-a$=":apply"]').press('Enter')
     await page.locator('[data-a$=":work"]').press('Enter')
