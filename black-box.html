@@ -101,17 +101,26 @@
     display: flex; flex-direction: column; justify-content: center; gap: 8px;
     padding: clamp(10px, 4cqw, 28px);
     border: 2px dashed var(--ink);
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
   }
   .end[hidden] { display: none; }
   .end h2 { margin: 0; font-size: clamp(1.2rem, 6cqw, 2rem); letter-spacing: -0.02em; }
   .end p { margin: 0 0 4px; color: var(--muted); font-size: 0.9rem; }
-  .end button {
-    display: grid; gap: 2px; padding: 10px 14px; text-align: left; font: inherit; font-weight: 600;
+  /* Takes the place of the cooldown bar and counts, at the same height, so the box never moves. */
+  .again {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; height: 44px; margin-top: 10px;
+    touch-action: manipulation; -webkit-user-select: none; user-select: none;
+  }
+  .again[hidden] { display: none; }
+  .again button {
+    min-width: 0; padding: 0 6px; font: inherit; font-size: 0.95rem; line-height: 1.2; font-weight: 600;
     color: var(--ink); background: transparent; border: 2px solid var(--ink); border-radius: 0; cursor: pointer;
   }
-  .end button small { font-weight: 400; opacity: 0.75; font-size: 0.8rem; }
-  .end button.primary { background: var(--ink); color: var(--bg); }
-  .end button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .again button.primary { background: var(--ink); color: var(--bg); }
+  .again button:disabled { opacity: 0.4; pointer-events: none; }
+  .again button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   #box {
     display: block;
     width: 100%;
@@ -238,15 +247,20 @@
         <div class="end" id="end" hidden>
           <h2>Box cleared</h2>
           <p id="endmsg"></p>
-          <button type="button" class="primary" id="respawn">Respawn the box<small>Keep your points and upgrades</small></button>
-          <button type="button" id="restart">Start over<small>Wipe all progress</small></button>
+          <p>Choose below. Respawn the box to keep your points and upgrades, or start over to wipe all progress.</p>
         </div>
-        <div class="cool"><i id="cool"></i></div>
-        <div class="meta">
-          <span id="left"></span>
-          <div class="right">
-            <span id="boxes"></span>
+        <div id="counts">
+          <div class="cool"><i id="cool"></i></div>
+          <div class="meta">
+            <span id="left"></span>
+            <div class="right">
+              <span id="boxes"></span>
+            </div>
           </div>
+        </div>
+        <div class="again" id="again" hidden>
+          <button type="button" class="primary" id="respawn">Respawn the box</button>
+          <button type="button" id="restart">Start over</button>
         </div>
       </div>
     </section>
@@ -394,8 +408,9 @@ function gain(removed) {
 }
 
 // Clicking (rate limited)
-let readyAt = 0;
-$("box").addEventListener("click", () => {
+let readyAt = 0, byKeyboard = false;
+$("box").addEventListener("click", event => {
+  byKeyboard = event?.detail === 0;
   const now = performance.now();
   if (state.ended || now < readyAt) return;
   readyAt = now + cooldown();
@@ -431,18 +446,38 @@ function loop(now) {
 
 // End state: shown when every pixel is gone
 function syncEnd() {
-  $("end").hidden = !state.ended;
+  $("end").hidden = $("again").hidden = !state.ended;
+  $("counts").hidden = state.ended;
   $("box").disabled = state.ended;
   if (state.ended) {
     $("endmsg").textContent = `You removed all ${fmt(TOTAL)} pixels. Boxes cleared: ${state.boxes}.`;
   }
 }
+// The buttons sit just below the box. A tap that slips off its edge as it clears
+// could still hit one, so both stay off until a second has passed without one.
+const END_DELAY = 1000;
+let endTimer;
+function lockEnd(locked) {
+  $("respawn").disabled = $("restart").disabled = locked;
+  clearTimeout(endTimer);
+  if (locked) endTimer = setTimeout(unlockEnd, END_DELAY);
+}
+function unlockEnd() {
+  lockEnd(false);
+  // Clearing the box disabled it, so give focus a new home unless it already has one.
+  const at = document.activeElement;
+  if (state.ended && (!at || at === document.body || at.disabled)) {
+    // On a short screen, scrolling to the button would slide it under a tapping finger.
+    $("respawn").focus({ preventScroll: !byKeyboard });
+  }
+}
+$("again").addEventListener("pointerdown", () => { if ($("respawn").disabled) lockEnd(true); });
 function endGame() {
   state.ended = true;
   state.boxes++;
   syncEnd(); render(); save();
   $("feedback").textContent = "Box cleared. " + fmt(state.points) + " points.";
-  $("respawn").focus();
+  lockEnd(true);
 }
 function respawn() {
   state.ended = false;
@@ -472,7 +507,7 @@ function armedClick(btn, confirmation, action) {
   });
 }
 $("respawn").onclick = respawn;
-armedClick($("restart"), "Click again to confirm<small>This wipes all progress</small>", startOver);
+armedClick($("restart"), "Wipe progress?", startOver);
 armedClick($("reset"), "Reset?", startOver);
 window.addEventListener("beforeunload", save);
 

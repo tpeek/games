@@ -11,7 +11,7 @@ Six small browser games built with HTML, CSS, and vanilla JavaScript. Each game 
 | Game | How to play |
 | --- | --- |
 | [Static Cling](static-cling.html) | 3D tag in a giant laundry yard, bathroom or cardboard city. The tagger is a gorilla soaked in red blood that rips knitted monkeys in half. They bleed cartoon purple, and have longer arms than gorillas. Hold either mouse button to grab whatever you aim at, then let go to fling yourself. WASD runs and Space jumps. On a phone, use the stick and the Grab and Jump buttons. Rounds and buttons found on the map pay for outfits. Up to eight people can play online with a room code. |
-| [Model Citizen](model-citizen.html) | Live on one main street. Walk with the arrow keys or tap, get a job, study, make friends and pay rent every seven days. Crimes show their odds first and can end in a chase, court, fines or jail. |
+| [Model Citizen](model-citizen.html) | Live on one main street. Walk with the arrow keys or tap, get a job, study, make friends and pay rent every seven days. Press P to pause. Crimes show their odds first and can end in a chase, court, fines or jail. |
 | [Taking Shape](taking-shape.html) | Identify 50 birds as their shapes appear. Guess early for up to 100 points per bird. |
 | [Blinkthrough](blinkthrough.html) | Hold Space or touch the field to phase through walls. Release to recharge. Press P to pause and R to retry after a crash. |
 | [Black Box](black-box.html) | Click to erase 10,000 pixels. Spend points on upgrades, then respawn the box to keep your upgrades. The auto-remover pauses when you leave the page. |
@@ -117,7 +117,7 @@ The keyboard tests run the local files at desktop and narrow sizes. Gameplay tes
 Use a fresh browser profile to keep test progress separate from saved games. Record the browser, operating system, zoom level, expected result and actual behavior for any failure.
 
 1. In Safari, enable keyboard navigation and VoiceOver. Start on the homepage. Check that the theme button describes the current setting and the action, then follow each game link.
-2. In Black Box, locate the remaining pixel count and point total. Earn 10 points, buy the first upgrade and check that focus returns to the box. On completion, verify that the clear message is spoken, then respawn and press Space to play again.
+2. In Black Box, locate the remaining pixel count and point total. Earn 10 points, buy the first upgrade and check that focus returns to the box. On completion, verify that the clear message is spoken and that focus reaches Respawn about a second later, then respawn and press Space to play again.
 3. In Pixel Garden, confirm the selected crop is announced. Activate Plant all. Leave focus on the growing plot and listen for readiness without a stream of countdown announcements. Plant again and activate the growing plot to request its remaining time. Harvest all and check that focus moves to Plant all.
 4. Use Shift+Tab to reach Games and return home. Check that every focused control has a visible outline in both themes. Arm Reset once and let it expire without losing progress.
 5. In a desktop browser at 200% and 400% zoom, reach every control by scrolling vertically. Check long scores, the full garden and the cleared box for overlapping text or clipped controls.

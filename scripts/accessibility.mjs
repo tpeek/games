@@ -63,6 +63,11 @@ try {
       await scan(life + '-start')
       await page.click('.go')
       await scan(life)
+      if (life === 'model-citizen') {
+        await page.click('#pause')
+        await scan(life + '-paused')
+        await page.click('[data-on]')
+      }
       for (const tab of tabs) {
         await page.click('[data-tab=' + tab + ']')
         await scan(life + '-' + tab)
@@ -128,7 +133,7 @@ try {
         // Leave one pixel and complete the box through the normal button.
         await page.evaluate(() => removePixels(9999))
         await page.click('#box')
-        await page.waitForSelector('#end')
+        await page.waitForSelector('#respawn:enabled')
         await scan('box-cleared')
       } else {
         await page.click('#plantAll')
