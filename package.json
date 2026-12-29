@@ -12,7 +12,7 @@
     "@eslint/js": "10.0.1",
     "axe-core": "4.14.1",
     "eslint": "10.17.0",
-    "globals": "17.15.0",
+    "globals": "17.15.1",
     "html-validate": "11.28.0",
     "istanbul-lib-coverage": "3.2.2",
     "istanbul-lib-instrument": "6.0.3",
